@@ -1,0 +1,137 @@
+__vite_ssr_exportName__("NAV", () => { try { return NAV } catch {} });
+__vite_ssr_exportName__("FOOTER_EXPLORE", () => { try { return FOOTER_EXPLORE } catch {} });
+__vite_ssr_exportName__("FOOTER_SERVICES", () => { try { return FOOTER_SERVICES } catch {} });
+__vite_ssr_exportName__("SOCIALS", () => { try { return SOCIALS } catch {} });
+/** Single source of truth for the header, mobile menu and footer columns. */
+const NAV = [
+	{
+		label: "Home",
+		to: "/"
+	},
+	{
+		label: "Projects",
+		to: "/projects",
+		children: [
+			{
+				label: "Completed Projects",
+				to: "/projects",
+				desc: "Case studies from contracted client work",
+				icon: "award"
+			},
+			{
+				label: "Turn-Key Projects",
+				to: "/turnkey",
+				desc: "Our own developments, available to buy",
+				icon: "building"
+			},
+			{
+				label: "Floor Plan Marketplace",
+				to: "/floor-plans",
+				desc: "Licence ready-to-build DWG plan sets",
+				icon: "drafting"
+			}
+		]
+	},
+	{
+		label: "Services",
+		to: "/services"
+	},
+	{
+		label: "About",
+		to: "/about"
+	},
+	{
+		label: "Journal",
+		to: "/journal"
+	},
+	{
+		label: "Careers",
+		to: "/careers"
+	},
+	{
+		label: "Contact",
+		to: "/contact"
+	}
+];
+const FOOTER_EXPLORE = [
+	{
+		label: "Completed Projects",
+		to: "/projects"
+	},
+	{
+		label: "Turn-Key Projects",
+		to: "/turnkey"
+	},
+	{
+		label: "Floor Plan Marketplace",
+		to: "/floor-plans"
+	},
+	{
+		label: "Services",
+		to: "/services"
+	},
+	{
+		label: "About Us",
+		to: "/about"
+	},
+	{
+		label: "Journal",
+		to: "/journal"
+	},
+	{
+		label: "Careers",
+		to: "/careers"
+	}
+];
+const FOOTER_SERVICES = [
+	{
+		label: "Architecture",
+		to: "/services/architecture"
+	},
+	{
+		label: "Civil Engineering",
+		to: "/services/civil-engineering"
+	},
+	{
+		label: "Construction",
+		to: "/services/construction"
+	},
+	{
+		label: "Turn-Key Development",
+		to: "/services/turnkey-development"
+	},
+	{
+		label: "Project Management",
+		to: "/services/project-management"
+	},
+	{
+		label: "Consultancy",
+		to: "/services/consultancy"
+	}
+];
+const SOCIALS = [
+	{
+		icon: "linkedin",
+		label: "LinkedIn",
+		href: "#"
+	},
+	{
+		icon: "instagram",
+		label: "Instagram",
+		href: "#"
+	},
+	{
+		icon: "facebook",
+		label: "Facebook",
+		href: "#"
+	},
+	{
+		icon: "youtube",
+		label: "YouTube",
+		href: "#"
+	}
+];
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7Ozs7QUFnQk8sTUFBTSxNQUFpQjtDQUM1QjtFQUFFLE9BQU87RUFBUSxJQUFJO0NBQUk7Q0FDekI7RUFDRSxPQUFPO0VBQ1AsSUFBSTtFQUNKLFVBQVU7R0FDUjtJQUNFLE9BQU87SUFDUCxJQUFJO0lBQ0osTUFBTTtJQUNOLE1BQU07R0FDUjtHQUNBO0lBQ0UsT0FBTztJQUNQLElBQUk7SUFDSixNQUFNO0lBQ04sTUFBTTtHQUNSO0dBQ0E7SUFDRSxPQUFPO0lBQ1AsSUFBSTtJQUNKLE1BQU07SUFDTixNQUFNO0dBQ1I7RUFDRjtDQUNGO0NBQ0E7RUFBRSxPQUFPO0VBQVksSUFBSTtDQUFZO0NBQ3JDO0VBQUUsT0FBTztFQUFTLElBQUk7Q0FBUztDQUMvQjtFQUFFLE9BQU87RUFBVyxJQUFJO0NBQVc7Q0FDbkM7RUFBRSxPQUFPO0VBQVcsSUFBSTtDQUFXO0NBQ25DO0VBQUUsT0FBTztFQUFXLElBQUk7Q0FBVztBQUNyQztBQUVPLE1BQU0saUJBQWtEO0NBQzdEO0VBQUUsT0FBTztFQUFzQixJQUFJO0NBQVk7Q0FDL0M7RUFBRSxPQUFPO0VBQXFCLElBQUk7Q0FBVztDQUM3QztFQUFFLE9BQU87RUFBMEIsSUFBSTtDQUFlO0NBQ3REO0VBQUUsT0FBTztFQUFZLElBQUk7Q0FBWTtDQUNyQztFQUFFLE9BQU87RUFBWSxJQUFJO0NBQVM7Q0FDbEM7RUFBRSxPQUFPO0VBQVcsSUFBSTtDQUFXO0NBQ25DO0VBQUUsT0FBTztFQUFXLElBQUk7Q0FBVztBQUNyQztBQUVPLE1BQU0sa0JBQW1EO0NBQzlEO0VBQUUsT0FBTztFQUFnQixJQUFJO0NBQXlCO0NBQ3REO0VBQUUsT0FBTztFQUFxQixJQUFJO0NBQThCO0NBQ2hFO0VBQUUsT0FBTztFQUFnQixJQUFJO0NBQXlCO0NBQ3REO0VBQUUsT0FBTztFQUF3QixJQUFJO0NBQWdDO0NBQ3JFO0VBQUUsT0FBTztFQUFzQixJQUFJO0NBQStCO0NBQ2xFO0VBQUUsT0FBTztFQUFlLElBQUk7Q0FBd0I7QUFDdEQ7QUFFTyxNQUFNLFVBQTZEO0NBQ3hFO0VBQUUsTUFBTTtFQUFZLE9BQU87RUFBWSxNQUFNO0NBQUk7Q0FDakQ7RUFBRSxNQUFNO0VBQWEsT0FBTztFQUFhLE1BQU07Q0FBSTtDQUNuRDtFQUFFLE1BQU07RUFBWSxPQUFPO0VBQVksTUFBTTtDQUFJO0NBQ2pEO0VBQUUsTUFBTTtFQUFXLE9BQU87RUFBVyxNQUFNO0NBQUk7QUFDakQiLCJuYW1lcyI6W10sImlnbm9yZUxpc3QiOltdLCJzb3VyY2VzIjpbIm5hdi50cyJdLCJzb3VyY2VzQ29udGVudCI6WyJpbXBvcnQgdHlwZSB7IEljb25OYW1lIH0gZnJvbSBcIkAvY29tcG9uZW50cy91aS9JY29uXCI7XG5cbmV4cG9ydCBpbnRlcmZhY2UgTmF2Q2hpbGQge1xuICBsYWJlbDogc3RyaW5nO1xuICB0bzogc3RyaW5nO1xuICBkZXNjOiBzdHJpbmc7XG4gIGljb246IEljb25OYW1lO1xufVxuXG5leHBvcnQgaW50ZXJmYWNlIE5hdkl0ZW0ge1xuICBsYWJlbDogc3RyaW5nO1xuICB0bzogc3RyaW5nO1xuICBjaGlsZHJlbj86IE5hdkNoaWxkW107XG59XG5cbi8qKiBTaW5nbGUgc291cmNlIG9mIHRydXRoIGZvciB0aGUgaGVhZGVyLCBtb2JpbGUgbWVudSBhbmQgZm9vdGVyIGNvbHVtbnMuICovXG5leHBvcnQgY29uc3QgTkFWOiBOYXZJdGVtW10gPSBbXG4gIHsgbGFiZWw6IFwiSG9tZVwiLCB0bzogXCIvXCIgfSxcbiAge1xuICAgIGxhYmVsOiBcIlByb2plY3RzXCIsXG4gICAgdG86IFwiL3Byb2plY3RzXCIsXG4gICAgY2hpbGRyZW46IFtcbiAgICAgIHtcbiAgICAgICAgbGFiZWw6IFwiQ29tcGxldGVkIFByb2plY3RzXCIsXG4gICAgICAgIHRvOiBcIi9wcm9qZWN0c1wiLFxuICAgICAgICBkZXNjOiBcIkNhc2Ugc3R1ZGllcyBmcm9tIGNvbnRyYWN0ZWQgY2xpZW50IHdvcmtcIixcbiAgICAgICAgaWNvbjogXCJhd2FyZFwiLFxuICAgICAgfSxcbiAgICAgIHtcbiAgICAgICAgbGFiZWw6IFwiVHVybi1LZXkgUHJvamVjdHNcIixcbiAgICAgICAgdG86IFwiL3R1cm5rZXlcIixcbiAgICAgICAgZGVzYzogXCJPdXIgb3duIGRldmVsb3BtZW50cywgYXZhaWxhYmxlIHRvIGJ1eVwiLFxuICAgICAgICBpY29uOiBcImJ1aWxkaW5nXCIsXG4gICAgICB9LFxuICAgICAge1xuICAgICAgICBsYWJlbDogXCJGbG9vciBQbGFuIE1hcmtldHBsYWNlXCIsXG4gICAgICAgIHRvOiBcIi9mbG9vci1wbGFuc1wiLFxuICAgICAgICBkZXNjOiBcIkxpY2VuY2UgcmVhZHktdG8tYnVpbGQgRFdHIHBsYW4gc2V0c1wiLFxuICAgICAgICBpY29uOiBcImRyYWZ0aW5nXCIsXG4gICAgICB9LFxuICAgIF0sXG4gIH0sXG4gIHsgbGFiZWw6IFwiU2VydmljZXNcIiwgdG86IFwiL3NlcnZpY2VzXCIgfSxcbiAgeyBsYWJlbDogXCJBYm91dFwiLCB0bzogXCIvYWJvdXRcIiB9LFxuICB7IGxhYmVsOiBcIkpvdXJuYWxcIiwgdG86IFwiL2pvdXJuYWxcIiB9LFxuICB7IGxhYmVsOiBcIkNhcmVlcnNcIiwgdG86IFwiL2NhcmVlcnNcIiB9LFxuICB7IGxhYmVsOiBcIkNvbnRhY3RcIiwgdG86IFwiL2NvbnRhY3RcIiB9LFxuXTtcblxuZXhwb3J0IGNvbnN0IEZPT1RFUl9FWFBMT1JFOiB7IGxhYmVsOiBzdHJpbmc7IHRvOiBzdHJpbmcgfVtdID0gW1xuICB7IGxhYmVsOiBcIkNvbXBsZXRlZCBQcm9qZWN0c1wiLCB0bzogXCIvcHJvamVjdHNcIiB9LFxuICB7IGxhYmVsOiBcIlR1cm4tS2V5IFByb2plY3RzXCIsIHRvOiBcIi90dXJua2V5XCIgfSxcbiAgeyBsYWJlbDogXCJGbG9vciBQbGFuIE1hcmtldHBsYWNlXCIsIHRvOiBcIi9mbG9vci1wbGFuc1wiIH0sXG4gIHsgbGFiZWw6IFwiU2VydmljZXNcIiwgdG86IFwiL3NlcnZpY2VzXCIgfSxcbiAgeyBsYWJlbDogXCJBYm91dCBVc1wiLCB0bzogXCIvYWJvdXRcIiB9LFxuICB7IGxhYmVsOiBcIkpvdXJuYWxcIiwgdG86IFwiL2pvdXJuYWxcIiB9LFxuICB7IGxhYmVsOiBcIkNhcmVlcnNcIiwgdG86IFwiL2NhcmVlcnNcIiB9LFxuXTtcblxuZXhwb3J0IGNvbnN0IEZPT1RFUl9TRVJWSUNFUzogeyBsYWJlbDogc3RyaW5nOyB0bzogc3RyaW5nIH1bXSA9IFtcbiAgeyBsYWJlbDogXCJBcmNoaXRlY3R1cmVcIiwgdG86IFwiL3NlcnZpY2VzL2FyY2hpdGVjdHVyZVwiIH0sXG4gIHsgbGFiZWw6IFwiQ2l2aWwgRW5naW5lZXJpbmdcIiwgdG86IFwiL3NlcnZpY2VzL2NpdmlsLWVuZ2luZWVyaW5nXCIgfSxcbiAgeyBsYWJlbDogXCJDb25zdHJ1Y3Rpb25cIiwgdG86IFwiL3NlcnZpY2VzL2NvbnN0cnVjdGlvblwiIH0sXG4gIHsgbGFiZWw6IFwiVHVybi1LZXkgRGV2ZWxvcG1lbnRcIiwgdG86IFwiL3NlcnZpY2VzL3R1cm5rZXktZGV2ZWxvcG1lbnRcIiB9LFxuICB7IGxhYmVsOiBcIlByb2plY3QgTWFuYWdlbWVudFwiLCB0bzogXCIvc2VydmljZXMvcHJvamVjdC1tYW5hZ2VtZW50XCIgfSxcbiAgeyBsYWJlbDogXCJDb25zdWx0YW5jeVwiLCB0bzogXCIvc2VydmljZXMvY29uc3VsdGFuY3lcIiB9LFxuXTtcblxuZXhwb3J0IGNvbnN0IFNPQ0lBTFM6IHsgaWNvbjogSWNvbk5hbWU7IGxhYmVsOiBzdHJpbmc7IGhyZWY6IHN0cmluZyB9W10gPSBbXG4gIHsgaWNvbjogXCJsaW5rZWRpblwiLCBsYWJlbDogXCJMaW5rZWRJblwiLCBocmVmOiBcIiNcIiB9LFxuICB7IGljb246IFwiaW5zdGFncmFtXCIsIGxhYmVsOiBcIkluc3RhZ3JhbVwiLCBocmVmOiBcIiNcIiB9LFxuICB7IGljb246IFwiZmFjZWJvb2tcIiwgbGFiZWw6IFwiRmFjZWJvb2tcIiwgaHJlZjogXCIjXCIgfSxcbiAgeyBpY29uOiBcInlvdXR1YmVcIiwgbGFiZWw6IFwiWW91VHViZVwiLCBocmVmOiBcIiNcIiB9LFxuXTtcbiJdLCJmaWxlIjoiL3NyYy9jb21wb25lbnRzL2xheW91dC9uYXYudHMifQ==
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZSwiZGVwcyI6IjQiLCJkeW5hbWljRGVwcyI6IjUiLCJzdGF0aWNNb2NrcyI6bnVsbH0sIkQ6L1NoaXZhbSBmb2xkZXIvTWF2aWNvZGUvUHJvamVjdHMvSW5kcmFwcmFzdGhhL2NsaWVudC9zcmMvY29tcG9uZW50cy9sYXlvdXQvbmF2LnRzIiwiL3NyYy9jb21wb25lbnRzL2xheW91dC9uYXYudHMiLFtdLFtdLFtdXQ==

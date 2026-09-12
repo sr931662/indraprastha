@@ -1,0 +1,43 @@
+/* ==========================================================================
+   React-specific additions on top of the ported design system.
+   ========================================================================== */
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+#root > .page-main {
+  flex: 1;
+}
+
+/* The router's <main> is focus-managed on navigation. */
+.page-main:focus {
+  outline: none;
+}
+
+/* Skeleton shimmer used by ui/Feedback. */
+@keyframes skeletonShift {
+  0% { background-position: 100% 50%; }
+  100% { background-position: 0 50%; }
+}
+
+/* Motion drives the reveal animations now, so the CSS-only reveal classes from
+   the prototype must not hide anything. */
+.reveal {
+  opacity: 1;
+  transform: none;
+}
+
+/* Router links inherit the prototype's anchor treatment. */
+.dropdown__link,
+.mobile-nav__sub a,
+.footer__col a {
+  text-decoration: none;
+}
+
+/* Breadcrumb separators are rendered inside a display:contents wrapper. */
+.breadcrumbs svg {
+  flex: none;
+}

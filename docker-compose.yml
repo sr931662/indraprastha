@@ -1,0 +1,49 @@
+# Local full-stack run: PostgreSQL + the API, close to how production is shaped.
+#
+#   cp server/.env.example server/.env    then edit SECRET_KEY
+#   docker compose up --build
+#
+# The API waits for the database to report healthy, applies migrations and seeds
+# required configuration before serving — see server/entrypoint.sh.
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: indraprastha
+      POSTGRES_PASSWORD: local-development-password
+      POSTGRES_DB: indraprastha
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      # The API's own startup would otherwise race Postgres' first boot.
+      test: ["CMD-SHELL", "pg_isready -U indraprastha -d indraprastha"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: ./server
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - ./server/.env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://indraprastha:local-development-password@db:5432/indraprastha
+      ENVIRONMENT: development
+      CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
+    ports:
+      - "8000:8000"
+    volumes:
+      # Uploads outlive the container.
+      - media:/app/media
+    entrypoint: ["/app/entrypoint.sh"]
+    command:
+      ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers"]
+
+volumes:
+  pgdata:
+  media:

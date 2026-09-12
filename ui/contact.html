@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact — Indraprastha Engineers &amp; Architects</title>
+  <meta name="description" content="Talk to our team in Gurugram, Jaipur or Dehradun about architecture, civil engineering, turn-key developments, property enquiries, careers or partnerships.">
+  <meta name="theme-color" content="#2e5a32">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M6 40V19l7-4v25M17 40V12l8-5v33M29 40V17l8 5v18M3 40h42' stroke='%232e5a32' stroke-width='3' fill='none' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body data-page="contact">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header data-site-header></header>
+  <div data-mobile-menu></div>
+
+  <main id="main" class="page-main">
+
+    <section class="page-hero">
+      <div class="ambient">
+        <span class="ambient__blob ambient__blob--green" style="width:520px;height:520px;top:-240px;right:-160px;opacity:.32"></span>
+        <span class="ambient__blob ambient__blob--warm" style="width:420px;height:420px;bottom:-240px;left:-120px"></span>
+      </div>
+      <div class="container page-hero__inner">
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <a href="index.html">Home</a>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+          <span aria-current="page">Contact</span>
+        </nav>
+        <div class="page-hero__copy">
+          <span class="eyebrow">Get in touch</span>
+          <h1>Tell us what you are trying to build.</h1>
+          <p class="lead">
+            Site, brief, budget, timeline — or just the problem you cannot solve. We will
+            tell you honestly whether it adds up, and what we would change if it does not.
+            The first conversation costs nothing.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:24px">
+      <div class="container">
+        <div class="contact-layout">
+
+          <!-- Left: office information -->
+          <div class="reveal reveal--left">
+            <h2 class="sr-only">Our offices</h2>
+            <div class="office-tabs tabs" data-tabs data-tabs-scope="[data-office-panels]" role="tablist" aria-label="Our offices"></div>
+            <div data-office-panels></div>
+
+            <div class="contact-panel mt-8">
+              <h3 style="font-size:1.1rem">Prefer to talk directly?</h3>
+              <div class="contact-info mt-6">
+                <div class="contact-info__row">
+                  <span class="contact-info__icon" data-icon="phone"></span>
+                  <div><h3>New project enquiries</h3><a href="tel:+911244567890">+91 124 456 7890</a></div>
+                </div>
+                <div class="contact-info__row">
+                  <span class="contact-info__icon" data-icon="building"></span>
+                  <div><h3>Property &amp; turn-key sales</h3><a href="mailto:sales@indraprastha.design">sales@indraprastha.design</a></div>
+                </div>
+                <div class="contact-info__row">
+                  <span class="contact-info__icon" data-icon="briefcase"></span>
+                  <div><h3>Careers</h3><a href="mailto:careers@indraprastha.design">careers@indraprastha.design</a></div>
+                </div>
+              </div>
+              <div class="footer__socials mt-8" style="filter:invert(0)" data-socials></div>
+            </div>
+          </div>
+
+          <!-- Right: enquiry form -->
+          <div class="contact-panel reveal reveal--right" id="enquiry-form">
+            <span class="eyebrow">Enquiry form</span>
+            <h2 style="font-size:1.7rem">Send us the details</h2>
+            <p class="small mb-8">Fields marked <span class="text-green">*</span> are required. We respond within one working day.</p>
+
+            <form class="form" data-validate data-success-title="Enquiry sent"
+                  data-success-message="We will respond within one working day." novalidate>
+              <div class="form-row">
+                <div class="field">
+                  <label for="cName">Full name <span class="req">*</span></label>
+                  <input id="cName" name="name" type="text" required placeholder="Your name" autocomplete="name">
+                  <span class="field__error" data-error>Please enter your name</span>
+                </div>
+                <div class="field">
+                  <label for="cEmail">Email <span class="req">*</span></label>
+                  <input id="cEmail" name="email" type="email" required placeholder="you@company.com" autocomplete="email">
+                  <span class="field__error" data-error>Enter a valid email address</span>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="field">
+                  <label for="cPhone">Phone <span class="req">*</span></label>
+                  <input id="cPhone" name="phone" type="tel" required placeholder="+91 90000 00000" autocomplete="tel">
+                  <span class="field__error" data-error>Enter a valid phone number</span>
+                </div>
+                <div class="field">
+                  <label for="cCompany">Company / organisation</label>
+                  <input id="cCompany" name="company" type="text" placeholder="Optional" autocomplete="organization">
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="field">
+                  <label for="cEnquiry">Enquiry type <span class="req">*</span></label>
+                  <select id="cEnquiry" name="enquiryType" required>
+                    <option value="">Select an option…</option>
+                    <option>New Project</option>
+                    <option>Architecture</option>
+                    <option>Civil Engineering</option>
+                    <option>Turn-Key Project</option>
+                    <option>Property Enquiry</option>
+                    <option>Careers</option>
+                    <option>Partnership</option>
+                    <option>General Enquiry</option>
+                  </select>
+                  <span class="field__error" data-error>Please choose an enquiry type</span>
+                </div>
+                <div class="field">
+                  <label for="cProject">Project type</label>
+                  <select id="cProject" name="projectType">
+                    <option value="">Not sure yet</option>
+                    <option>Residential</option>
+                    <option>Commercial</option>
+                    <option>Institutional</option>
+                    <option>Industrial</option>
+                    <option>Renovation / Restoration</option>
+                    <option>Interior fit-out</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field">
+                <label>Indicative budget</label>
+                <div class="radio-pills">
+                  <label class="radio-pill"><input type="radio" name="budget" value="Under 50 L" checked><span>Under ₹50 L</span></label>
+                  <label class="radio-pill"><input type="radio" name="budget" value="50 L – 2 Cr"><span>₹50 L – 2 Cr</span></label>
+                  <label class="radio-pill"><input type="radio" name="budget" value="2 – 10 Cr"><span>₹2 – 10 Cr</span></label>
+                  <label class="radio-pill"><input type="radio" name="budget" value="10 Cr+"><span>₹10 Cr+</span></label>
+                  <label class="radio-pill"><input type="radio" name="budget" value="Undecided"><span>Not decided</span></label>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="cMessage">Message <span class="req">*</span></label>
+                <textarea id="cMessage" name="message" rows="5" required data-min-length="20"
+                          placeholder="Describe the site, the brief, or the problem you are trying to solve."></textarea>
+                <span class="field__hint">The more specific you are, the more useful our first reply will be.</span>
+                <span class="field__error" data-error>Please tell us a little about the project</span>
+              </div>
+
+              <button class="btn btn--primary btn--lg btn--block" type="submit">
+                Send enquiry
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </button>
+              <p class="small text-center" style="margin:0">This is a demonstration prototype — no data is transmitted anywhere.</p>
+            </form>
+
+            <div class="form-success" data-success>
+              <span class="form-success__check" data-icon="check"></span>
+              <h3>Thank you — your enquiry is with us</h3>
+              <p>A member of the team will respond within one working day. If it is urgent, call us on <a href="tel:+911244567890">+91 124 456 7890</a>.</p>
+              <div class="flex gap-3 flex-wrap flex-center">
+                <a class="btn btn--ghost btn--sm" href="completed-projects.html">Browse our work</a>
+                <a class="btn btn--ghost btn--sm" href="turnkey-projects.html">See available properties</a>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Map -->
+    <section class="section section--tint">
+      <div class="container">
+        <div class="section-head section-head--split reveal">
+          <div class="section-head__copy">
+            <span class="eyebrow">Find us</span>
+            <h2>Three studios across North India</h2>
+            <p class="lead">Head office in Gurugram, with studios in Jaipur and Dehradun close to our live sites.</p>
+          </div>
+        </div>
+        <div class="map-placeholder" style="min-height:420px">
+          <span class="map-placeholder__grid"></span>
+          <span class="map-placeholder__road" style="left:0;right:0;top:44%;height:14px"></span>
+          <span class="map-placeholder__road" style="top:0;bottom:0;left:38%;width:10px"></span>
+          <span class="map-placeholder__road" style="top:0;bottom:0;left:71%;width:6px"></span>
+          <span class="map-placeholder__pin">
+            <span class="map-placeholder__dot" data-icon="map-pin"></span>
+            <span class="map-placeholder__label">Head office · Sector 44 Business Centre, Gurugram</span>
+          </span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer data-site-footer></footer>
+
+  <script src="js/icons.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/cards.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/forms.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/contact.js"></script>
+</body>
+</html>

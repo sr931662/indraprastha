@@ -1,0 +1,54 @@
+__vite_ssr_exportName__("env", () => { try { return env } catch {} });
+__vite_ssr_import_meta__.env = {"BASE_URL": "/", "DEV": true, "MODE": "test", "PROD": false, "SSR": false, "VITE_MOCK_LATENCY": "0"};/**
+* Typed, validated access to build-time configuration.
+*
+* Reading import.meta.env directly from components makes it impossible to see
+* what the app actually depends on. Everything funnels through here.
+*/
+function bool(value, fallback) {
+	if (value === undefined || value === "") return fallback;
+	return value === "true" || value === "1";
+}
+function int(value, fallback) {
+	const n = Number.parseInt(value ?? "", 10);
+	return Number.isFinite(n) ? n : fallback;
+}
+const env = {
+	apiBaseUrl: Object.assign(
+		/* istanbul ignore next */
+		globalThis.__vitest_worker__?.metaEnv ?? __vite_ssr_import_meta__.env
+	).VITE_API_BASE_URL ?? "/api",
+	/**
+	* While /server does not exist, every request is answered from the bundled
+	* dataset. Set VITE_USE_MOCKS=false once FastAPI is running.
+	*/
+	useMocks: bool(Object.assign(
+		/* istanbul ignore next */
+		globalThis.__vitest_worker__?.metaEnv ?? __vite_ssr_import_meta__.env
+	).VITE_USE_MOCKS, true),
+	/** Artificial latency so loading and error states are exercised in dev. */
+	mockLatency: int(Object.assign(
+		/* istanbul ignore next */
+		globalThis.__vitest_worker__?.metaEnv ?? __vite_ssr_import_meta__.env
+	).VITE_MOCK_LATENCY, 260),
+	siteName: Object.assign(
+		/* istanbul ignore next */
+		globalThis.__vitest_worker__?.metaEnv ?? __vite_ssr_import_meta__.env
+	).VITE_SITE_NAME ?? "Indraprastha Engineers & Architects",
+	siteUrl: Object.assign(
+		/* istanbul ignore next */
+		globalThis.__vitest_worker__?.metaEnv ?? __vite_ssr_import_meta__.env
+	).VITE_SITE_URL ?? "https://indraprastha.design",
+	isDev: Object.assign(
+		/* istanbul ignore next */
+		globalThis.__vitest_worker__?.metaEnv ?? __vite_ssr_import_meta__.env
+	).DEV,
+	isProd: Object.assign(
+		/* istanbul ignore next */
+		globalThis.__vitest_worker__?.metaEnv ?? __vite_ssr_import_meta__.env
+	).PROD
+};
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7Ozs7OztBQU9BLFNBQVMsS0FBSyxPQUEyQixVQUE0QjtDQUNuRSxJQUFJLFVBQVUsYUFBYSxVQUFVLElBQUksT0FBTztDQUNoRCxPQUFPLFVBQVUsVUFBVSxVQUFVO0FBQ3ZDO0FBRUEsU0FBUyxJQUFJLE9BQTJCLFVBQTBCO0NBQ2hFLE1BQU0sSUFBSSxPQUFPLFNBQVMsU0FBUyxJQUFJLEVBQUU7Q0FDekMsT0FBTyxPQUFPLFNBQVMsQ0FBQyxJQUFJLElBQUk7QUFDbEM7QUFFTyxNQUFNLE1BQU07Q0FDakIsWUFBWTs7RUFBQTtDQUFBLENBQWUsQ0FBQyxxQkFBcUI7Ozs7O0NBTWpELFVBQVUsS0FBSzs7RUFBQTtDQUFBLENBQWUsQ0FBQyxnQkFBZ0IsSUFBSTs7Q0FHbkQsYUFBYSxJQUFJOztFQUFBO0NBQUEsQ0FBZSxDQUFDLG1CQUFtQixHQUFHO0NBRXZELFVBQVU7O0VBQUE7Q0FBQSxDQUFlLENBQUMsa0JBQWtCO0NBQzVDLFNBQVM7O0VBQUE7Q0FBQSxDQUFlLENBQUMsaUJBQWlCO0NBRTFDLE9BQU87O0VBQUE7Q0FBQSxDQUFlLENBQUM7Q0FDdkIsUUFBUTs7RUFBQTtDQUFBLENBQWUsQ0FBQztBQUMxQiIsIm5hbWVzIjpbXSwiaWdub3JlTGlzdCI6W10sInNvdXJjZXMiOlsiZW52LnRzIl0sInNvdXJjZXNDb250ZW50IjpbIi8qKlxuICogVHlwZWQsIHZhbGlkYXRlZCBhY2Nlc3MgdG8gYnVpbGQtdGltZSBjb25maWd1cmF0aW9uLlxuICpcbiAqIFJlYWRpbmcgaW1wb3J0Lm1ldGEuZW52IGRpcmVjdGx5IGZyb20gY29tcG9uZW50cyBtYWtlcyBpdCBpbXBvc3NpYmxlIHRvIHNlZVxuICogd2hhdCB0aGUgYXBwIGFjdHVhbGx5IGRlcGVuZHMgb24uIEV2ZXJ5dGhpbmcgZnVubmVscyB0aHJvdWdoIGhlcmUuXG4gKi9cblxuZnVuY3Rpb24gYm9vbCh2YWx1ZTogc3RyaW5nIHwgdW5kZWZpbmVkLCBmYWxsYmFjazogYm9vbGVhbik6IGJvb2xlYW4ge1xuICBpZiAodmFsdWUgPT09IHVuZGVmaW5lZCB8fCB2YWx1ZSA9PT0gXCJcIikgcmV0dXJuIGZhbGxiYWNrO1xuICByZXR1cm4gdmFsdWUgPT09IFwidHJ1ZVwiIHx8IHZhbHVlID09PSBcIjFcIjtcbn1cblxuZnVuY3Rpb24gaW50KHZhbHVlOiBzdHJpbmcgfCB1bmRlZmluZWQsIGZhbGxiYWNrOiBudW1iZXIpOiBudW1iZXIge1xuICBjb25zdCBuID0gTnVtYmVyLnBhcnNlSW50KHZhbHVlID8/IFwiXCIsIDEwKTtcbiAgcmV0dXJuIE51bWJlci5pc0Zpbml0ZShuKSA/IG4gOiBmYWxsYmFjaztcbn1cblxuZXhwb3J0IGNvbnN0IGVudiA9IHtcbiAgYXBpQmFzZVVybDogaW1wb3J0Lm1ldGEuZW52LlZJVEVfQVBJX0JBU0VfVVJMID8/IFwiL2FwaVwiLFxuXG4gIC8qKlxuICAgKiBXaGlsZSAvc2VydmVyIGRvZXMgbm90IGV4aXN0LCBldmVyeSByZXF1ZXN0IGlzIGFuc3dlcmVkIGZyb20gdGhlIGJ1bmRsZWRcbiAgICogZGF0YXNldC4gU2V0IFZJVEVfVVNFX01PQ0tTPWZhbHNlIG9uY2UgRmFzdEFQSSBpcyBydW5uaW5nLlxuICAgKi9cbiAgdXNlTW9ja3M6IGJvb2woaW1wb3J0Lm1ldGEuZW52LlZJVEVfVVNFX01PQ0tTLCB0cnVlKSxcblxuICAvKiogQXJ0aWZpY2lhbCBsYXRlbmN5IHNvIGxvYWRpbmcgYW5kIGVycm9yIHN0YXRlcyBhcmUgZXhlcmNpc2VkIGluIGRldi4gKi9cbiAgbW9ja0xhdGVuY3k6IGludChpbXBvcnQubWV0YS5lbnYuVklURV9NT0NLX0xBVEVOQ1ksIDI2MCksXG5cbiAgc2l0ZU5hbWU6IGltcG9ydC5tZXRhLmVudi5WSVRFX1NJVEVfTkFNRSA/PyBcIkluZHJhcHJhc3RoYSBFbmdpbmVlcnMgJiBBcmNoaXRlY3RzXCIsXG4gIHNpdGVVcmw6IGltcG9ydC5tZXRhLmVudi5WSVRFX1NJVEVfVVJMID8/IFwiaHR0cHM6Ly9pbmRyYXByYXN0aGEuZGVzaWduXCIsXG5cbiAgaXNEZXY6IGltcG9ydC5tZXRhLmVudi5ERVYsXG4gIGlzUHJvZDogaW1wb3J0Lm1ldGEuZW52LlBST0QsXG59IGFzIGNvbnN0O1xuXG5leHBvcnQgdHlwZSBFbnYgPSB0eXBlb2YgZW52O1xuIl0sImZpbGUiOiIvc3JjL2xpYi9lbnYudHMifQ==
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZSwiZGVwcyI6IjQiLCJkeW5hbWljRGVwcyI6IjUiLCJzdGF0aWNNb2NrcyI6bnVsbH0sIkQ6L1NoaXZhbSBmb2xkZXIvTWF2aWNvZGUvUHJvamVjdHMvSW5kcmFwcmFzdGhhL2NsaWVudC9zcmMvbGliL2Vudi50cyIsIi9zcmMvbGliL2Vudi50cyIsW10sW10sW11d

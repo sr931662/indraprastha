@@ -1,0 +1,207 @@
+"""Application settings.
+
+Every environment-dependent value is read once, here, and validated. Nothing
+else in the codebase touches os.environ.
+
+`validate_production()` runs at import time and refuses to boot a production
+process that is still carrying development defaults. A misconfiguration that
+only shows up as a security hole under load is worse than a crash at startup.
+"""
+
+from __future__ import annotations
+
+import secrets
+from functools import lru_cache
+from pathlib import Path
+from typing import Literal
+
+from pydantic import Field, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
+
+# Sentinel values that must never survive into production.
+DEV_SECRET = "change-me"
+DEV_PASSWORD = "ChangeMe!2026"
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=(BASE_DIR / ".env"),
+        env_file_encoding="utf-8",
+        extra="ignore",
+        case_sensitive=False,
+    )
+
+    # ---------------------------------------------------------- application
+    app_name: str = "Indraprastha Platform API"
+    environment: Literal["development", "staging", "production"] = "development"
+    debug: bool = True
+    api_prefix: str = "/api"
+    version: str = "1.0.0"
+    site_url: str = "http://localhost:5173"
+
+    # ------------------------------------------------------------- database
+    database_url: str = "sqlite+aiosqlite:///./indraprastha.db"
+    db_echo: bool = False
+    db_pool_size: int = 10
+    db_max_overflow: int = 20
+    db_pool_recycle: int = 1800
+
+    # ------------------------------------------------------------- security
+    secret_key: str = DEV_SECRET
+    algorithm: str = "HS256"
+    access_token_ttl_minutes: int = 30
+    refresh_token_ttl_days: int = 14
+    download_token_ttl_seconds: int = 300
+
+    rate_limit_read: int = 300
+    rate_limit_write: int = 40
+
+    # ----------------------------------------------------------------- CORS
+    cors_origins: list[str] = Field(
+        default_factory=lambda: ["http://localhost:5173", "http://127.0.0.1:5173"]
+    )
+
+    # -------------------------------------------------------------- storage
+    media_root: Path = BASE_DIR / "media"
+    media_url: str = "/media"
+    max_upload_mb: int = 25
+
+    # ----------------------------------------------------------------- mail
+    # With no SMTP host configured, outbound messages are queued and logged
+    # rather than sent — so development never emails a real client by accident.
+    smtp_host: str | None = None
+    smtp_port: int = 587
+    smtp_user: str | None = None
+    smtp_password: str | None = None
+    smtp_use_tls: bool = True
+    mail_from: str = "Indraprastha Engineers <studio@indraprastha.design>"
+    mail_reply_to: str | None = None
+    mail_bcc_archive: str | None = None
+
+    # -------------------------------------------------------------- payments
+    payment_provider: str = "sandbox"
+    payment_key_id: str | None = None
+    payment_key_secret: str | None = None
+    payment_webhook_secret: str | None = None
+
+    # ----------------------------------------------------------- automation
+    automation_enabled: bool = True
+    automation_poll_seconds: int = 15
+    automation_max_attempts: int = 3
+    automation_batch_size: int = 25
+
+    # ---------------------------------------------------------- observability
+    log_level: str = "INFO"
+    sentry_dsn: str | None = None
+
+    # ------------------------------------------------------------ first run
+    first_superuser_email: str = "admin@indraprastha.design"
+    first_superuser_password: str = DEV_PASSWORD
+    first_superuser_name: str = "Studio Administrator"
+
+    @field_validator("cors_origins", mode="before")
+    @classmethod
+    def _split_origins(cls, value: object) -> object:
+        """Accept both a JSON array and a plain comma-separated string.
+
+        Hosting dashboards make JSON in an env var painful to type correctly, so
+        `a.com,b.com` is accepted too.
+        """
+        if isinstance(value, str) and not value.strip().startswith("["):
+            return [item.strip() for item in value.split(",") if item.strip()]
+        return value
+
+    @field_validator("database_url", mode="before")
+    @classmethod
+    def _async_driver(cls, value: object) -> object:
+        """Coerce a sync Postgres URL to the async driver.
+
+        Managed hosts hand out `postgres://…` or `postgresql://…`; SQLAlchemy's
+        async engine needs `postgresql+asyncpg://…`. Rewriting it here is far
+        kinder than a stack trace on first boot.
+        """
+        if not isinstance(value, str):
+            return value
+        if value.startswith("postgres://"):
+            value = "postgresql://" + value[len("postgres://") :]
+        if value.startswith("postgresql://"):
+            return "postgresql+asyncpg://" + value[len("postgresql://") :]
+        return value
+
+    @property
+    def is_sqlite(self) -> bool:
+        return self.database_url.startswith("sqlite")
+
+    @property
+    def is_production(self) -> bool:
+        return self.environment == "production"
+
+    @property
+    def max_upload_bytes(self) -> int:
+        return self.max_upload_mb * 1024 * 1024
+
+    @property
+    def mail_enabled(self) -> bool:
+        return bool(self.smtp_host)
+
+    def validate_production(self) -> list[str]:
+        """Return every production misconfiguration, not just the first.
+
+        Listing them all means one deploy-fix cycle instead of five.
+        """
+        problems: list[str] = []
+
+        if self.secret_key.startswith(DEV_SECRET) or len(self.secret_key) < 32:
+            problems.append(
+                "SECRET_KEY must be a unique random string of at least 32 characters. "
+                f"Generate one with: python -c \"import secrets; print(secrets.token_urlsafe(48))\" "
+                f"(suggestion: {secrets.token_urlsafe(48)})"
+            )
+        if self.first_superuser_password == DEV_PASSWORD:
+            problems.append("FIRST_SUPERUSER_PASSWORD is still the documented default.")
+        if self.debug:
+            problems.append("DEBUG must be false in production.")
+        if self.is_sqlite:
+            problems.append(
+                "DATABASE_URL points at SQLite. Use PostgreSQL in production — "
+                "SQLite cannot serve concurrent writers."
+            )
+        if any(origin.startswith("http://") for origin in self.cors_origins):
+            problems.append("CORS_ORIGINS contains a plain-http origin.")
+        if "*" in self.cors_origins:
+            problems.append(
+                "CORS_ORIGINS cannot be '*' when credentials are allowed."
+            )
+        if self.payment_provider != "sandbox" and not self.payment_webhook_secret:
+            problems.append(
+                "PAYMENT_WEBHOOK_SECRET is required so payment callbacks can be verified."
+            )
+        if not self.mail_enabled:
+            problems.append(
+                "SMTP_HOST is not set — acknowledgement emails will queue but never send."
+            )
+
+        return problems
+
+
+@lru_cache
+def get_settings() -> Settings:
+    settings = Settings()
+
+    if settings.is_production:
+        problems = settings.validate_production()
+        if problems:
+            raise RuntimeError(
+                "Refusing to start in production with an unsafe configuration:\n  - "
+                + "\n  - ".join(problems)
+            )
+
+    settings.media_root.mkdir(parents=True, exist_ok=True)
+    (settings.media_root / "public").mkdir(exist_ok=True)
+    (settings.media_root / "protected").mkdir(exist_ok=True)
+    return settings
+
+
+settings = get_settings()

@@ -1,0 +1,28 @@
+# Virtualenv / caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Local databases
+*.db
+*.db-wal
+*.db-shm
+*.sqlite3
+
+# Secrets. .env.example is the documented template and IS committed.
+.env
+.env.*
+!.env.example
+
+# Uploads. Media is user data, not source.
+media/
+!media/.gitkeep
+
+# Test artefacts
+tests/test.db*

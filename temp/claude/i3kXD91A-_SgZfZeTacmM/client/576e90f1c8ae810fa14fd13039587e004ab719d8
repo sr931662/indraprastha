@@ -1,0 +1,41 @@
+__vite_ssr_exportName__("useLicenceStore", () => { try { return useLicenceStore } catch {} });
+__vite_ssr_exportName__("selectIsOwned", () => { try { return selectIsOwned } catch {} });
+__vite_ssr_exportName__("selectLicence", () => { try { return selectLicence } catch {} });
+__vite_ssr_exportName__("tierLabel", () => { try { return tierLabel } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/node_modules/zustand/esm/index.mjs", {"importedNames":["create"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/node_modules/zustand/esm/middleware.mjs", {"importedNames":["persist","createJSONStorage"]});
+/**
+* Locally cached floor-plan licences.
+*
+* IMPORTANT: this is a cache of what the server already granted, not the source
+* of truth. Anyone can write to localStorage, so the backend must re-verify
+* entitlement on every download request. The UI unlock here is convenience —
+* the file delivery is what actually has to be protected.
+*/
+
+
+const useLicenceStore = (0,__vite_ssr_import_0__.create)()((0,__vite_ssr_import_1__.persist)((set, get) => ({
+	licences: {},
+	grant: (licence) => set((state) => ({ licences: {
+		...state.licences,
+		[licence.planId]: licence
+	} })),
+	revokeAll: () => set({ licences: {} }),
+	isOwned: (planId) => Boolean(get().licences[planId]),
+	licenceFor: (planId) => get().licences[planId],
+	ownedIds: () => Object.keys(get().licences)
+}), {
+	name: "ind.licences.v1",
+	storage: (0,__vite_ssr_import_1__.createJSONStorage)(() => localStorage),
+	version: 1
+}));
+/** Selector helpers keep components from re-rendering on unrelated changes. */
+const selectIsOwned = (planId) => (state) => Boolean(state.licences[planId]);
+const selectLicence = (planId) => (state) => state.licences[planId];
+function tierLabel(tier) {
+	return tier.charAt(0).toUpperCase() + tier.slice(1);
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7OztBQVFBO0FBQ0E7Ozs7Ozs7Ozs7O0FBWU8sTUFBTSxrQkFBa0Isa0NBQXNCLENBQ25ELG1DQUNHLEtBQUssU0FBUztDQUNiLFVBQVUsQ0FBQztDQUVYLFFBQVEsWUFDTixLQUFLLFdBQVcsRUFDZCxVQUFVO0VBQUUsR0FBRyxNQUFNO0dBQVcsUUFBUSxTQUFTO0NBQVEsRUFDM0QsRUFBRTtDQUVKLGlCQUFpQixJQUFJLEVBQUUsVUFBVSxDQUFDLEVBQUUsQ0FBQztDQUVyQyxVQUFVLFdBQVcsUUFBUSxJQUFJLENBQUMsQ0FBQyxTQUFTLE9BQU87Q0FFbkQsYUFBYSxXQUFXLElBQUksQ0FBQyxDQUFDLFNBQVM7Q0FFdkMsZ0JBQWdCLE9BQU8sS0FBSyxJQUFJLENBQUMsQ0FBQyxRQUFRO0FBQzVDLElBQ0E7Q0FDRSxNQUFNO0NBQ04sU0FBUyxrREFBd0IsWUFBWTtDQUM3QyxTQUFTO0FBQ1gsQ0FDRixDQUNGOztBQUdPLE1BQU0saUJBQWlCLFlBQW9CLFVBQ2hELFFBQVEsTUFBTSxTQUFTLE9BQU87QUFFekIsTUFBTSxpQkFBaUIsWUFBb0IsVUFBd0IsTUFBTSxTQUFTO0FBRWxGLFNBQVMsVUFBVSxNQUE2QjtDQUNyRCxPQUFPLEtBQUssT0FBTyxDQUFDLENBQUMsQ0FBQyxZQUFZLElBQUksS0FBSyxNQUFNLENBQUM7QUFDcEQiLCJuYW1lcyI6W10sImlnbm9yZUxpc3QiOltdLCJzb3VyY2VzIjpbImxpY2VuY2VzLnRzIl0sInNvdXJjZXNDb250ZW50IjpbIi8qKlxuICogTG9jYWxseSBjYWNoZWQgZmxvb3ItcGxhbiBsaWNlbmNlcy5cbiAqXG4gKiBJTVBPUlRBTlQ6IHRoaXMgaXMgYSBjYWNoZSBvZiB3aGF0IHRoZSBzZXJ2ZXIgYWxyZWFkeSBncmFudGVkLCBub3QgdGhlIHNvdXJjZVxuICogb2YgdHJ1dGguIEFueW9uZSBjYW4gd3JpdGUgdG8gbG9jYWxTdG9yYWdlLCBzbyB0aGUgYmFja2VuZCBtdXN0IHJlLXZlcmlmeVxuICogZW50aXRsZW1lbnQgb24gZXZlcnkgZG93bmxvYWQgcmVxdWVzdC4gVGhlIFVJIHVubG9jayBoZXJlIGlzIGNvbnZlbmllbmNlIOKAlFxuICogdGhlIGZpbGUgZGVsaXZlcnkgaXMgd2hhdCBhY3R1YWxseSBoYXMgdG8gYmUgcHJvdGVjdGVkLlxuICovXG5pbXBvcnQgeyBjcmVhdGUgfSBmcm9tIFwienVzdGFuZFwiO1xuaW1wb3J0IHsgcGVyc2lzdCwgY3JlYXRlSlNPTlN0b3JhZ2UgfSBmcm9tIFwienVzdGFuZC9taWRkbGV3YXJlXCI7XG5pbXBvcnQgdHlwZSB7IExpY2VuY2UsIExpY2VuY2VUaWVySWQgfSBmcm9tIFwiQC90eXBlc1wiO1xuXG5pbnRlcmZhY2UgTGljZW5jZVN0YXRlIHtcbiAgbGljZW5jZXM6IFJlY29yZDxzdHJpbmcsIExpY2VuY2U+O1xuICBncmFudDogKGxpY2VuY2U6IExpY2VuY2UpID0+IHZvaWQ7XG4gIHJldm9rZUFsbDogKCkgPT4gdm9pZDtcbiAgaXNPd25lZDogKHBsYW5JZDogc3RyaW5nKSA9PiBib29sZWFuO1xuICBsaWNlbmNlRm9yOiAocGxhbklkOiBzdHJpbmcpID0+IExpY2VuY2UgfCB1bmRlZmluZWQ7XG4gIG93bmVkSWRzOiAoKSA9PiBzdHJpbmdbXTtcbn1cblxuZXhwb3J0IGNvbnN0IHVzZUxpY2VuY2VTdG9yZSA9IGNyZWF0ZTxMaWNlbmNlU3RhdGU+KCkoXG4gIHBlcnNpc3QoXG4gICAgKHNldCwgZ2V0KSA9PiAoe1xuICAgICAgbGljZW5jZXM6IHt9LFxuXG4gICAgICBncmFudDogKGxpY2VuY2UpID0+XG4gICAgICAgIHNldCgoc3RhdGUpID0+ICh7XG4gICAgICAgICAgbGljZW5jZXM6IHsgLi4uc3RhdGUubGljZW5jZXMsIFtsaWNlbmNlLnBsYW5JZF06IGxpY2VuY2UgfSxcbiAgICAgICAgfSkpLFxuXG4gICAgICByZXZva2VBbGw6ICgpID0+IHNldCh7IGxpY2VuY2VzOiB7fSB9KSxcblxuICAgICAgaXNPd25lZDogKHBsYW5JZCkgPT4gQm9vbGVhbihnZXQoKS5saWNlbmNlc1twbGFuSWRdKSxcblxuICAgICAgbGljZW5jZUZvcjogKHBsYW5JZCkgPT4gZ2V0KCkubGljZW5jZXNbcGxhbklkXSxcblxuICAgICAgb3duZWRJZHM6ICgpID0+IE9iamVjdC5rZXlzKGdldCgpLmxpY2VuY2VzKSxcbiAgICB9KSxcbiAgICB7XG4gICAgICBuYW1lOiBcImluZC5saWNlbmNlcy52MVwiLFxuICAgICAgc3RvcmFnZTogY3JlYXRlSlNPTlN0b3JhZ2UoKCkgPT4gbG9jYWxTdG9yYWdlKSxcbiAgICAgIHZlcnNpb246IDEsXG4gICAgfSxcbiAgKSxcbik7XG5cbi8qKiBTZWxlY3RvciBoZWxwZXJzIGtlZXAgY29tcG9uZW50cyBmcm9tIHJlLXJlbmRlcmluZyBvbiB1bnJlbGF0ZWQgY2hhbmdlcy4gKi9cbmV4cG9ydCBjb25zdCBzZWxlY3RJc093bmVkID0gKHBsYW5JZDogc3RyaW5nKSA9PiAoc3RhdGU6IExpY2VuY2VTdGF0ZSkgPT5cbiAgQm9vbGVhbihzdGF0ZS5saWNlbmNlc1twbGFuSWRdKTtcblxuZXhwb3J0IGNvbnN0IHNlbGVjdExpY2VuY2UgPSAocGxhbklkOiBzdHJpbmcpID0+IChzdGF0ZTogTGljZW5jZVN0YXRlKSA9PiBzdGF0ZS5saWNlbmNlc1twbGFuSWRdO1xuXG5leHBvcnQgZnVuY3Rpb24gdGllckxhYmVsKHRpZXI6IExpY2VuY2VUaWVySWQpOiBzdHJpbmcge1xuICByZXR1cm4gdGllci5jaGFyQXQoMCkudG9VcHBlckNhc2UoKSArIHRpZXIuc2xpY2UoMSk7XG59XG4iXSwiZmlsZSI6Ii9zcmMvc3RvcmUvbGljZW5jZXMudHMifQ==
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZSwiZGVwcyI6IjQiLCJkeW5hbWljRGVwcyI6IjUiLCJzdGF0aWNNb2NrcyI6bnVsbH0sIkQ6L1NoaXZhbSBmb2xkZXIvTWF2aWNvZGUvUHJvamVjdHMvSW5kcmFwcmFzdGhhL2NsaWVudC9zcmMvc3RvcmUvbGljZW5jZXMudHMiLCIvc3JjL3N0b3JlL2xpY2VuY2VzLnRzIixbXSxbIjYiLCI3Il0sW10sIi9ub2RlX21vZHVsZXMvenVzdGFuZC9lc20vaW5kZXgubWpzIiwiL25vZGVfbW9kdWxlcy96dXN0YW5kL2VzbS9taWRkbGV3YXJlLm1qcyJd

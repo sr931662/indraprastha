@@ -1,0 +1,38 @@
+__vite_ssr_exportName__("Icon", () => { try { return Icon } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/src/components/ui/iconPaths.ts", {"importedNames":["iconPaths"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/node_modules/react/jsx-dev-runtime.js", {"importedNames":["jsxDEV"]});
+
+var _jsxFileName = "D:/Shivam folder/Mavicode/Projects/Indraprastha/client/src/components/ui/Icon.tsx";
+
+/**
+* Inline SVG glyph. Paths come from a static registry, so the markup is
+* generated entirely from our own data — never from user input.
+*/
+function Icon({ name, size, className, title }) {
+	const d = __vite_ssr_import_0__.iconPaths[name];
+	return /* @__PURE__ */ (0,__vite_ssr_import_1__.jsxDEV)("svg", {
+		viewBox: "0 0 24 24",
+		fill: "none",
+		stroke: "currentColor",
+		strokeWidth: 1.6,
+		strokeLinecap: "round",
+		strokeLinejoin: "round",
+		className,
+		width: size,
+		height: size,
+		role: title ? "img" : undefined,
+		"aria-label": title,
+		"aria-hidden": title ? undefined : true,
+		focusable: "false",
+		// The registry is a compile-time constant of our own authoring.
+		dangerouslySetInnerHTML: { __html: title ? `<title>${title}</title>${d}` : d }
+	}, void 0, false, {
+		fileName: _jsxFileName,
+		lineNumber: 21,
+		columnNumber: 5
+	}, this);
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTtBQUFBOzs7Ozs7Ozs7QUFnQk8sU0FBUyxLQUFLLEVBQUUsTUFBTSxNQUFNLFdBQVcsU0FBb0I7Q0FDaEUsTUFBTSxJQUFJLGdDQUFVO0NBRXBCLE9BQ0UsaURBQUMsT0FBRDtFQUNFLFNBQVE7RUFDUixNQUFLO0VBQ0wsUUFBTztFQUNQLGFBQWE7RUFDYixlQUFjO0VBQ2QsZ0JBQWU7RUFDSjtFQUNYLE9BQU87RUFDUCxRQUFRO0VBQ1IsTUFBTSxRQUFRLFFBQVE7RUFDdEIsY0FBWTtFQUNaLGVBQWEsUUFBUSxZQUFZO0VBQ2pDLFdBQVU7O0VBRVYseUJBQXlCLEVBQUUsUUFBUSxRQUFRLFVBQVUsTUFBTSxVQUFVLE1BQU0sRUFBRTtDQUM5RTs7Ozs7QUFFTCIsIm5hbWVzIjpbXSwiaWdub3JlTGlzdCI6W10sInNvdXJjZXMiOlsiSWNvbi50c3giXSwic291cmNlc0NvbnRlbnQiOlsiaW1wb3J0IHsgaWNvblBhdGhzLCB0eXBlIEljb25OYW1lIH0gZnJvbSBcIi4vaWNvblBhdGhzXCI7XG5cbmV4cG9ydCB0eXBlIHsgSWNvbk5hbWUgfTtcblxuaW50ZXJmYWNlIEljb25Qcm9wcyB7XG4gIG5hbWU6IEljb25OYW1lO1xuICBzaXplPzogbnVtYmVyIHwgc3RyaW5nO1xuICBjbGFzc05hbWU/OiBzdHJpbmc7XG4gIC8qKiBTdXBwbHkgYSBsYWJlbCB0byBleHBvc2UgdGhlIGljb24gdG8gYXNzaXN0aXZlIHRlY2g7IG9taXQgZm9yIGRlY29yYXRpb24uICovXG4gIHRpdGxlPzogc3RyaW5nO1xufVxuXG4vKipcbiAqIElubGluZSBTVkcgZ2x5cGguIFBhdGhzIGNvbWUgZnJvbSBhIHN0YXRpYyByZWdpc3RyeSwgc28gdGhlIG1hcmt1cCBpc1xuICogZ2VuZXJhdGVkIGVudGlyZWx5IGZyb20gb3VyIG93biBkYXRhIOKAlCBuZXZlciBmcm9tIHVzZXIgaW5wdXQuXG4gKi9cbmV4cG9ydCBmdW5jdGlvbiBJY29uKHsgbmFtZSwgc2l6ZSwgY2xhc3NOYW1lLCB0aXRsZSB9OiBJY29uUHJvcHMpIHtcbiAgY29uc3QgZCA9IGljb25QYXRoc1tuYW1lXTtcblxuICByZXR1cm4gKFxuICAgIDxzdmdcbiAgICAgIHZpZXdCb3g9XCIwIDAgMjQgMjRcIlxuICAgICAgZmlsbD1cIm5vbmVcIlxuICAgICAgc3Ryb2tlPVwiY3VycmVudENvbG9yXCJcbiAgICAgIHN0cm9rZVdpZHRoPXsxLjZ9XG4gICAgICBzdHJva2VMaW5lY2FwPVwicm91bmRcIlxuICAgICAgc3Ryb2tlTGluZWpvaW49XCJyb3VuZFwiXG4gICAgICBjbGFzc05hbWU9e2NsYXNzTmFtZX1cbiAgICAgIHdpZHRoPXtzaXplfVxuICAgICAgaGVpZ2h0PXtzaXplfVxuICAgICAgcm9sZT17dGl0bGUgPyBcImltZ1wiIDogdW5kZWZpbmVkfVxuICAgICAgYXJpYS1sYWJlbD17dGl0bGV9XG4gICAgICBhcmlhLWhpZGRlbj17dGl0bGUgPyB1bmRlZmluZWQgOiB0cnVlfVxuICAgICAgZm9jdXNhYmxlPVwiZmFsc2VcIlxuICAgICAgLy8gVGhlIHJlZ2lzdHJ5IGlzIGEgY29tcGlsZS10aW1lIGNvbnN0YW50IG9mIG91ciBvd24gYXV0aG9yaW5nLlxuICAgICAgZGFuZ2Vyb3VzbHlTZXRJbm5lckhUTUw9e3sgX19odG1sOiB0aXRsZSA/IGA8dGl0bGU+JHt0aXRsZX08L3RpdGxlPiR7ZH1gIDogZCB9fVxuICAgIC8+XG4gICk7XG59XG4iXSwiZmlsZSI6Ii9zcmMvY29tcG9uZW50cy91aS9JY29uLnRzeCJ9
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZSwiZGVwcyI6IjQiLCJkeW5hbWljRGVwcyI6IjUiLCJzdGF0aWNNb2NrcyI6bnVsbH0sIkQ6L1NoaXZhbSBmb2xkZXIvTWF2aWNvZGUvUHJvamVjdHMvSW5kcmFwcmFzdGhhL2NsaWVudC9zcmMvY29tcG9uZW50cy91aS9JY29uLnRzeCIsIi9zcmMvY29tcG9uZW50cy91aS9JY29uLnRzeCIsW10sWyI2IiwiNyJdLFtdLCIvc3JjL2NvbXBvbmVudHMvdWkvaWNvblBhdGhzLnRzIiwiL25vZGVfbW9kdWxlcy9yZWFjdC9qc3gtZGV2LXJ1bnRpbWUuanMiXQ==

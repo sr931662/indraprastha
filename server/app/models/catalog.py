@@ -1,0 +1,340 @@
+"""Public catalogue: the content types the marketing site renders.
+
+Field names mirror `client/src/types/index.ts` so the public serialisers are a
+near-identity mapping. The client addresses records by slug (`"aranya-residence"`),
+so every model carries a unique slug exposed publicly as `id`.
+
+Value objects that are always read with their parent and never queried on their
+own (highlights, gallery, spec rows) are stored as JSON. Anything a visitor can
+*filter* by is a real column or a `Tag` association, so facets stay a GROUP BY.
+"""
+
+from __future__ import annotations
+
+import uuid
+from datetime import date
+
+from sqlalchemy import (
+    Boolean,
+    Column,
+    Date,
+    ForeignKey,
+    Index,
+    Integer,
+    Numeric,
+    String,
+    Table,
+    Text,
+)
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.core.database import Base
+from app.core.types import GUID, JSONType, SoftDeleteMixin, TimestampMixin, UUIDMixin
+from app.models.cms import PublishableMixin, Tag
+from app.models.enums import TurnkeyStatus
+
+# ------------------------------------------------------------- associations
+project_services = Table(
+    "project_services",
+    Base.metadata,
+    Column("project_id", GUID(), ForeignKey("projects.id", ondelete="CASCADE"), primary_key=True),
+    Column("service_id", GUID(), ForeignKey("services.id", ondelete="CASCADE"), primary_key=True),
+)
+
+turnkey_tags = Table(
+    "turnkey_tags",
+    Base.metadata,
+    Column(
+        "turnkey_id", GUID(), ForeignKey("turnkey_projects.id", ondelete="CASCADE"), primary_key=True
+    ),
+    Column("tag_id", GUID(), ForeignKey("tags.id", ondelete="CASCADE"), primary_key=True),
+)
+
+plan_tags = Table(
+    "plan_tags",
+    Base.metadata,
+    Column("plan_id", GUID(), ForeignKey("floor_plans.id", ondelete="CASCADE"), primary_key=True),
+    Column("tag_id", GUID(), ForeignKey("tags.id", ondelete="CASCADE"), primary_key=True),
+)
+
+service_projects = Table(
+    "service_featured_projects",
+    Base.metadata,
+    Column("service_id", GUID(), ForeignKey("services.id", ondelete="CASCADE"), primary_key=True),
+    Column("project_id", GUID(), ForeignKey("projects.id", ondelete="CASCADE"), primary_key=True),
+)
+
+
+class Service(UUIDMixin, TimestampMixin, SoftDeleteMixin, PublishableMixin, Base):
+    __tablename__ = "services"
+
+    slug: Mapped[str] = mapped_column(String(180), unique=True, index=True)
+    name: Mapped[str] = mapped_column(String(160), index=True)
+    icon: Mapped[str] = mapped_column(String(40), default="compass")
+    tagline: Mapped[str] = mapped_column(String(240), default="")
+    summary: Mapped[str] = mapped_column(Text, default="")
+    hero_url: Mapped[str | None] = mapped_column(String(600), default=None)
+    overview: Mapped[str] = mapped_column(Text, default="")
+
+    points: Mapped[list] = mapped_column(JSONType, default=list)          # list[str]
+    solves: Mapped[list] = mapped_column(JSONType, default=list)          # list[str]
+    process: Mapped[list] = mapped_column(JSONType, default=list)         # [{title, desc}]
+    deliverables: Mapped[list] = mapped_column(JSONType, default=list)    # list[str]
+    faqs: Mapped[list] = mapped_column(JSONType, default=list)            # [{q, a}]
+
+    position: Mapped[int] = mapped_column(Integer, default=0, index=True)
+
+    projects: Mapped[list[Project]] = relationship(
+        secondary=project_services, back_populates="services", lazy="selectin"
+    )
+    featured_projects: Mapped[list[Project]] = relationship(
+        secondary=service_projects, lazy="selectin"
+    )
+
+    def __repr__(self) -> str:  # pragma: no cover
+        return f"<Service {self.slug}>"
+
+
+class Project(UUIDMixin, TimestampMixin, SoftDeleteMixin, PublishableMixin, Base):
+    """A completed, commissioned project — presented as a case study."""
+
+    __tablename__ = "projects"
+    __table_args__ = (Index("ix_projects_type_year", "type", "year"),)
+
+    slug: Mapped[str] = mapped_column(String(180), unique=True, index=True)
+    name: Mapped[str] = mapped_column(String(200), index=True)
+    client_name: Mapped[str] = mapped_column(String(160), default="")
+
+    location: Mapped[str] = mapped_column(String(200), default="")
+    city: Mapped[str] = mapped_column(String(80), index=True)
+    type: Mapped[str] = mapped_column(String(40), index=True)
+    year: Mapped[int] = mapped_column(Integer, index=True)
+
+    area: Mapped[str] = mapped_column(String(60), default="")
+    area_sqft: Mapped[int] = mapped_column(Integer, default=0, index=True)
+    duration: Mapped[str] = mapped_column(String(60), default="")
+
+    featured: Mapped[bool] = mapped_column(Boolean, default=False, index=True)
+    cover_url: Mapped[str | None] = mapped_column(String(600), default=None)
+    excerpt: Mapped[str] = mapped_column(Text, default="")
+
+    # Case-study narrative sections.
+    overview: Mapped[str] = mapped_column(Text, default="")
+    challenge: Mapped[str] = mapped_column(Text, default="")
+    approach: Mapped[str] = mapped_column(Text, default="")
+    architecture: Mapped[str] = mapped_column(Text, default="")
+    engineering: Mapped[str] = mapped_column(Text, default="")
+    execution: Mapped[str] = mapped_column(Text, default="")
+
+    highlights: Mapped[list] = mapped_column(JSONType, default=list)   # [{value, label}]
+    gallery: Mapped[list] = mapped_column(JSONType, default=list)      # list[str]
+    quote: Mapped[dict] = mapped_column(JSONType, default=dict)        # {text, cite}
+
+    services: Mapped[list[Service]] = relationship(
+        secondary=project_services, back_populates="projects", lazy="selectin"
+    )
+
+    def __repr__(self) -> str:  # pragma: no cover
+        return f"<Project {self.slug}>"
+
+
+class TurnkeyProject(UUIDMixin, TimestampMixin, SoftDeleteMixin, PublishableMixin, Base):
+    """A development we fund, build and sell ourselves."""
+
+    __tablename__ = "turnkey_projects"
+    __table_args__ = (Index("ix_turnkey_status_price", "status", "price_value"),)
+
+    slug: Mapped[str] = mapped_column(String(180), unique=True, index=True)
+    name: Mapped[str] = mapped_column(String(200), index=True)
+
+    status: Mapped[str] = mapped_column(
+        String(30), default=TurnkeyStatus.PLANNING, index=True
+    )
+    stage: Mapped[str] = mapped_column(String(160), default="")
+    progress: Mapped[int] = mapped_column(Integer, default=0, index=True)
+
+    location: Mapped[str] = mapped_column(String(200), default="")
+    city: Mapped[str] = mapped_column(String(80), index=True)
+    property_type: Mapped[str] = mapped_column(String(80), index=True)
+
+    area_range: Mapped[str] = mapped_column(String(80), default="")
+    area_min: Mapped[int] = mapped_column(Integer, default=0, index=True)
+
+    price_label: Mapped[str] = mapped_column(String(60), default="")
+    # Crore, matching the client's slider. Exact decimal, never a float.
+    price_value: Mapped[float] = mapped_column(Numeric(10, 2), default=0, index=True)
+
+    possession: Mapped[str] = mapped_column(String(60), default="")
+    possession_year: Mapped[int] = mapped_column(Integer, default=0, index=True)
+
+    units: Mapped[int] = mapped_column(Integer, default=0)
+    units_available: Mapped[int] = mapped_column(Integer, default=0)
+
+    featured: Mapped[bool] = mapped_column(Boolean, default=False, index=True)
+    cover_url: Mapped[str | None] = mapped_column(String(600), default=None)
+    excerpt: Mapped[str] = mapped_column(Text, default="")
+    overview: Mapped[str] = mapped_column(Text, default="")
+    architecture: Mapped[str] = mapped_column(Text, default="")
+
+    specifications: Mapped[list] = mapped_column(JSONType, default=list)        # [{k, v}]
+    config_table: Mapped[list] = mapped_column(JSONType, default=list)          # [{config, ...}]
+    location_advantages: Mapped[list] = mapped_column(JSONType, default=list)   # [{name, dist}]
+    progress_items: Mapped[list] = mapped_column(JSONType, default=list)        # [{label, value}]
+    gallery: Mapped[list] = mapped_column(JSONType, default=list)
+    faqs: Mapped[list] = mapped_column(JSONType, default=list)
+
+    tags: Mapped[list[Tag]] = relationship(secondary=turnkey_tags, lazy="selectin")
+
+    def __repr__(self) -> str:  # pragma: no cover
+        return f"<TurnkeyProject {self.slug}>"
+
+
+class FloorPlan(UUIDMixin, TimestampMixin, SoftDeleteMixin, PublishableMixin, Base):
+    """A licensable drawing set sold through the marketplace."""
+
+    __tablename__ = "floor_plans"
+    __table_args__ = (Index("ix_plans_category_area", "category", "built_up_area"),)
+
+    slug: Mapped[str] = mapped_column(String(180), unique=True, index=True)
+    code: Mapped[str] = mapped_column(String(40), unique=True, index=True)
+    name: Mapped[str] = mapped_column(String(200), index=True)
+
+    category: Mapped[str] = mapped_column(String(60), index=True)
+    infrastructure: Mapped[str] = mapped_column(String(80), index=True)
+    style: Mapped[str] = mapped_column(String(60), index=True)
+
+    built_up_area: Mapped[int] = mapped_column(Integer, index=True)
+    carpet_area: Mapped[int] = mapped_column(Integer, default=0)
+    dim_w: Mapped[int] = mapped_column(Integer, default=0)
+    dim_d: Mapped[int] = mapped_column(Integer, default=0)
+
+    floors: Mapped[int] = mapped_column(Integer, default=1, index=True)
+    bedrooms: Mapped[int] = mapped_column(Integer, default=0, index=True)
+    bathrooms: Mapped[int] = mapped_column(Integer, default=0)
+    facing: Mapped[str] = mapped_column(String(40), default="")
+
+    price: Mapped[float] = mapped_column(Numeric(12, 2), default=0, index=True)
+    mrp: Mapped[float] = mapped_column(Numeric(12, 2), default=0)
+
+    rating: Mapped[float] = mapped_column(Numeric(3, 2), default=0, index=True)
+    reviews: Mapped[int] = mapped_column(Integer, default=0)
+    sales: Mapped[int] = mapped_column(Integer, default=0, index=True)
+
+    author: Mapped[str] = mapped_column(String(160), default="")
+    released: Mapped[date | None] = mapped_column(Date, default=None, index=True)
+
+    featured: Mapped[bool] = mapped_column(Boolean, default=False, index=True)
+    excerpt: Mapped[str] = mapped_column(Text, default="")
+    description: Mapped[str] = mapped_column(Text, default="")
+
+    # Index of the one room left legible in a locked preview.
+    sample_room: Mapped[int] = mapped_column(Integer, default=0)
+    # [{n, a, t}] — drives the geometry engine on the client.
+    rooms: Mapped[list] = mapped_column(JSONType, default=list)
+
+    tags: Mapped[list[Tag]] = relationship(secondary=plan_tags, lazy="selectin")
+    files: Mapped[list[PlanFile]] = relationship(
+        back_populates="plan", cascade="all, delete-orphan", lazy="selectin"
+    )
+
+    def __repr__(self) -> str:  # pragma: no cover
+        return f"<FloorPlan {self.code}>"
+
+
+class PlanFile(UUIDMixin, TimestampMixin, Base):
+    """A downloadable artefact of a plan. Never served without an active licence."""
+
+    __tablename__ = "plan_files"
+    __table_args__ = (Index("ix_plan_files_plan_format", "plan_id", "file_format", unique=True),)
+
+    plan_id: Mapped[uuid.UUID] = mapped_column(
+        GUID(), ForeignKey("floor_plans.id", ondelete="CASCADE"), index=True
+    )
+    file_format: Mapped[str] = mapped_column(String(10), index=True)   # DWG | DXF | PDF | RVT
+    media_id: Mapped[uuid.UUID | None] = mapped_column(
+        GUID(), ForeignKey("media_assets.id", ondelete="SET NULL"), default=None
+    )
+    size_label: Mapped[str] = mapped_column(String(20), default="")
+    description: Mapped[str] = mapped_column(String(200), default="")
+
+    plan: Mapped[FloorPlan] = relationship(back_populates="files")
+
+
+class BlogPost(UUIDMixin, TimestampMixin, SoftDeleteMixin, PublishableMixin, Base):
+    __tablename__ = "blog_posts"
+
+    slug: Mapped[str] = mapped_column(String(180), unique=True, index=True)
+    title: Mapped[str] = mapped_column(String(250), index=True)
+    category: Mapped[str] = mapped_column(String(60), index=True)
+
+    published_on: Mapped[date | None] = mapped_column(Date, default=None, index=True)
+    read_time: Mapped[int] = mapped_column(Integer, default=5, index=True)
+
+    author: Mapped[str] = mapped_column(String(160), default="")
+    author_role: Mapped[str] = mapped_column(String(160), default="")
+    author_id: Mapped[uuid.UUID | None] = mapped_column(GUID(), default=None)
+
+    featured: Mapped[bool] = mapped_column(Boolean, default=False, index=True)
+    cover_url: Mapped[str | None] = mapped_column(String(600), default=None)
+    excerpt: Mapped[str] = mapped_column(Text, default="")
+    body: Mapped[list] = mapped_column(JSONType, default=list)   # [{type, text}]
+
+    view_count: Mapped[int] = mapped_column(Integer, default=0)
+
+    def __repr__(self) -> str:  # pragma: no cover
+        return f"<BlogPost {self.slug}>"
+
+
+class JobOpening(UUIDMixin, TimestampMixin, SoftDeleteMixin, PublishableMixin, Base):
+    __tablename__ = "job_openings"
+
+    slug: Mapped[str] = mapped_column(String(180), unique=True, index=True)
+    title: Mapped[str] = mapped_column(String(200), index=True)
+    department: Mapped[str] = mapped_column(String(80), index=True)
+    location: Mapped[str] = mapped_column(String(80), index=True)
+    employment_type: Mapped[str] = mapped_column(String(40), index=True)
+    experience: Mapped[str] = mapped_column(String(60), default="")
+    salary_range: Mapped[str] = mapped_column(String(80), default="")
+
+    posted_on: Mapped[date | None] = mapped_column(Date, default=None, index=True)
+    closes_on: Mapped[date | None] = mapped_column(Date, default=None)
+
+    summary: Mapped[str] = mapped_column(Text, default="")
+    about: Mapped[str] = mapped_column(Text, default="")
+    responsibilities: Mapped[list] = mapped_column(JSONType, default=list)
+    requirements: Mapped[list] = mapped_column(JSONType, default=list)
+    preferred: Mapped[list] = mapped_column(JSONType, default=list)
+
+    headcount: Mapped[int] = mapped_column(Integer, default=1)
+    hiring_manager_id: Mapped[uuid.UUID | None] = mapped_column(GUID(), default=None)
+
+    def __repr__(self) -> str:  # pragma: no cover
+        return f"<JobOpening {self.slug}>"
+
+
+class TeamMember(UUIDMixin, TimestampMixin, SoftDeleteMixin, PublishableMixin, Base):
+    __tablename__ = "team_members"
+
+    slug: Mapped[str] = mapped_column(String(180), unique=True, index=True)
+    name: Mapped[str] = mapped_column(String(160))
+    role: Mapped[str] = mapped_column(String(160))
+    bio: Mapped[str | None] = mapped_column(Text, default=None)
+    photo_url: Mapped[str | None] = mapped_column(String(600), default=None)
+    position: Mapped[int] = mapped_column(Integer, default=0, index=True)
+    linkedin_url: Mapped[str | None] = mapped_column(String(400), default=None)
+
+
+class Office(UUIDMixin, TimestampMixin, Base):
+    __tablename__ = "offices"
+
+    key: Mapped[str] = mapped_column(String(60), unique=True, index=True)
+    city: Mapped[str] = mapped_column(String(80))
+    label: Mapped[str] = mapped_column(String(80), default="Studio")
+    address: Mapped[str] = mapped_column(String(400))
+    phone: Mapped[str] = mapped_column(String(40))
+    email: Mapped[str] = mapped_column(String(160))
+    hours: Mapped[list] = mapped_column(JSONType, default=list)   # [{day, time, closed}]
+    latitude: Mapped[float | None] = mapped_column(Numeric(9, 6), default=None)
+    longitude: Mapped[float | None] = mapped_column(Numeric(9, 6), default=None)
+    position: Mapped[int] = mapped_column(Integer, default=0)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True, index=True)
