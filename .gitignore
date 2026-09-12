@@ -1,0 +1,274 @@
+# =============================================================================
+# Indraprastha — repository ignore rules
+#
+# Authoritative for the whole repo. `client/` and `server/` keep their own
+# smaller files so each half stays self-contained if it is ever split out.
+#
+# Rule of thumb for what belongs here: anything a fresh clone can regenerate
+# (builds, caches, installed packages), anything that is specific to one
+# machine (editor state, OS cruft, local databases), and anything secret.
+# =============================================================================
+
+
+# -----------------------------------------------------------------------------
+# Secrets — keep this block first, and keep it strict
+#
+# Every real .env is ignored; only the committed *.example templates survive.
+# The negations must come after the broad pattern or they do nothing.
+# -----------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+*.jks
+id_rsa
+id_rsa.*
+*.crt
+!**/testdata/**/*.crt
+
+# Cloud and CI credentials that land in a working tree by accident
+.aws/
+.gcloud/
+gha-creds-*.json
+service-account*.json
+credentials.json
+secrets.yml
+secrets.yaml
+
+
+# -----------------------------------------------------------------------------
+# Agent / tool scratch space
+#
+# `temp/` is this session's scratchpad — compile caches, tool output, transient
+# diffs. Nothing in it is source. It is listed early because it is by far the
+# largest source of accidental commits in this repo.
+# -----------------------------------------------------------------------------
+temp/
+tmp/
+.tmp/
+scratch/
+.scratch/
+.claude/
+*.orig
+*.rej
+*.bak
+*.old
+
+
+# -----------------------------------------------------------------------------
+# Vanilla prototype
+#
+# The original framework-free build. It is superseded by client/ and is not
+# deployed, so it stays out of the repo.
+#
+# It was tracked in an earlier commit, so this rule only stops future changes
+# from being picked up — removing it needs `git rm -r --cached ui`.
+# -----------------------------------------------------------------------------
+ui/
+
+
+# -----------------------------------------------------------------------------
+# Node / front end (client/)
+# -----------------------------------------------------------------------------
+node_modules/
+.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/releases
+!.yarn/plugins
+!.yarn/versions
+
+# Build output
+dist/
+dist-ssr/
+build/
+out/
+.vite/
+.output/
+.vercel/
+.netlify/
+
+# Caches
+.eslintcache
+.stylelintcache
+.parcel-cache/
+.turbo/
+.rollup.cache/
+*.tsbuildinfo
+tsconfig.tsbuildinfo
+
+# Test + coverage
+coverage/
+.nyc_output/
+html/
+__snapshots__/*.snap.orig
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+.npm/
+
+# Local-only overrides Vite treats as machine-specific
+*.local
+
+
+# -----------------------------------------------------------------------------
+# Python / backend (server/)
+# -----------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+.python-version
+
+# Packaging
+*.egg-info/
+*.egg
+.eggs/
+sdist/
+wheels/
+pip-wheel-metadata/
+.installed.cfg
+MANIFEST
+
+# Tooling caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.dmypy.json
+.pytype/
+.pyre/
+.tox/
+.nox/
+.hypothesis/
+
+# Coverage
+.coverage
+.coverage.*
+htmlcov/
+nosetests.xml
+coverage.xml
+*.cover
+
+
+# -----------------------------------------------------------------------------
+# Databases and user data
+#
+# SQLite is the local/dev database; production is PostgreSQL. The -wal and -shm
+# companions are ignored too, otherwise a WAL-mode database leaks in piecemeal.
+# -----------------------------------------------------------------------------
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.dump
+*.sql.gz
+
+# Uploads are user data, not source.
+#
+# Note the `/*`: excluding `server/media/` outright would also exclude the
+# .gitkeep below it, because git will not descend into an ignored directory to
+# re-include something. Ignoring the *contents* keeps the negation reachable.
+#
+# `public/` and `protected/` need no entry of their own — they fall under this
+# rule, and the app recreates them at startup.
+server/media/*
+!server/media/.gitkeep
+
+
+# -----------------------------------------------------------------------------
+# Editors and IDEs
+#
+# .vscode is partially committed: shared settings and recommended extensions
+# help a new contributor, personal launch configs do not.
+# -----------------------------------------------------------------------------
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/launch.json.example
+.idea/
+*.iml
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+nbproject/
+*.sublime-workspace
+*.sublime-project
+
+
+# -----------------------------------------------------------------------------
+# Operating systems
+# -----------------------------------------------------------------------------
+# macOS
+.DS_Store
+.DS_Store?
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+# Linux
+.directory
+.fuse_hidden*
+.nfs*
+
+
+# -----------------------------------------------------------------------------
+# Infrastructure
+# -----------------------------------------------------------------------------
+docker-compose.override.yml
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+.vagrant/
+
+
+# -----------------------------------------------------------------------------
+# Logs and runtime artefacts
+# -----------------------------------------------------------------------------
+*.log
+logs/
+*.pid
+*.seed
+*.pid.lock
+pids/
+
+
+# -----------------------------------------------------------------------------
+# Deliberately NOT ignored — listed so nobody "tidies" them away later
+# -----------------------------------------------------------------------------
+# package-lock.json      reproducible installs depend on it
+# alembic/versions/*.py  migrations are source, not generated output
+# app/seed/data/*.json   the demo catalogue the tests and seed both rely on
+# client/.env.example    deployment templates, checked above by the negations

@@ -21,7 +21,11 @@ htmlcov/
 !.env.example
 
 # Uploads. Media is user data, not source.
-media/
+#
+# `media/*` rather than `media/`: git will not descend into an ignored
+# directory, so excluding the directory itself would make the negation below
+# unreachable and the folder would vanish from a fresh clone.
+media/*
 !media/.gitkeep
 
 # Test artefacts
