@@ -21,6 +21,14 @@
 !.env.example
 !.env.*.example
 
+# One deliberate exception. Vite inlines every VITE_* value into public
+# JavaScript, so this file cannot hold a secret by construction — and having it
+# in the repo is what lets a host build a correct bundle from a clean clone
+# instead of depending on someone remembering a dashboard setting.
+#
+# Nothing else named .env.production is exempt; this is the client only.
+!client/.env.production
+
 *.pem
 *.key
 *.p12

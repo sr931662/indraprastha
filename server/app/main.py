@@ -104,6 +104,25 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     configure_logging()
     logger.info("Starting %s (%s)", settings.app_name, settings.environment)
 
+    # SENTRY_DSN was a setting nothing read, which is the same as not having
+    # error tracking while believing you do.
+    if settings.sentry_dsn:
+        try:
+            import sentry_sdk
+
+            sentry_sdk.init(
+                dsn=settings.sentry_dsn,
+                environment=settings.environment,
+                release=settings.version,
+                # Sampled, not exhaustive: full tracing on a busy API costs more
+                # than it tells you.
+                traces_sample_rate=0.1,
+                send_default_pii=False,
+            )
+            logger.info("Sentry initialised")
+        except ImportError:
+            logger.warning("SENTRY_DSN is set but sentry-sdk is not installed.")
+
     if not await ping():
         # Fail loudly at boot rather than serving 500s: an orchestrator can
         # restart a crashed container, but not a healthy-looking broken one.

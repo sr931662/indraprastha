@@ -245,6 +245,28 @@
 }
 
 /* ------------------------------------------------------------ Print ------- */
+/* --------------------------------------------------------------------------
+   Generic grid utilities.
+
+   `.grid-2/3/4` in base.css set a fixed column count with no breakpoints, so a
+   three-column grid stayed three columns on a phone — 98px tracks at 390px,
+   which any ordinary sentence overflows. That was the source of the horizontal
+   scrollbar on the home page.
+   -------------------------------------------------------------------------- */
+@media (max-width: 1024px) {
+  .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 860px) {
+  .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 640px) {
+  .grid-2,
+  .grid-3,
+  .grid-4 { grid-template-columns: minmax(0, 1fr); }
+}
+
 @media print {
   .site-header,
   .site-footer,

@@ -37,11 +37,24 @@ RUN mkdir -p /app/media/public /app/media/protected && chown -R app:app /app/med
 VOLUME ["/app/media"]
 
 USER app
+
+# Managed hosts (Render, Railway, Fly, Cloud Run) inject the port to listen on
+# as $PORT and route to it. Hardcoding 8000 makes the container start fine and
+# then fail every health check, because nothing is listening where the platform
+# is looking. 8000 stays as the local default.
+ENV PORT=8000
 EXPOSE 8000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
-  CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4).status==200 else 1)"
+  CMD python -c "import os,urllib.request,sys; sys.exit(0 if urllib.request.urlopen(f\"http://127.0.0.1:{os.environ.get('PORT','8000')}/health\", timeout=4).status==200 else 1)"
 
-# One worker by default because the automation worker runs in-process — see
+# Migrations and the required-configuration seed run before the server starts.
+# Both are idempotent, so a restart or a rollback is safe.
+ENTRYPOINT ["/app/entrypoint.sh"]
+
+# Shell form so ${PORT} is actually expanded — the exec form passes it to
+# uvicorn as the literal string "${PORT}" and the container dies on startup.
+#
+# One worker by default because the automation worker runs in-process; see
 # AUTOMATION_ENABLED in .env.example before scaling this up.
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--forwarded-allow-ips", "*"]
+CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers --forwarded-allow-ips '*'"]

@@ -1,5 +1,6 @@
 """Operational commands.
 
+    python -m app.cli migrate          apply migrations (safe with many replicas)
     python -m app.cli init-db          create tables directly (dev/CI only)
     python -m app.cli seed             required configuration — safe every deploy
     python -m app.cli seed --demo      also load the demo catalogue
@@ -23,6 +24,37 @@ from sqlalchemy import select
 from app.core.config import settings
 from app.core.database import SessionLocal, create_all, drop_all, ping
 from app.core.logging import configure_logging
+
+
+async def cmd_migrate(_: argparse.Namespace) -> int:
+    """Apply migrations under a cross-instance lock.
+
+    Container platforms start every replica at once, so without this three
+    instances run `alembic upgrade head` simultaneously against one database.
+    The lock is taken with `wait=True` rather than skipped: a replica that
+    loses the race must start serving *after* the schema is current, not
+    against the old one.
+    """
+    import asyncio.subprocess as _sp
+
+    from app.core.locks import MIGRATION_LOCK, advisory_lock
+
+    async with advisory_lock(MIGRATION_LOCK, wait=True) as acquired:
+        if not acquired:  # pragma: no cover - wait=True always acquires
+            print("Could not acquire the migration lock.", file=sys.stderr)
+            return 1
+
+        # `sys.executable -m alembic`, not a bare `alembic`: the bare name
+        # resolves on PATH, which in a virtualenv or a container with a system
+        # Python can be a different interpreter with none of our dependencies.
+        process = await _sp.create_subprocess_exec(
+            sys.executable, "-m", "alembic", "upgrade", "head"
+        )
+        code = await process.wait()
+
+    if code != 0:
+        print("Migrations failed.", file=sys.stderr)
+    return code
 
 
 async def cmd_init_db(args: argparse.Namespace) -> int:
@@ -147,6 +179,7 @@ async def cmd_routes(_: argparse.Namespace) -> int:
 
 
 COMMANDS = {
+    "migrate": cmd_migrate,
     "init-db": cmd_init_db,
     "seed": cmd_seed,
     "createsuperuser": cmd_create_superuser,
@@ -159,6 +192,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(prog="app.cli", description=__doc__)
     subparsers = parser.add_subparsers(dest="command", required=True)
 
+    subparsers.add_parser("migrate", help="Apply migrations under a lock")
     init_db = subparsers.add_parser("init-db", help="Create tables directly")
     init_db.add_argument("--drop", action="store_true", help="Drop everything first")
 

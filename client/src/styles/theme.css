@@ -1,0 +1,160 @@
+/* ==========================================================================
+   Theme — the hero's drafting language, applied to the whole site.
+
+   This file redefines the token layer set up in base.css. Nothing else had to
+   change to reach most of the site: the stylesheets already make 781 token
+   references, so retuning the tokens moves ~96% of the pages at once. Only 34
+   hardcoded hex values resist, and those are handled in engineering.css.
+
+   Three deliberate shifts away from the original prototype:
+
+   1. WHITE GROUND. Was a green-tinted #f4f7f2. Drafting is done on paper, and
+      the drawing is the thing that carries colour — the page should not
+      compete with it.
+
+   2. NAVY AND GOLD, NOT GREEN. The approved hero is navy ink (#0E1F38) with a
+      gold accent (#A57D33). The rest of the site was still green, which is
+      what made the page read as two different products. The `--green*` names
+      are kept so 218 existing references keep working; only their values move.
+
+   3. SQUARE CORNERS, HAIRLINES, NO GLOW. An engineering drawing has no 26px
+      radii and no soft drop shadows. Depth comes from a 1px rule, not a blur.
+   ========================================================================== */
+
+:root {
+  /* ---------------------------------------------------------------- ground */
+  /* Put the cream back by setting this to #f4f0e6 — it is the only line that
+     decides whether the site reads as paper or as page. */
+  --paper: #ffffff;
+
+  --bg: var(--paper);
+  --bg-deep: #fbfaf7;
+  --surface: var(--paper);
+  --surface-2: #fcfbf9;
+  --surface-3: #f7f5f1;
+  --surface-glass: rgb(255 255 255 / 0.72);
+  --surface-glass-strong: rgb(255 255 255 / 0.9);
+  --surface-dark: #0b1a30;
+
+  /* ------------------------------------------------------------------- ink */
+  --ink: #0e1f38;
+  --ink-deep: #0b1a30;
+
+  --text: var(--ink);
+  --text-2: #33415a;
+  --text-muted: #56606e;
+  /* 4.58:1 on white. The original #8b93a1 measured 3.09:1, which fails AA for
+     normal text — and this token is used for captions and metadata, the copy
+     most likely to be read by someone who needs the contrast. */
+  --text-faint: #6d7686;
+  --text-invert: var(--paper);
+
+  /* ----------------------------------------------------------------- accent
+     The `--green*` names stay; only the values become gold. Renaming them
+     would mean touching 218 call sites for no visual gain. */
+  /* --gold is the accent for rules, fills and marks: 3.76:1 on white, which is
+     fine for a 1px line but not for words. Any gold TEXT uses --gold-dark
+     (5.98:1). The pair exists so the distinction is impossible to forget. */
+  --gold: #a57d33;
+  --gold-dark: #7e5e22;
+  --gold-light: #e3b866;
+
+  --green: var(--gold);
+  --green-dark: var(--gold-dark);
+  --green-mid: #8f6b2b;
+  --green-soft: #f5efe2;
+  --green-tint: #faf7f0;
+  --green-line: rgb(165 125 51 / 0.24);
+
+  /* --------------------------------------------------------------- borders
+     Two weights only: a hairline for structure, a stronger one for emphasis.
+     A drawing is legible because its line weights mean something. */
+  --border: rgb(14 31 56 / 0.12);
+  --border-strong: rgb(14 31 56 / 0.28);
+  --border-gold: rgb(165 125 51 / 0.45);
+
+  /* ----------------------------------------------------------------- radii
+     Effectively square. `--radius-pill` survives for chips and toggles, where
+     a pill is a control affordance rather than decoration. */
+  --radius-xs: 0px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --radius-2xl: 0px;
+
+  /* Was 999px, and ten rules in components.css pull it — search fields, sort
+     selects, badges, code labels. Squaring the token itself fixes all of them
+     at once, which is the difference between a design decision and a list of
+     selector overrides. A pill now has to be asked for. */
+  --radius-pill: 0px;
+  --radius-toggle: 999px;
+
+  /* --------------------------------------------------------------- shadows
+     Nearly removed. Cards sit on the page by their rule, not by floating
+     above it. The two that remain are for genuinely overlaid surfaces —
+     dropdowns, modals — where depth communicates stacking. */
+  --shadow-xs: none;
+  --shadow-soft: none;
+  --shadow-card: none;
+  --shadow-lift: 0 18px 44px rgb(14 31 56 / 0.1);
+  --shadow-glass: 0 12px 34px rgb(14 31 56 / 0.08);
+
+  /* ------------------------------------------------------------------ type */
+  --font-sans: "Instrument Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-serif: "Bodoni Moda", "Bodoni 72", Didot, Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  /* The prototype's handwriting face has no place in a drafting language. */
+  --font-script: var(--font-serif);
+
+  /* ------------------------------------------------------------------ motion
+     Subtle by policy. Nothing on this site travels far or takes long: 10px and
+     under half a second. The easing is the hero's, so a section entering feels
+     like the same hand drew it. */
+  --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+  --ease-wipe: cubic-bezier(0.65, 0, 0.25, 1);
+  --dur: 0.28s;
+  --dur-slow: 0.55s;
+  --reveal-rise: 10px;
+}
+
+/* The display face needs its optical size pinned, or the variable font renders
+   at a weight that fights the hero's headline. */
+.text-serif,
+h1,
+h2,
+h3 {
+  font-optical-sizing: none;
+  font-variation-settings: "opsz" 24;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-serif);
+  font-weight: 430;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+h4,
+h5,
+h6 {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+
+body {
+  background: var(--bg);
+  font-family: var(--font-sans);
+}
+
+/* The prototype tinted whole sections with a green wash. On white, a tint band
+   reads as a smudge; a rule and a change of ground does the same job cleanly. */
+.section--tint,
+.section--surface {
+  background: var(--surface-2);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}

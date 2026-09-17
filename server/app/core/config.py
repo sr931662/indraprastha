@@ -182,6 +182,22 @@ class Settings(BaseSettings):
             problems.append(
                 "SMTP_HOST is not set — acknowledgement emails will queue but never send."
             )
+        # Compare resolved paths, and treat a relative MEDIA_ROOT as a problem in
+        # its own right: it is resolved against the *working directory*, which on
+        # a container platform is wherever the process happened to start.
+        if not Path(self.media_root).is_absolute():
+            problems.append(
+                f"MEDIA_ROOT ('{self.media_root}') is a relative path, so where "
+                "uploads land depends on the process working directory. Use an "
+                "absolute path on a mounted volume, e.g. MEDIA_ROOT=/mnt/media."
+            )
+        elif self.media_root.resolve().is_relative_to(BASE_DIR):
+            problems.append(
+                "MEDIA_ROOT is inside the application directory. On a container "
+                "platform that filesystem is ephemeral, so uploaded drawings and "
+                "images are lost on every redeploy. Point it at a mounted volume "
+                "(for example MEDIA_ROOT=/mnt/media)."
+            )
 
         return problems
 

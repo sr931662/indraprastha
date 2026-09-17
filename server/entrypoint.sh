@@ -1,10 +1,13 @@
 #!/bin/sh
-# Container entrypoint: bring the schema and required configuration up to date,
-# then start serving. Both steps are idempotent, so a restart is safe.
+# Container entrypoint.
+#
+# Migrations and the configuration seed both run under a Postgres advisory lock,
+# so starting ten replicas at once is safe: one applies the schema, the rest
+# wait for it and then start serving against the current version.
 set -e
 
 echo "==> Applying migrations"
-alembic upgrade head
+python -m app.cli migrate
 
 echo "==> Seeding required configuration"
 python -m app.cli seed

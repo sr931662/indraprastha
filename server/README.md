@@ -4,7 +4,7 @@ FastAPI backend for Indraprastha Engineers & Architects: the public website API,
 the floor-plan marketplace, and the internal CMS, CRM, ERP and automation
 console.
 
-**171 endpoints · 68 tables · 72 tests.**
+**171 endpoints · 68 tables · 76 tests.**
 
 ---
 
@@ -17,7 +17,7 @@ pip install -e ".[dev]"
 
 cp .env.example .env                                # edit SECRET_KEY at minimum
 
-alembic upgrade head                                # create the schema
+python -m app.cli migrate                           # create the schema
 python -m app.cli seed --demo                       # config + the demo catalogue
 uvicorn app.main:app --reload
 ```
@@ -159,6 +159,7 @@ nobody can approve their own expense claim.
 ## Commands
 
 ```bash
+python -m app.cli migrate           # apply migrations under a cross-instance lock
 python -m app.cli check             # validate config + connectivity; non-zero if wrong
 python -m app.cli routes            # list every endpoint
 python -m app.cli seed              # required configuration; safe on every deploy
@@ -175,7 +176,7 @@ rather than just the first, so it is one fix cycle instead of five.
 ## Tests
 
 ```bash
-pytest                  # 72 tests
+pytest                  # 76 tests
 ruff check app tests
 ```
 
@@ -191,6 +192,43 @@ worker only starts there.
 
 ---
 
+## Running more than one instance
+
+Container platforms scale to N replicas, and two things here would otherwise
+break the moment they do. Both are handled with PostgreSQL advisory locks
+(`app/core/locks.py`) — no extra table, released automatically if a process
+dies, and a no-op on SQLite where there is only one process anyway.
+
+**Migrations.** Every container runs them at startup. Three replicas booting
+together means three processes applying the same DDL. `python -m app.cli migrate`
+takes the lock with `wait=True`, so a replica that loses the race starts serving
+*after* the schema is current rather than against the old one.
+
+**The automation worker.** It polls for queued work, so N pollers would send the
+same acknowledgement N times. It takes the lock with `wait=False`: exactly one
+instance polls, the rest skip and try again next tick. Leaving
+`AUTOMATION_ENABLED=true` on every replica is therefore safe.
+
+**Still per-instance:** the rate limiter holds its window in memory, so N
+replicas means roughly N× the configured limit. It is abuse dampening, not a
+quota system. Move it to Redis or a Durable Object if you need a real quota.
+
+---
+
+## Email
+
+`OutboundMessage` rows are written inside the request that caused them; the
+worker delivers them over SMTP. A provider outage degrades into a backlog rather
+than a failed checkout.
+
+The rule is that **the queue never lies**. With no `SMTP_HOST` configured a
+message is marked `suppressed` with a reason, never `sent`. An earlier version
+logged the message and marked it sent, which meant a production deploy with no
+SMTP silently dropped every acknowledgement while the console showed green rows.
+`tests/test_mail.py` covers this.
+
+---
+
 ## Deployment
 
 Everything is in [`.env.example`](.env.example), annotated, with a checklist at
@@ -201,7 +239,10 @@ the bottom. In short:
    rewritten to the async driver automatically.
 3. `CORS_ORIGINS` → your real https origins (`*` is rejected with credentials on).
 4. Configure SMTP, or acknowledgement emails queue forever.
-5. `alembic upgrade head && python -m app.cli seed && python -m app.cli check`.
+5. `python -m app.cli migrate && python -m app.cli seed && python -m app.cli check`.
+6. `MEDIA_ROOT` must be an absolute path on a mounted volume — the production
+   check refuses a relative path or one inside the application directory,
+   because a container filesystem is wiped on every redeploy.
 
 **The app refuses to boot in production with development defaults.** A
 misconfiguration that only shows up as a security hole under load is worse than
@@ -222,17 +263,13 @@ volume so uploads survive a redeploy.
 
 ### Scaling past one process
 
-The automation worker runs **inside** the API process, so N workers means N
-pollers. Either keep a single process, or set `AUTOMATION_ENABLED=false` on the
-web workers and run one dedicated worker process:
+Safe by default — see **Running more than one instance** above. If you would
+rather separate concerns, set `AUTOMATION_ENABLED=false` on the web replicas and
+run one dedicated worker:
 
 ```bash
 python -m app.automation.worker
 ```
-
-The rate limiter is likewise in-process and per-worker: it is abuse dampening,
-not a quota system. Behind several workers, move its window to Redis — the shape
-of the check does not change.
 
 ---
 

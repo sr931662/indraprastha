@@ -1,0 +1,456 @@
+/* ==========================================================================
+   Engineering detail layer.
+
+   theme.css retuned the palette. This file supplies the things a token cannot:
+   the line weights, the square corners, the mono annotations and the small
+   drafting marks that make the page read as a drawing set rather than a
+   brochure with a serif headline.
+
+   The rule behind every decision here: a technical drawing earns its
+   seriousness from restraint. One accent colour, two line weights, no glow, no
+   pill, nothing that moves further than it must.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Typography
+
+   theme.css put the display serif on h1-h3. That was too broad: an <h3> is
+   used both for a section title at 2rem and for a list item's label at 1rem,
+   and Bodoni at 1rem with a -0.015em track is thin and hard to read. The
+   display face belongs to the large sizes only.
+   -------------------------------------------------------------------------- */
+h3 {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+
+/* Section titles keep the display face — they are set large enough to carry it. */
+.section-head h2,
+.section-head h3,
+.page-hero h1,
+.page-hero h2,
+h1,
+h2 {
+  font-family: var(--font-serif);
+  font-weight: 430;
+  letter-spacing: -0.015em;
+}
+
+/* Mono is for data and labels: measurements, codes, counts, eyebrows. Anywhere
+   a number means something precise, it should look measured. */
+.eyebrow,
+.section-head__eyebrow,
+.stat__suffix,
+.badge,
+.tag,
+.meta,
+.breadcrumbs,
+.cert__rows .k {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* --------------------------------------------------------------------------
+   2. Controls
+
+   Square. The hero's primary action is a hard-edged navy block; a 999px pill
+   next to it reads as a different product. `--radius-pill` survives only where
+   a pill communicates "toggle me" — chips and filters.
+   -------------------------------------------------------------------------- */
+.btn,
+.btn--lg,
+.btn--sm,
+.input,
+.select,
+.textarea,
+.field input,
+.field select,
+.field textarea {
+  border-radius: 0;
+}
+
+.btn {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  letter-spacing: 0;
+  box-shadow: none;
+}
+
+.btn--primary,
+.btn--solid {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+.btn--primary:hover,
+.btn--solid:hover {
+  background: var(--ink-deep);
+  border-color: var(--ink-deep);
+}
+
+.btn--ghost,
+.btn--outline,
+.btn--secondary {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--border-strong);
+}
+.btn--ghost:hover,
+.btn--outline:hover,
+.btn--secondary:hover {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+
+/* Chips stay pills: they are toggles, and the shape says so. */
+.chip,
+.chip--active,
+.filter-chip {
+  border-radius: var(--radius-toggle);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+}
+
+/* --------------------------------------------------------------------------
+   3. Surfaces
+
+   Cards sit on the page by their rule, not by floating above it. theme.css
+   already removed the shadows; this gives them the line back so they do not
+   dissolve into the white.
+   -------------------------------------------------------------------------- */
+.card,
+.split-card,
+.service-card,
+.project-card,
+.property-card,
+.blog-card,
+.plan-card,
+.job-card,
+.stat-card,
+.value-card,
+.team-card {
+  border: 1px solid var(--border);
+  border-radius: 0;
+  background: var(--surface);
+  box-shadow: none;
+  transition:
+    border-color var(--dur) var(--ease),
+    background-color var(--dur) var(--ease);
+}
+
+/* Hover is a change of line weight, not a lift. Nothing on a drawing rises off
+   the sheet when you point at it. */
+.card:hover,
+.split-card:hover,
+.service-card:hover,
+.project-card:hover,
+.property-card:hover,
+.blog-card:hover,
+.plan-card:hover,
+.job-card:hover {
+  transform: none;
+  border-color: var(--border-strong);
+  box-shadow: none;
+}
+
+/* The accent card gets a gold top rule rather than a tinted wash. */
+.split-card--accent {
+  background: var(--surface);
+  border-top: 2px solid var(--gold);
+}
+
+/* Media inside a card is square too, and keeps a hairline so a pale photograph
+   still has an edge. */
+.card img,
+.card figure,
+.project-card img,
+.property-card img,
+.blog-card img,
+.plan-card img,
+.safe-image,
+.safe-image img {
+  border-radius: 0;
+}
+
+/* --------------------------------------------------------------------------
+   4. Drafting marks
+
+   The details that cost nothing and carry the whole aesthetic: a numbered
+   section, a hairline rule with a tick, a measured caption.
+   -------------------------------------------------------------------------- */
+
+/* A section title preceded by its sheet number, like a drawing index. */
+.section-head {
+  position: relative;
+}
+
+.section-head__eyebrow::before {
+  content: "";
+  display: inline-block;
+  width: 24px;
+  height: 1px;
+  margin-right: 12px;
+  vertical-align: middle;
+  background: var(--gold);
+}
+
+/* The drafting rule: fine ticks every 12px, a heavier one every 120px. Shared
+   with the hero's navigation so the same instrument drew both. */
+.rule,
+.section + .section::before {
+  height: 9px;
+  border-top: 1px solid var(--border);
+  background-image:
+    linear-gradient(to right, rgb(14 31 56 / 0.14) 1px, transparent 1px),
+    linear-gradient(to right, rgb(14 31 56 / 0.3) 1px, transparent 1px);
+  background-size: 12px 4px, 120px 9px;
+  background-repeat: repeat-x;
+}
+
+/* Statistics read as measurements. */
+.stat__value,
+.stats-row__value {
+  font-family: var(--font-serif);
+  font-weight: 430;
+  letter-spacing: -0.02em;
+}
+.stat__label,
+.stats-row__label {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* Icon tiles were tinted squares. A hairline box is quieter and matches the
+   drawing's own annotation boxes. */
+.icon-tile,
+.feature__icon,
+.split-card__icon {
+  border-radius: 0;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--gold-dark);
+}
+
+/* --------------------------------------------------------------------------
+   5. Motion
+
+   Framer Motion handles the reveals (retuned in motion/variants.ts to the
+   hero's 10px / 0.55s). What is left here are the small CSS transitions, so
+   they agree with it rather than running at their own speed.
+   -------------------------------------------------------------------------- */
+a,
+button,
+.btn,
+.card,
+.chip,
+.nav-link {
+  transition-timing-function: var(--ease);
+  transition-duration: var(--dur);
+}
+
+/* A link underline that draws itself, using the same wipe as the hero's
+   "lasts." rule. */
+.link-arrow,
+.inline-link {
+  position: relative;
+}
+.link-arrow::after,
+.inline-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background: var(--gold);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform var(--dur-slow) var(--ease-wipe);
+}
+.link-arrow:hover::after,
+.inline-link:hover::after {
+  transform: scaleX(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* The site-wide policy: nothing moves, everything is simply present. */
+  .link-arrow::after,
+  .inline-link::after {
+    transition: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   6. Holdouts
+
+   Found by sweeping five rendered pages for anything still carrying a radius
+   or the old tint, rather than by guessing class names. These are the rules
+   the token remap could not reach because they hardcode their own values.
+   -------------------------------------------------------------------------- */
+
+/* Every icon tile on the site follows a `__icon` naming convention and was a
+   13px rounded square filled with the old green wash. A hairline box matches
+   the annotation boxes in the elevation drawing. */
+[class$="__icon"],
+[class*="__icon "] {
+  border-radius: 0 !important;
+  background: transparent !important;
+  border: 1px solid var(--border);
+  color: var(--gold-dark);
+}
+
+/* File-format tags are data, not decoration. */
+.format-chip {
+  border-radius: 0;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.badge {
+  border-radius: 0;
+  background: transparent;
+  border: 1px solid var(--border-gold);
+  color: var(--gold-dark);
+}
+
+/* Blurred radial gradients behind sections — a soft wash that belongs to a
+   different kind of site. The drafting grid underneath stays; it is the
+   paper. */
+.ambient__blob {
+  display: none;
+}
+
+.ambient__grid {
+  /* Retuned to the hero's twelve-column drafting grid: vertical rules only,
+     at the same weight, so the background reads as a sheet rather than as
+     graph paper. */
+  background-image: linear-gradient(90deg, rgb(14 31 56 / 0.06) 1px, transparent 1px);
+  background-size: calc(100% / 12) 100%;
+  opacity: 1;
+}
+
+/* Legend and status dots stay circular — a dot is a dot. */
+.turnkey-legend__dot,
+.dot,
+.map-placeholder__dot {
+  border-radius: 50%;
+}
+
+/* --------------------------------------------------------------------------
+   7. Hardcoded washes
+
+   Four radial gradients ending in green (#e9f0e6, #e6efe4, #dbe7d8) that the
+   token remap could not reach, because they name their colours directly. On a
+   white ground they read as a tint someone forgot to remove.
+
+   Replaced with the drafting grid: the page hero is a sheet, and the vertical
+   rules do the work the wash was doing — giving the area a surface — without
+   introducing a second colour.
+   -------------------------------------------------------------------------- */
+.page-hero,
+.hero--page,
+.detail-hero,
+.tk-hero,
+.fp-hero {
+  background: var(--paper);
+  background-image: linear-gradient(90deg, rgb(14 31 56 / 0.05) 1px, transparent 1px);
+  background-size: calc(100% / 12) 100%;
+  border-bottom: 1px solid var(--border);
+}
+
+/* The map placeholder was a green gradient panel. */
+.map-placeholder {
+  background: var(--surface-2);
+  background-image:
+    linear-gradient(rgb(14 31 56 / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(14 31 56 / 0.05) 1px, transparent 1px);
+  background-size: 32px 32px, 32px 32px;
+  border: 1px solid var(--border);
+}
+
+/* The marketplace's drawing sheet keeps its own paper, retuned off green. */
+.fp-sheet {
+  background: var(--surface-2);
+}
+
+/* --------------------------------------------------------------------------
+   8. Accent text
+
+   --gold is 3.76:1 on white: enough for a rule, not for a word. Everywhere the
+   accent carries text it resolves to --gold-dark (5.98:1) instead.
+   -------------------------------------------------------------------------- */
+.text-accent,
+.eyebrow--accent,
+.stat__suffix,
+a.link-accent,
+.price,
+.price__value {
+  color: var(--gold-dark);
+}
+
+/* --------------------------------------------------------------------------
+   9. Controls, by element
+
+   The filter toolbar's fields carry no class at all — they are styled by
+   element selector in components.css — so the class-based rules in section 2
+   could never reach them. A 999px search field next to a square button is the
+   single most visible inconsistency left on the listing pages.
+   -------------------------------------------------------------------------- */
+input,
+select,
+textarea {
+  border-radius: 0;
+  font-family: var(--font-sans);
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+button:focus-visible,
+a:focus-visible {
+  /* A drafting-square outline rather than a glow. */
+  outline: 1px solid var(--gold-dark);
+  outline-offset: 2px;
+}
+
+/* Labels, codes and badges are annotations: square, mono, hairline. */
+.fp-lock-badge,
+.plan-card__code,
+.project-card__view,
+.tag,
+.map-placeholder__label,
+.footer__newsletter {
+  border-radius: 0;
+}
+
+.plan-card__code,
+.tag {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* Toggles stay pills — the shape is the affordance. `.tab` and `.view-toggle`
+   are segmented controls, and a square segmented control reads as a table. */
+.chip,
+.tab,
+.tabs,
+.view-toggle,
+.view-toggle button {
+  border-radius: var(--radius-toggle);
+}

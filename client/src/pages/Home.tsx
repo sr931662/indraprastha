@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import { Hero } from "@/components/sections/Hero";
+import { Hero } from "@/components/hero/Hero";
+import { useHeroIntro } from "@/components/hero/useHeroIntro";
 import { Seo } from "@/components/layout/Seo";
 import { PageTransition, Reveal, Stagger } from "@/motion";
 import {
@@ -61,6 +62,10 @@ const CREDENTIALS = [
 ] as const;
 
 export default function Home() {
+  // Stages the hero entrance by toggling classes on <html>; the animation
+  // itself is CSS. See components/hero/hero.css.
+  useHeroIntro();
+
   const [enquiry, setEnquiry] = useState<TurnkeyProject | null>(null);
 
   const projects = useProjects({ sort: "featured" });

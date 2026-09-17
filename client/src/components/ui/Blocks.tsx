@@ -177,7 +177,11 @@ export function ProcessTrack({ steps }: { steps: ProcessStep[] }) {
     <Stagger
       className="process-track"
       stagger={0.07}
-      style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}
+      // The step count goes to CSS as a custom property, not as an inline
+      // grid-template-columns. An inline declaration beats every media query,
+      // so the six-column track survived into a 390px phone at ~60px per
+      // column and pushed the whole document sideways.
+      style={{ "--steps": steps.length } as React.CSSProperties}
     >
       {steps.map((step, index) => (
         <StaggerItem key={step.title} className="process-step">

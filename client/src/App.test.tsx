@@ -17,7 +17,13 @@ describe("App boot", () => {
       { timeout: 5000 },
     );
 
-    expect(screen.getByText(/Dream Spaces/i)).toBeInTheDocument();
+    // The hero headline, split across two lines in the markup, so match the
+    // heading's text content rather than a single text node.
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/We build\s*what lasts\./i);
     expect(screen.getByRole("navigation", { name: /primary/i })).toBeInTheDocument();
+
+    // Placeholders must survive: the studio has not supplied these yet, and
+    // inventing a founding year on a page about built work would be a lie.
+    expect(screen.getByText(/Est\. \[YEAR\]/)).toBeInTheDocument();
   });
 });

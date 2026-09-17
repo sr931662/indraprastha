@@ -19,12 +19,14 @@ from app.automation import engine
 from app.automation.events import Event, emit
 from app.core.config import settings
 from app.core.database import SessionLocal
+from app.core.locks import WORKER_LOCK, advisory_lock
 from app.core.types import as_utc
 from app.models.automation import EventLog, OutboundMessage, Workflow
 from app.models.commerce import DownloadGrant
 from app.models.crm import Deal, Lead, Task
 from app.models.enums import DealStatus, InvoiceStatus, TriggerKind
 from app.models.erp import Invoice
+from app.services import mail
 
 logger = logging.getLogger("app.automation.worker")
 
@@ -56,8 +58,10 @@ async def _tick_retries() -> int:
 async def _tick_outbound() -> int:
     """Deliver queued messages.
 
-    The transport is deliberately pluggable: in development messages are logged,
-    so nothing leaves the machine. Wire a real provider in `_deliver`.
+    A message is only marked `sent` when a transport actually accepted it. With
+    no SMTP host configured it becomes `suppressed` instead — visible in the
+    admin console as "this was never sent", rather than a green row that quietly
+    went nowhere.
     """
     async with SessionLocal() as session:
         result = await session.execute(
@@ -67,32 +71,38 @@ async def _tick_outbound() -> int:
                 OutboundMessage.attempts < MAX_SEND_ATTEMPTS,
             )
             .order_by(OutboundMessage.created_at)
-            .limit(25)
+            .limit(settings.automation_batch_size)
         )
         messages = result.scalars().all()
 
+        if messages and not settings.mail_enabled:
+            for message in messages:
+                message.status = "suppressed"
+                message.error = "No SMTP host configured; message was not sent."
+            logger.warning(
+                "Suppressed %d queued message(s): SMTP_HOST is not configured.",
+                len(messages),
+            )
+            await session.commit()
+            return 0
+
+        delivered = 0
         for message in messages:
             message.attempts += 1
             try:
-                await _deliver(message)
+                await mail.deliver(message)
                 message.status = "sent"
                 message.sent_at = datetime.now(UTC)
                 message.error = None
+                delivered += 1
             except Exception as exc:
-                message.error = str(exc)
+                message.error = str(exc)[:1000]
                 if message.attempts >= MAX_SEND_ATTEMPTS:
                     message.status = "failed"
                 logger.warning("Message %s delivery failed: %s", message.id, exc)
 
         await session.commit()
-        return len(messages)
-
-
-async def _deliver(message: OutboundMessage) -> None:
-    """Transport seam. Replace with SES/SendGrid/Postmark in deployment."""
-    logger.info(
-        "[outbound:%s] to=%s subject=%r", message.channel, message.to_address, message.subject
-    )
+        return delivered
 
 
 async def _tick_schedules() -> int:
@@ -273,6 +283,15 @@ _SLA_EVERY_TICKS = 20      # SLA sweeps are expensive; run them less often.
 _CLEANUP_EVERY_TICKS = 240
 
 
+async def _idle(stop_event: asyncio.Event | None) -> None:
+    """Wait one poll interval, returning early if shutdown is requested."""
+    if stop_event:
+        with contextlib.suppress(TimeoutError):
+            await asyncio.wait_for(stop_event.wait(), timeout=settings.automation_poll_seconds)
+    else:
+        await asyncio.sleep(settings.automation_poll_seconds)
+
+
 async def run_forever(stop_event: asyncio.Event | None = None) -> None:
     """Main worker loop. Never lets one bad tick kill the loop."""
     logger.info("Automation worker started (poll=%ss)", settings.automation_poll_seconds)
@@ -281,40 +300,39 @@ async def run_forever(stop_event: asyncio.Event | None = None) -> None:
     while not (stop_event and stop_event.is_set()):
         tick += 1
         try:
-            processed = await _tick_events()
-            resumed = await _tick_waiting()
-            await _tick_retries()
-            sent = await _tick_outbound()
-            scheduled = await _tick_schedules()
+            # Exactly one instance polls. A losing instance simply waits for the
+            # next tick; without this, every replica delivers the same queued
+            # email and creates the same follow-up task.
+            async with advisory_lock(WORKER_LOCK) as leader:
+                if not leader:
+                    await _idle(stop_event)
+                    continue
 
-            if tick % _SLA_EVERY_TICKS == 0:
-                await _tick_sla()
-            if tick % _CLEANUP_EVERY_TICKS == 0:
-                await _tick_cleanup()
+                processed = await _tick_events()
+                resumed = await _tick_waiting()
+                await _tick_retries()
+                sent = await _tick_outbound()
+                scheduled = await _tick_schedules()
 
-            if processed or resumed or sent or scheduled:
-                logger.debug(
-                    "tick events=%s resumed=%s sent=%s scheduled=%s",
-                    processed,
-                    resumed,
-                    sent,
-                    scheduled,
-                )
+                if tick % _SLA_EVERY_TICKS == 0:
+                    await _tick_sla()
+                if tick % _CLEANUP_EVERY_TICKS == 0:
+                    await _tick_cleanup()
+
+                if processed or resumed or sent or scheduled:
+                    logger.debug(
+                        "tick events=%s resumed=%s sent=%s scheduled=%s",
+                        processed,
+                        resumed,
+                        sent,
+                        scheduled,
+                    )
         except asyncio.CancelledError:
             raise
         except Exception:
             logger.exception("Automation tick failed; continuing")
 
-        try:
-            if stop_event:
-                with contextlib.suppress(TimeoutError):
-                    await asyncio.wait_for(
-                        stop_event.wait(), timeout=settings.automation_poll_seconds
-                    )
-            else:
-                await asyncio.sleep(settings.automation_poll_seconds)
-        except asyncio.CancelledError:
-            raise
+        await _idle(stop_event)
 
     logger.info("Automation worker stopped")
 

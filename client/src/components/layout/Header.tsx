@@ -1,169 +1,147 @@
-import { AnimatePresence, motion } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
-import { Link, NavLink, useLocation } from "react-router-dom";
-import { Icon } from "@/components/ui/Icon";
-import { ButtonLink } from "@/components/ui/Button";
-import { NAV } from "./nav";
-import { Brand } from "./Brand";
-import { MobileMenu } from "./MobileMenu";
-import { useScrolled } from "@/hooks";
-import { dropdownVariants } from "@/motion/variants";
+import { useEffect, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+
+/**
+ * Site navigation, ported from the approved design canvas.
+ *
+ * The entrance is CSS-only: each item carries an `--i` index and hero.css
+ * staggers them off `--tl-nav`. The stagger rule is scoped to `.intro-play`,
+ * which `useHeroIntro` puts on <html> — so the nav animates in with the hero on
+ * the landing page and simply appears everywhere else.
+ *
+ * No motion library here. The previous implementation used Framer Motion for
+ * the dropdown; this design has no dropdown.
+ */
+
+interface NavItem {
+  /** The drafting-sheet number shown above each label. */
+  index: string;
+  label: string;
+  href: string;
+}
+
+const NAV: NavItem[] = [
+  { index: "01", label: "Home", href: "/" },
+  { index: "02", label: "About", href: "/about" },
+  { index: "03", label: "Services", href: "/services" },
+  { index: "04", label: "Projects", href: "/projects" },
+  { index: "05", label: "Approach", href: "/approach" },
+  { index: "06", label: "Contact", href: "/contact" },
+];
+
+function Monogram() {
+  return (
+    <svg width="40" height="40" viewBox="0 0 48 48" fill="none" strokeWidth="2" strokeLinecap="square" aria-hidden="true">
+      <path d="M6 24L24 7V40" stroke="#0E1F38" />
+      <path d="M24 7L42 24M37.5 20V40" stroke="#A57D33" />
+      <path d="M11.5 19V40M17.5 25V40" stroke="#0E1F38" />
+      <path d="M16.5 40a7.5 7.5 0 0 1 15 0" stroke="#A57D33" />
+      <path d="M5 44H43" stroke="#A57D33" />
+    </svg>
+  );
+}
+
+function ArrowRight() {
+  return (
+    <svg width="24" height="12" viewBox="0 0 24 12" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden="true">
+      <path d="M0 6h22M17 1l5 5-5 5" />
+    </svg>
+  );
+}
 
 export function Header() {
-  const stuck = useScrolled(18);
-  const [dropdownOpen, setDropdownOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const dropdownRef = useRef<HTMLLIElement>(null);
-  const closeTimer = useRef<number | undefined>(undefined);
   const location = useLocation();
 
-  // Any navigation closes both menus.
-  useEffect(() => {
-    setDropdownOpen(false);
-    setMenuOpen(false);
-  }, [location.pathname]);
+  // Any navigation closes the menu.
+  useEffect(() => setMenuOpen(false), [location.pathname]);
 
+  // A drawer that scrolls the page behind it reads as broken.
   useEffect(() => {
-    document.body.classList.toggle("menu-open", menuOpen);
-    return () => document.body.classList.remove("menu-open");
+    if (!menuOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+    };
   }, [menuOpen]);
 
+  // Escape closes it, which keyboard users will expect.
   useEffect(() => {
-    if (!dropdownOpen) return;
-
-    const onPointerDown = (event: PointerEvent) => {
-      if (!dropdownRef.current?.contains(event.target as Node)) setDropdownOpen(false);
+    if (!menuOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
     };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setDropdownOpen(false);
-    };
-
-    document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [dropdownOpen]);
-
-  // Small grace period so the pointer can cross the gap to the panel.
-  const openNow = () => {
-    window.clearTimeout(closeTimer.current);
-    setDropdownOpen(true);
-  };
-  const closeSoon = () => {
-    window.clearTimeout(closeTimer.current);
-    closeTimer.current = window.setTimeout(() => setDropdownOpen(false), 140);
-  };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menuOpen]);
 
   return (
-    <>
-      <motion.header
-        className={`site-header${stuck ? " is-stuck" : ""}`}
-        initial={{ y: -24, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-      >
-        <div className="container container--wide">
-          <div className="site-header__inner">
-            <Brand />
-
-            <nav className="nav" aria-label="Primary">
-              <ul style={{ display: "contents", listStyle: "none", margin: 0, padding: 0 }}>
-                {NAV.map((item) =>
-                  item.children ? (
-                    <li
-                      key={item.label}
-                      className={`nav__item${dropdownOpen ? " is-open" : ""}`}
-                      ref={dropdownRef}
-                      onMouseEnter={openNow}
-                      onMouseLeave={closeSoon}
-                    >
-                      <button
-                        type="button"
-                        className={`nav__link${location.pathname.startsWith("/projects") || location.pathname.startsWith("/turnkey") || location.pathname.startsWith("/floor-plans") ? " is-active" : ""}`}
-                        aria-expanded={dropdownOpen}
-                        aria-haspopup="true"
-                        onClick={() => setDropdownOpen((v) => !v)}
-                      >
-                        {item.label}
-                        <Icon name="chevron-down" />
-                      </button>
-
-                      <AnimatePresence>
-                        {dropdownOpen ? (
-                          <motion.div
-                            className="dropdown"
-                            role="menu"
-                            style={{ opacity: 1, visibility: "visible", pointerEvents: "auto" }}
-                            variants={dropdownVariants}
-                            initial="hidden"
-                            animate="visible"
-                            exit="exit"
-                          >
-                            {item.children.map((child) => (
-                              <Link key={child.to} to={child.to} className="dropdown__link" role="menuitem">
-                                <span className="dropdown__icon">
-                                  <Icon name={child.icon} />
-                                </span>
-                                <span>
-                                  <span className="dropdown__title">{child.label}</span>
-                                  <span className="dropdown__desc">{child.desc}</span>
-                                </span>
-                              </Link>
-                            ))}
-                          </motion.div>
-                        ) : null}
-                      </AnimatePresence>
-                    </li>
-                  ) : (
-                    <li key={item.label} className="nav__item">
-                      <NavLink
-                        to={item.to}
-                        end={item.to === "/"}
-                        className={({ isActive }) => `nav__link${isActive ? " is-active" : ""}`}
-                      >
-                        {item.label}
-                      </NavLink>
-                    </li>
-                  ),
-                )}
-              </ul>
-            </nav>
-
-            <div className="header__actions">
-              <Link to="/search" className="header__search" aria-label="Search the site">
-                <Icon name="search" />
-              </Link>
-
-              <ButtonLink
-                to="/contact"
-                variant="primary"
-                size="sm"
-                icon="arrow-right"
-                className="btn--nav-cta"
-              >
-                Discuss Your Project
-              </ButtonLink>
-
-              <button
-                className="burger"
-                type="button"
-                aria-label={menuOpen ? "Close menu" : "Open menu"}
-                aria-expanded={menuOpen}
-                aria-controls="mobile-menu"
-                onClick={() => setMenuOpen((v) => !v)}
-              >
-                <span />
-                <span />
-                <span />
-              </button>
-            </div>
-          </div>
+    <header className="iea-nav">
+      <nav className="iea-nav__bar" aria-label="Primary">
+        <div className="intro-nav" style={{ "--i": 0 } as React.CSSProperties}>
+          <Link to="/" className="iea-nav__brand" aria-label="Indraprastha Engineers & Architects — home">
+            <Monogram />
+            <span className="iea-nav__wordmark">
+              <span className="iea-nav__name">Indraprastha</span>
+              <span className="iea-mono iea-nav__disc">Engineers &amp; Architects</span>
+            </span>
+          </Link>
         </div>
-      </motion.header>
 
-      <MobileMenu open={menuOpen} onClose={() => setMenuOpen(false)} />
-    </>
+        <ul className="iea-nav__links">
+          {NAV.map((item, i) => (
+            <li key={item.href} className="intro-nav" style={{ "--i": i + 1 } as React.CSSProperties}>
+              <Link to={item.href} className="iea-nav__link">
+                <span className="iea-nav__num">{item.index}</span>
+                <span>{item.label}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+
+        <div className="intro-nav iea-nav__cta-wrap" style={{ "--i": 8 } as React.CSSProperties}>
+          <Link to="/contact" className="iea-nav__cta">
+            <span>Start a Project</span>
+            <ArrowRight />
+          </Link>
+        </div>
+
+        <button
+          type="button"
+          className="intro-nav iea-nav__burger"
+          style={{ "--i": 1 } as React.CSSProperties}
+          aria-label={menuOpen ? "Close menu" : "Open menu"}
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          <span className="iea-nav__burgerbox" aria-hidden="true">
+            <span data-open={menuOpen} />
+            <span data-open={menuOpen} />
+          </span>
+        </button>
+      </nav>
+
+      <div className="ruler intro-nav" style={{ "--i": 0 } as React.CSSProperties} aria-hidden="true" />
+
+      {menuOpen ? (
+        <div className="iea-nav__drawer" role="dialog" aria-modal="true" aria-label="Menu">
+          <ul className="iea-nav__drawerlinks">
+            {NAV.map((item) => (
+              <li key={item.href}>
+                <Link to={item.href} className="iea-nav__drawerlink">
+                  <span className="iea-nav__num">{item.index}</span>
+                  <span className="iea-display iea-nav__drawertext">{item.label}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <Link to="/contact" className="iea-nav__cta iea-nav__drawercta">
+            <span>Start a Project</span>
+            <ArrowRight />
+          </Link>
+        </div>
+      ) : null}
+    </header>
   );
 }

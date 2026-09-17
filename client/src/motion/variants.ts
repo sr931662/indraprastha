@@ -10,14 +10,28 @@
  */
 import type { Transition, Variants } from "framer-motion";
 
-export const EASE = [0.22, 0.61, 0.36, 1] as const;
-export const EASE_OUT = [0.16, 1, 0.3, 1] as const;
+/**
+ * Easing and distance are the hero's, so a section arriving on screen reads as
+ * the same hand that drew the elevation.
+ *
+ * The prototype moved things 26-28px over 0.75s, which on a page of technical
+ * drawings looks like the content is being flung into place. Restraint is the
+ * point of the aesthetic: 10px, under 0.55s, one curve.
+ */
+export const EASE = [0.2, 0.7, 0.1, 1] as const;
+export const EASE_OUT = [0.2, 0.7, 0.1, 1] as const;
+
+/** The wipe used for rules and underlines — a drafting pen, not a bounce. */
+export const EASE_WIPE = [0.65, 0, 0.25, 1] as const;
 
 export const DUR = {
   fast: 0.16,
   base: 0.28,
-  slow: 0.62,
+  slow: 0.55,
 } as const;
+
+/** Every reveal travels this far. One number, so nothing drifts. */
+export const RISE = 10;
 
 export const spring: Transition = {
   type: "spring",
@@ -38,35 +52,38 @@ export const easeOut: Transition = { duration: DUR.slow, ease: EASE_OUT };
 
 /* ------------------------------------------------------------ page level -- */
 export const pageVariants: Variants = {
-  initial: { opacity: 0, y: 10 },
-  animate: { opacity: 1, y: 0, transition: { duration: 0.42, ease: EASE_OUT } },
-  exit: { opacity: 0, y: -6, transition: { duration: 0.2, ease: EASE } },
+  initial: { opacity: 0, y: RISE },
+  animate: { opacity: 1, y: 0, transition: { duration: 0.4, ease: EASE_OUT } },
+  exit: { opacity: 0, y: -6, transition: { duration: 0.18, ease: EASE } },
 };
 
 /* --------------------------------------------------------------- reveals -- */
 export const revealVariants: Variants = {
-  hidden: { opacity: 0, y: 26 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.75, ease: EASE_OUT } },
+  hidden: { opacity: 0, y: RISE },
+  visible: { opacity: 1, y: 0, transition: { duration: DUR.slow, ease: EASE_OUT } },
 };
 
 export const revealFade: Variants = {
   hidden: { opacity: 0 },
-  visible: { opacity: 1, transition: { duration: 0.7, ease: EASE_OUT } },
+  visible: { opacity: 1, transition: { duration: DUR.slow, ease: EASE_OUT } },
 };
 
 export const revealLeft: Variants = {
-  hidden: { opacity: 0, x: -28 },
-  visible: { opacity: 1, x: 0, transition: { duration: 0.75, ease: EASE_OUT } },
+  hidden: { opacity: 0, x: -RISE },
+  visible: { opacity: 1, x: 0, transition: { duration: DUR.slow, ease: EASE_OUT } },
 };
 
 export const revealRight: Variants = {
-  hidden: { opacity: 0, x: 28 },
-  visible: { opacity: 1, x: 0, transition: { duration: 0.75, ease: EASE_OUT } },
+  hidden: { opacity: 0, x: RISE },
+  visible: { opacity: 1, x: 0, transition: { duration: DUR.slow, ease: EASE_OUT } },
 };
 
 export const revealScale: Variants = {
-  hidden: { opacity: 0, scale: 0.97 },
-  visible: { opacity: 1, scale: 1, transition: { duration: 0.75, ease: EASE_OUT } },
+  // Was a scale-in. Nothing on a drafting sheet grows as it arrives, so this
+  // is the same rise as everything else — kept as a separate export only so
+  // existing call sites do not have to change.
+  hidden: { opacity: 0, y: RISE },
+  visible: { opacity: 1, y: 0, transition: { duration: DUR.slow, ease: EASE_OUT } },
 };
 
 export const revealPresets = {
@@ -80,7 +97,7 @@ export const revealPresets = {
 export type RevealPreset = keyof typeof revealPresets;
 
 /* ---------------------------------------------------------- stagger sets -- */
-export const staggerParent = (stagger = 0.06, delayChildren = 0): Variants => ({
+export const staggerParent = (stagger = 0.05, delayChildren = 0): Variants => ({
   hidden: {},
   visible: { transition: { staggerChildren: stagger, delayChildren } },
 });
