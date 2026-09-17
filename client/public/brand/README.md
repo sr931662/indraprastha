@@ -1,67 +1,61 @@
 # Brand assets
 
-Every file in this folder is **generated**. Do not edit them by hand — change
-`src/brand/geometry.mjs` (the drawing) or `scripts/logo/svg.mjs` (the lockups)
-and run:
+Every file here is **generated from the supplied artwork** — `src/assets/image.png`.
+Nothing is redrawn. The artwork is lifted off the mockup's paper background with
+an alpha channel and then re-laid-out; only alignment, colour treatment and
+output size differ between variants.
+
+Regenerate with:
 
 ```
-npm run build:logo
+npm run build:logo        # python scripts/build_logo.py
 ```
-
-The PNGs are rasterised through a real browser so the wordmark uses the actual
-Instrument Sans and IBM Plex Mono webfonts. That means the script needs network
-access for the fonts, and it aborts rather than quietly exporting a lockup set
-set in Arial.
 
 ## Which file to use
 
 | File | Use it for |
 | --- | --- |
-| `logo-horizontal.svg` | Site header, email signatures, letterhead — the default |
-| `logo-stacked.svg` | Full signature: covers, decks, drawing title blocks |
-| `logo-mark.svg` | Square contexts: avatars, app icons, a watermark |
-| `logo-mono.svg` | One-colour output: photocopies, embossing, rubber stamps |
-| `logo-reversed.svg` | Navy or photographic backgrounds |
-| `logo-stacked-reversed.svg` | Full signature on a dark background |
-| `favicon.svg` + `favicon-32/48.png` | Browser tab |
-| `apple-touch-icon.png`, `icon-192/512.png` | Home-screen and PWA icons |
+| `logo-horizontal.png` | Site header, email signature, letterhead — the default |
+| `logo-horizontal-tagline.png` | Same, where there is room for the tagline |
+| `logo-stacked.png` | The arrangement as supplied: covers, decks, title blocks |
+| `logo-mark.png` | Square-ish contexts: avatars, watermarks |
+| `*-reversed.png` | Navy or dark backgrounds |
+| `*-mono.png` | Single-colour output: photocopies, embossing, stamps |
+| `favicon-16/32/48/64.png` | Browser tab |
+| `apple-touch-icon.png`, `icon-192/512.png` | Home screen, PWA |
 | `og-image.png` | Link previews (1200x630) |
 
-`*.png` versions of the lockups exist for places that cannot take an SVG —
-email clients, most notably.
+## Reversed is a different file, not a CSS override
 
-## In the app
-
-Use the React component, not these files:
+These are raster images, so a dark background cannot be handled by recolouring
+in CSS. The build produces a separate `-reversed` file in which the navy is
+lifted to near-white and the gold is left alone. In the app:
 
 ```tsx
-import { LogoMark } from "@/brand/Logo";
-
-<LogoMark size={40} />
+<LogoMark height={42} reversed />
 ```
 
-It draws from the same geometry, so the header mark and the browser tab cannot
-drift apart.
+Get this wrong and the navy half of the logo simply disappears — which is what
+the footer did before it was fixed.
 
-## Colour
+## Resolution ceiling — read this before print
 
-The mark is two-tone, so it cannot be driven by `color`/`currentColor`. It reads
-two custom properties, which default to the site tokens:
+The only source available is a **1408x768 mockup photograph**. Within it the
+mark occupies just **371x311 px**. Everything here is derived from that, so:
 
-```css
---logo-ink: #0e1f38;   /* var(--ink)  */
---logo-gold: #a57d33;  /* var(--gold) */
-```
+- Screen use is fine. The header renders the mark at 40px tall, an 8x
+  downscale, and it is crisp.
+- `icon-512.png` is an upscale and is soft under inspection.
+- **Anything print — signage, brochures, large format — needs the original
+  vector file** (`.ai`, `.eps` or `.svg`) from whoever produced the logo. No
+  amount of processing recovers detail that is not in a 371px image.
 
-Dark surfaces are already handled in `src/brand/logo.css` (`.site-footer`,
-`.adm__side`, and the `.logo--reversed` modifier). Put the mark on a new dark
-background and you must add it there too, or the navy half disappears.
+## Small sizes
 
-## Clear space and minimum size
+The mark is intricate: layered roof banding, a stepped pattern in the gold, a
+colonnade under the arch. That detail does not survive being shrunk. At 32px it
+is busy but recognisable; at **16px it is a smudge**, because the design has
+more lines than there are pixels to draw them with.
 
-Keep clear space of at least the height of the plinth-to-roof gap (8 units on
-the 64-unit grid) on every side.
-
-The full mark stops being legible below about **28px**. Under that, use
-`favicon.svg`, which drops the skyline and the arch and thickens what remains —
-a faithful miniature just turns to mud.
+The usual fix is a simplified icon-only mark for small sizes — a deliberate
+design decision, not something to do silently, so it has not been done here.

@@ -209,11 +209,10 @@
 .brand:hover { color: var(--text); }
 
 .brand__mark {
-  width: 42px;
   height: 42px;
+  width: auto;
   flex: none;
-  /* Colour now comes from --logo-ink / --logo-gold (see brand/logo.css); the
-     mark is two-tone, so a single `color` could never drive it. */
+  /* Not square: the mark artwork is 371x311. Setting both dimensions squashes it. */
 }
 
 .brand__name {

@@ -1,31 +1,12 @@
-/* The mark takes its two colours from these, so a dark section only has to
-   redefine them rather than restyle the SVG. */
+/* The component sets width and height attributes, so nothing here should set a
+   dimension. An earlier `height: auto` here loaded after components.css, beat
+   `.brand__mark { height: 42px }` on source order, and the footer rendered the
+   mark at its natural 311px. */
 .logo-mark {
   display: block;
   flex: none;
+  max-width: 100%;
 }
 
-/* Dark surfaces.
-   The navy half of the mark is invisible on ink — the footer shipped that way
-   for exactly one build, showing a gold roof floating with no house under it.
-   Any dark container is opted in here rather than relying on each call site to
-   remember the modifier class. */
-.logo--reversed,
-.site-footer,
-.adm__side {
-  --logo-ink: var(--paper);
-  --logo-gold: var(--gold-light);
-}
-
-/* Single-colour contexts: print stylesheets, and anywhere gold would not hold
-   up, such as a wash of colour behind the mark. */
-.logo--mono {
-  --logo-gold: var(--logo-ink, var(--ink));
-}
-
-@media print {
-  .logo-mark {
-    --logo-ink: #000;
-    --logo-gold: #000;
-  }
-}
+/* The artwork carries its own colour, so a dark surface needs the reversed
+   file, not a CSS override — see the `reversed` prop on <LogoMark>. */

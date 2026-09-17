@@ -10,7 +10,7 @@ export function Brand({ className }: { className?: string }) {
       className={`brand${className ? ` ${className}` : ""}`}
       aria-label="Indraprastha Engineers and Architects — home"
     >
-      <LogoMark size={42} className="brand__mark" />
+      <LogoMark height={42} reversed className="brand__mark" />
       <span>
         <span className="brand__name">Indraprastha</span>
         <span className="brand__tag">Engineers &amp; Architects</span>

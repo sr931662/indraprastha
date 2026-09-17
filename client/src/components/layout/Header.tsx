@@ -70,7 +70,7 @@ export function Header() {
       <nav className="iea-nav__bar" aria-label="Primary">
         <div className="intro-nav" style={{ "--i": 0 } as React.CSSProperties}>
           <Link to="/" className="iea-nav__brand" aria-label="Indraprastha Engineers & Architects — home">
-            <LogoMark size={40} />
+            <LogoMark height={40} />
             <span className="iea-nav__wordmark">
               <span className="iea-nav__name">Indraprastha</span>
               <span className="iea-mono iea-nav__disc">Engineers &amp; Architects</span>
