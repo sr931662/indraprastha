@@ -10,13 +10,14 @@ only shows up as a security hole under load is worse than a crash at startup.
 
 from __future__ import annotations
 
+import re
 import secrets
 from functools import lru_cache
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import Field, field_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
@@ -59,7 +60,13 @@ class Settings(BaseSettings):
     rate_limit_write: int = 40
 
     # ----------------------------------------------------------------- CORS
-    cors_origins: list[str] = Field(
+    # NoDecode is load-bearing. Without it pydantic-settings JSON-parses any
+    # list-typed field coming from the environment BEFORE a validator runs, so
+    # `CORS_ORIGINS=https://a.com,https://b.com` — the form this project's own
+    # .env.example documents, and the only form a hosting dashboard makes easy —
+    # crashes the process at import with a JSONDecodeError. NoDecode hands the
+    # raw string to `_split_origins` instead.
+    cors_origins: Annotated[list[str], NoDecode] = Field(
         default_factory=lambda: ["http://localhost:5173", "http://127.0.0.1:5173"]
     )
 
@@ -104,13 +111,24 @@ class Settings(BaseSettings):
     @field_validator("cors_origins", mode="before")
     @classmethod
     def _split_origins(cls, value: object) -> object:
-        """Accept both a JSON array and a plain comma-separated string.
+        """Accept a comma-separated string, a JSON array, or a list.
 
-        Hosting dashboards make JSON in an env var painful to type correctly, so
-        `a.com,b.com` is accepted too.
+        Hosting dashboards make a JSON array painful to type correctly, so the
+        comma form is the documented one and has to work.
         """
-        if isinstance(value, str) and not value.strip().startswith("["):
-            return [item.strip() for item in value.split(",") if item.strip()]
+        if isinstance(value, str):
+            text = value.strip()
+            if text.startswith("["):
+                import json
+
+                try:
+                    return json.loads(text)
+                except ValueError as exc:
+                    raise ValueError(
+                        "CORS_ORIGINS looks like JSON but will not parse. Use a "
+                        "comma-separated list instead: https://a.com,https://b.com"
+                    ) from exc
+            return [item.strip() for item in text.split(",") if item.strip()]
         return value
 
     @field_validator("database_url", mode="before")
@@ -182,10 +200,15 @@ class Settings(BaseSettings):
             problems.append(
                 "SMTP_HOST is not set — acknowledgement emails will queue but never send."
             )
-        # Compare resolved paths, and treat a relative MEDIA_ROOT as a problem in
-        # its own right: it is resolved against the *working directory*, which on
-        # a container platform is wherever the process happened to start.
-        if not Path(self.media_root).is_absolute():
+        # Judge the path the way the *deployment* will, not the way the machine
+        # running this check does. `Path("/mnt/media").is_absolute()` is False on
+        # Windows because there is no drive letter, so a developer checking a
+        # correct container config from a Windows laptop would be told their
+        # perfectly valid MEDIA_ROOT was relative.
+        media = str(self.media_root).replace("\\", "/")
+        looks_absolute = media.startswith("/") or bool(re.match(r"^[A-Za-z]:/", media))
+
+        if not looks_absolute:
             problems.append(
                 f"MEDIA_ROOT ('{self.media_root}') is a relative path, so where "
                 "uploads land depends on the process working directory. Use an "

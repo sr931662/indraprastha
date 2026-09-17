@@ -112,7 +112,28 @@ class RequestContextMiddleware(BaseHTTPMiddleware):
                     "duration_ms": round(duration, 2),
                 },
             )
-            raise
+            # Return the 500 here rather than re-raising it.
+            #
+            # An exception that escapes this middleware is caught by Starlette's
+            # ServerErrorMiddleware, which sits *outside* CORSMiddleware — so its
+            # response carries no Access-Control-Allow-Origin header. A browser
+            # then reports a cross-origin failure and shows nothing about the
+            # actual error, which is how a plain 500 in the CMS save endpoint
+            # spent an afternoon looking like a CORS misconfiguration.
+            #
+            # This middleware is inner to CORS, so a response built here travels
+            # back out through it and reaches the browser with its real status.
+            from app.core.errors import _envelope
+
+            response = _envelope(
+                request,
+                500,
+                "Something went wrong on our side.",
+                "internal_error",
+            )
+            response.headers["X-Request-Id"] = request_id
+            response.headers["X-Response-Time"] = f"{duration:.2f}ms"
+            return response
 
         duration = (time.perf_counter() - started) * 1000
         response.headers["X-Request-Id"] = request_id

@@ -91,6 +91,23 @@ async def _out(session: DbSession, entity, entity_type: str) -> ContentOut:
     return ContentOut.model_validate(svc.serialise(entity, entity_type))
 
 
+# ------------------------------------------------------------------ schema
+@router.get("/content-types", dependencies=[require("cms.read")])
+async def content_types() -> list[dict]:
+    """Every editable content type and its fields.
+
+    The admin editor is generated from this. Hand-writing eight forms would
+    mean eight things to keep in step with the models, and the failure is
+    silent: a new column simply never shows up in the CMS.
+    """
+    return svc.describe_all()
+
+
+@router.get("/content-types/{entity_type}", dependencies=[require("cms.read")])
+async def content_type(entity_type: str) -> dict:
+    return svc.describe(entity_type)
+
+
 # ------------------------------------------------------------------ content
 @router.get("/content/{entity_type}", dependencies=[require("cms.read")])
 async def list_content(

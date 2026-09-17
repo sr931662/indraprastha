@@ -18,6 +18,8 @@ import "./styles/engineering.css";
 // generated from timeline.json — see scripts/build-hero.sh.
 import "./components/hero/timeline.css";
 import "./components/hero/hero.css";
+// The content console. Same tokens as the site, denser layout.
+import "./admin/admin.css";
 
 const root = document.getElementById("root");
 if (!root) throw new Error("Root element #root is missing from index.html");

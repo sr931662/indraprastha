@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import uuid
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from typing import Any
 
 from slugify import slugify
@@ -11,7 +11,8 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.automation.events import Event, emit
-from app.core.errors import BusinessRuleError
+from app.core.errors import BusinessRuleError, ValidationError
+from app.core.types import as_utc
 from app.models.cms import ContentRevision, PublishableMixin, SeoMeta
 from app.models.enums import PublishState
 
@@ -247,22 +248,53 @@ async def rollback(
     return entity
 
 
-def _coerce(value: Any, column: Any) -> Any:
-    """Revisions round-trip through JSON, so dates and UUIDs come back as text."""
-    import datetime as dt
+def _coerce(value: Any, column: Any, *, field: str | None = None) -> Any:
+    """Turn JSON text back into the Python type its column expects.
 
+    JSON has no date, datetime or UUID type, so both write paths — an admin
+    payload and a revision snapshot — deliver those as strings. Handing a
+    string to a Date column raises deep inside the flush, far from the request
+    that caused it, and the browser sees only a failed cross-origin call.
+
+    `field` marks the API path, where an unparseable value is the client's
+    mistake and should come back as a 422 naming the field. A rollback passes
+    no field and stays lenient, so one bad value in an old snapshot cannot make
+    that whole version unrestorable.
+    """
     if value is None:
         return None
 
-    python_type = getattr(column.type, "python_type", None)
+    try:
+        python_type = column.type.python_type
+    except (NotImplementedError, AttributeError):
+        # JSON and other structural types have no single Python type.
+        return value
+
+    # A cleared date or number input posts "", which means "no value" — not the
+    # empty string, which these columns cannot store anyway.
+    if value == "" and python_type is not str:
+        if column.nullable:
+            return None
+        if field:
+            raise ValidationError(f"{field} is required.")
+        return value
+
     try:
         if python_type is uuid.UUID and isinstance(value, str):
             return uuid.UUID(value)
-        if python_type is dt.datetime and isinstance(value, str):
-            return dt.datetime.fromisoformat(value)
-        if python_type is dt.date and isinstance(value, str):
-            return dt.date.fromisoformat(value)
-    except (ValueError, NotImplementedError, AttributeError):
+        if python_type is datetime and isinstance(value, str):
+            return as_utc(datetime.fromisoformat(value))
+        if python_type is date and isinstance(value, str):
+            return date.fromisoformat(value)
+        if python_type is bool and isinstance(value, str):
+            return value.strip().lower() in {"1", "true", "yes", "on"}
+        if python_type in (int, float) and isinstance(value, str):
+            return python_type(value.strip())
+    except (ValueError, TypeError) as exc:
+        if field:
+            raise ValidationError(
+                f"{field}: {value!r} is not a valid {python_type.__name__}."
+            ) from exc
         return value
 
     return value
@@ -334,7 +366,7 @@ def apply_data(entity: Any, data: dict[str, Any], model: Any) -> dict[str, Any]:
 
     for key, value in data.items():
         if key in allowed:
-            setattr(entity, key, value)
+            setattr(entity, key, _coerce(value, entity.__table__.columns[key], field=key))
     return data
 
 
@@ -438,3 +470,85 @@ def serialise(entity: Any, entity_type: str) -> dict[str, Any]:
         "updated_at": getattr(entity, "updated_at", None),
         "data": snapshot_of(entity),
     }
+
+
+# ------------------------------------------------------- field introspection
+# Maps a SQLAlchemy column type to the editor control the admin UI should show.
+# Keyed by the type's class name so it works for our own TypeDecorators (GUID,
+# JSONType) as well as the built-ins.
+_CONTROL_BY_TYPE = {
+    "String": "text",
+    "Text": "richtext",
+    "Integer": "number",
+    "BigInteger": "number",
+    "Numeric": "number",
+    "Float": "number",
+    "Boolean": "boolean",
+    "Date": "date",
+    "DateTime": "datetime",
+    "JSONType": "json",
+    "JSON": "json",
+    "GUID": "id",
+}
+
+# Columns whose name tells you more than their type does.
+_CONTROL_BY_NAME = {
+    "slug": "slug",
+    "excerpt": "textarea",
+    "summary": "textarea",
+    "body": "blocks",
+    "description": "textarea",
+    "overview": "richtext",
+    "cover_url": "image",
+    "hero_url": "image",
+    "photo_url": "image",
+}
+
+
+def describe(entity_type: str) -> dict[str, Any]:
+    """Describe a content type's editable fields for the admin UI.
+
+    The editor is generated from this rather than hand-written per type. Eight
+    content types with ~30 columns each would otherwise be eight forms to keep
+    in step with the models — and the failure mode is silent: a column added to
+    a model simply never appears in the CMS, so editors cannot set it and
+    nobody finds out until someone asks why a field is missing.
+    """
+    model = model_for(entity_type)
+    writable = writable_columns(model)
+
+    fields = []
+    for column in model.__table__.columns:
+        if column.name not in writable:
+            continue
+
+        type_name = type(column.type).__name__
+        control = _CONTROL_BY_NAME.get(column.name) or _CONTROL_BY_TYPE.get(type_name, "text")
+
+        fields.append(
+            {
+                "name": column.name,
+                "control": control,
+                "required": not column.nullable and column.default is None,
+                "maxLength": getattr(column.type, "length", None),
+                # A foreign key is shown as a reference, not a free-text id.
+                "reference": next(
+                    (fk.column.table.name for fk in column.foreign_keys), None
+                ),
+            }
+        )
+
+    # Title first, then the rest alphabetically: an editor opening a form wants
+    # the field that names the thing at the top, not `area_sqft`.
+    lead = [f for f in fields if f["name"] in {"name", "title", "slug"}]
+    rest = sorted((f for f in fields if f not in lead), key=lambda f: f["name"])
+
+    return {
+        "entityType": entity_type,
+        "label": PUBLISHABLE_TYPES[entity_type],
+        "fields": lead + rest,
+    }
+
+
+def describe_all() -> list[dict[str, Any]]:
+    return [describe(name) for name in PUBLISHABLE_TYPES]

@@ -4,6 +4,8 @@ import { Layout } from "@/components/layout/Layout";
 import { SectionLoader } from "@/components/ui/Feedback";
 import RouteError from "@/pages/RouteError";
 import HomePage from "@/pages/Home";
+import { AdminLayout } from "@/admin/AdminLayout";
+import { AdminRoute } from "@/admin/AdminRoute";
 
 /**
  * Home is eager — it is the most likely entry point, so it should not wait on a
@@ -25,6 +27,15 @@ const JobDetail = lazy(() => import("@/pages/JobDetail"));
 const Contact = lazy(() => import("@/pages/Contact"));
 const Search = lazy(() => import("@/pages/Search"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
+
+/* The content console. Lazy as a block — a visitor reading the journal should
+   never download the CMS, and none of it renders without a token anyway. */
+const AdminLogin = lazy(() => import("@/admin/pages/Login"));
+const AdminDashboard = lazy(() => import("@/admin/pages/Dashboard"));
+const ContentList = lazy(() => import("@/admin/pages/ContentList"));
+const ContentEditor = lazy(() => import("@/admin/pages/ContentEditor"));
+const MediaLibrary = lazy(() => import("@/admin/pages/MediaLibrary"));
+const AdminSettings = lazy(() => import("@/admin/pages/Settings"));
 
 function page(element: React.ReactNode) {
   return <Suspense fallback={<SectionLoader />}>{element}</Suspense>;
@@ -62,6 +73,27 @@ const routes: RouteObject[] = [
       { path: "search", element: page(<Search />) },
 
       { path: "*", element: page(<NotFound />) },
+    ],
+  },
+
+  /* The console sits outside the public Layout: it has its own shell, and the
+     site header and footer would be noise around a data table. Login is outside
+     the guard for the obvious reason. */
+  { path: "/admin/login", element: page(<AdminLogin />), errorElement: <RouteError /> },
+  {
+    path: "/admin",
+    element: (
+      <AdminRoute>
+        <AdminLayout />
+      </AdminRoute>
+    ),
+    errorElement: <RouteError />,
+    children: [
+      { index: true, element: page(<AdminDashboard />) },
+      { path: "content/:entityType", element: page(<ContentList />) },
+      { path: "content/:entityType/:id", element: page(<ContentEditor />) },
+      { path: "media", element: page(<MediaLibrary />) },
+      { path: "settings", element: page(<AdminSettings />) },
     ],
   },
 ];

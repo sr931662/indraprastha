@@ -215,6 +215,53 @@ async def test_cms_rejects_unknown_fields(client: httpx.AsyncClient, auth: dict)
     assert "nonexistent_field" in response.json()["detail"]
 
 
+async def test_cms_accepts_dates_as_strings(client: httpx.AsyncClient, auth: dict) -> None:
+    """JSON has no date type, so every date arrives as text.
+
+    This is a real failure the round-trip test above missed by never sending a
+    date field: the string went straight onto a Date column and SQLAlchemy
+    raised during the flush, long after the handler returned. The admin console
+    saw a 500 with no CORS headers on it, so the browser reported only a failed
+    cross-origin request and the actual cause never reached the user.
+    """
+    created = await client.post(
+        "/api/admin/content/post",
+        json={
+            "data": {
+                "title": "Dated post",
+                "category": "Construction",
+                "author": "Studio",
+                "published_on": "2026-08-18",
+            }
+        },
+        headers=auth,
+    )
+    assert created.status_code == 201, created.text
+    assert created.json()["data"]["published_on"].startswith("2026-08-18")
+
+    # A cleared date input posts "", which means no value — not a parse error.
+    cleared = await client.patch(
+        f"/api/admin/content/post/{created.json()['id']}",
+        json={"data": {"published_on": ""}},
+        headers=auth,
+    )
+    assert cleared.status_code == 200, cleared.text
+    assert cleared.json()["data"]["published_on"] is None
+
+
+async def test_cms_reports_an_unparseable_date_against_its_field(
+    client: httpx.AsyncClient, auth: dict
+) -> None:
+    """422 naming the field, not a 500 from inside the flush."""
+    response = await client.post(
+        "/api/admin/content/post",
+        json={"data": {"title": "Bad date", "category": "X", "published_on": "18-08-2026"}},
+        headers=auth,
+    )
+    assert response.status_code == 422, response.text
+    assert "published_on" in response.json()["detail"]
+
+
 async def test_cms_cannot_set_protected_fields(
     client: httpx.AsyncClient, auth: dict
 ) -> None:
