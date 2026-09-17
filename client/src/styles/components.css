@@ -212,7 +212,8 @@
   width: 42px;
   height: 42px;
   flex: none;
-  color: var(--green);
+  /* Colour now comes from --logo-ink / --logo-gold (see brand/logo.css); the
+     mark is two-tone, so a single `color` could never drive it. */
 }
 
 .brand__name {

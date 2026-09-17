@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { LogoMark } from "../../brand/Logo";
 
 /**
  * Site navigation, ported from the approved design canvas.
@@ -28,18 +29,6 @@ const NAV: NavItem[] = [
   { index: "05", label: "Approach", href: "/approach" },
   { index: "06", label: "Contact", href: "/contact" },
 ];
-
-function Monogram() {
-  return (
-    <svg width="40" height="40" viewBox="0 0 48 48" fill="none" strokeWidth="2" strokeLinecap="square" aria-hidden="true">
-      <path d="M6 24L24 7V40" stroke="#0E1F38" />
-      <path d="M24 7L42 24M37.5 20V40" stroke="#A57D33" />
-      <path d="M11.5 19V40M17.5 25V40" stroke="#0E1F38" />
-      <path d="M16.5 40a7.5 7.5 0 0 1 15 0" stroke="#A57D33" />
-      <path d="M5 44H43" stroke="#A57D33" />
-    </svg>
-  );
-}
 
 function ArrowRight() {
   return (
@@ -81,7 +70,7 @@ export function Header() {
       <nav className="iea-nav__bar" aria-label="Primary">
         <div className="intro-nav" style={{ "--i": 0 } as React.CSSProperties}>
           <Link to="/" className="iea-nav__brand" aria-label="Indraprastha Engineers & Architects — home">
-            <Monogram />
+            <LogoMark size={40} />
             <span className="iea-nav__wordmark">
               <span className="iea-nav__name">Indraprastha</span>
               <span className="iea-mono iea-nav__disc">Engineers &amp; Architects</span>

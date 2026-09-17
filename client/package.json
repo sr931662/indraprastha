@@ -15,7 +15,8 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "build:hero": "sh scripts/build-hero.sh",
-    "check:fit": "vite build && vite preview --port 4173 --strictPort & sleep 6 && node scripts/check-fit.mjs"
+    "check:fit": "vite build && vite preview --port 4173 --strictPort & sleep 6 && node scripts/check-fit.mjs",
+    "build:logo": "node scripts/build-logo.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.1",

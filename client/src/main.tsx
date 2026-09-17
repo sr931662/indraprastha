@@ -7,6 +7,7 @@ import "./styles/base.css";
 // base.css; everything after it inherits the new palette automatically.
 import "./styles/theme.css";
 import "./styles/components.css";
+import "./brand/logo.css";
 import "./styles/pages.css";
 import "./styles/marketplace.css";
 import "./styles/responsive.css";
