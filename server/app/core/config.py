@@ -15,6 +15,7 @@ import secrets
 from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Literal
+from urllib.parse import parse_qsl, urlencode
 
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
@@ -24,6 +25,23 @@ BASE_DIR = Path(__file__).resolve().parent.parent.parent
 # Sentinel values that must never survive into production.
 DEV_SECRET = "change-me"
 DEV_PASSWORD = "ChangeMe!2026"
+
+#: libpq connection parameters that asyncpg has no equivalent for. They are
+#: valid in a URL a managed host gives you, and fatal if forwarded verbatim.
+_LIBPQ_ONLY_PARAMS = frozenset(
+    {
+        "channel_binding",
+        "gssencmode",
+        "krbsrvname",
+        "options",
+        "passfile",
+        "service",
+        "sslcompression",
+        "sslcrl",
+        "sslsni",
+        "target_session_attrs",
+    }
+)
 
 
 class Settings(BaseSettings):
@@ -134,19 +152,48 @@ class Settings(BaseSettings):
     @field_validator("database_url", mode="before")
     @classmethod
     def _async_driver(cls, value: object) -> object:
-        """Coerce a sync Postgres URL to the async driver.
+        """Coerce a sync Postgres URL to the async driver, and its query with it.
 
         Managed hosts hand out `postgres://…` or `postgresql://…`; SQLAlchemy's
         async engine needs `postgresql+asyncpg://…`. Rewriting it here is far
         kinder than a stack trace on first boot.
+
+        Swapping the scheme is not enough on its own. Those same hosts append
+        libpq connection parameters that only psycopg understands — Neon hands
+        out `?sslmode=require&channel_binding=require` — and asyncpg rejects
+        them one at a time, as `TypeError: connect() got an unexpected keyword
+        argument 'sslmode'`, from inside the pool rather than at startup. So the
+        query is normalised too: `sslmode` becomes asyncpg's `ssl` (the values
+        are the same words), and parameters with no asyncpg equivalent are
+        dropped rather than passed through to fail.
         """
         if not isinstance(value, str):
             return value
         if value.startswith("postgres://"):
             value = "postgresql://" + value[len("postgres://") :]
-        if value.startswith("postgresql://"):
-            return "postgresql+asyncpg://" + value[len("postgresql://") :]
-        return value
+        if not value.startswith("postgresql://") and not value.startswith("postgresql+asyncpg://"):
+            return value
+
+        scheme, _, rest = value.partition("://")
+        if scheme == "postgresql":
+            scheme = "postgresql+asyncpg"
+        base, sep, query = rest.partition("?")
+        if not sep:
+            return f"{scheme}://{base}"
+
+        kept: list[tuple[str, str]] = []
+        for key, val in parse_qsl(query, keep_blank_values=True):
+            lowered = key.lower()
+            if lowered == "sslmode":
+                # libpq and asyncpg spell the modes identically.
+                kept.append(("ssl", val))
+            elif lowered in _LIBPQ_ONLY_PARAMS:
+                continue
+            else:
+                kept.append((key, val))
+
+        suffix = f"?{urlencode(kept)}" if kept else ""
+        return f"{scheme}://{base}{suffix}"
 
     @property
     def is_sqlite(self) -> bool:

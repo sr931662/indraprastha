@@ -265,7 +265,7 @@ export const stats: Stat[] = [
     "label": "Projects Completed"
   },
   {
-    "value": 15,
+    "value": 25,
     "suffix": "+",
     "label": "Years of Experience"
   },

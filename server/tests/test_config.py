@@ -64,6 +64,51 @@ def test_postgres_url_is_rewritten_to_the_async_driver(monkeypatch):
     assert settings.database_url.startswith("postgresql+asyncpg://")
 
 
+def test_sslmode_becomes_asyncpg_ssl(monkeypatch):
+    """`sslmode` is a libpq parameter. asyncpg calls it `ssl`.
+
+    Neon, Supabase and Render all hand out a URL ending `?sslmode=require`.
+    Swapping only the scheme left that parameter in place, and asyncpg raised
+    `TypeError: connect() got an unexpected keyword argument 'sslmode'` from
+    inside the connection pool — after startup had already reported success.
+    """
+    settings = build(
+        monkeypatch, DATABASE_URL="postgresql://u:p@host/db?sslmode=require"
+    )
+    assert settings.database_url.endswith("?ssl=require")
+    assert "sslmode" not in settings.database_url
+
+
+def test_libpq_only_parameters_are_dropped(monkeypatch):
+    """Neon appends channel_binding, which asyncpg also refuses."""
+    settings = build(
+        monkeypatch,
+        DATABASE_URL="postgres://u:p@host/db?sslmode=require&channel_binding=require",
+    )
+    assert settings.database_url.startswith("postgresql+asyncpg://")
+    assert "channel_binding" not in settings.database_url
+    assert settings.database_url.endswith("?ssl=require")
+
+
+def test_unrecognised_parameters_are_left_alone(monkeypatch):
+    """Only the known-incompatible ones are stripped; the rest are not ours to judge."""
+    settings = build(
+        monkeypatch, DATABASE_URL="postgresql://u:p@host/db?application_name=indra"
+    )
+    assert "application_name=indra" in settings.database_url
+
+
+def test_a_url_without_a_query_is_untouched(monkeypatch):
+    settings = build(monkeypatch, DATABASE_URL="postgresql://u:p@host:5432/db")
+    assert settings.database_url == "postgresql+asyncpg://u:p@host:5432/db"
+
+
+def test_sqlite_urls_are_not_rewritten(monkeypatch):
+    settings = build(monkeypatch, DATABASE_URL="sqlite+aiosqlite:///./local.db")
+    assert settings.database_url == "sqlite+aiosqlite:///./local.db"
+    assert settings.is_sqlite
+
+
 def test_production_check_lists_every_problem(monkeypatch):
     """One fix cycle, not five — the check reports all of them at once.
 

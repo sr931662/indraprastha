@@ -3,23 +3,34 @@ import { PageTransition, Reveal, Stagger } from "@/motion";
 import { CtaBand, PageHero, SafeImage, Section, SectionHead } from "@/components/ui/Blocks";
 import { ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
-import { Eyebrow } from "@/components/ui/Chips";
-import { imagePool, stats, team, timeline, values } from "@/data/site";
+import { Eyebrow, Tag } from "@/components/ui/Chips";
+import { stats, team, timeline, values } from "@/data/site";
+import founderPortrait from "@/assets/Praveen Singh.jpeg";
+
+/** Project types the founder has delivered, as given by the practice. */
+const FOUNDER_SECTORS = [
+  "Residential houses",
+  "Villas",
+  "Commercial infrastructure",
+  "Hospitals",
+  "Educational institutes",
+  "Polytechnics",
+];
 
 export default function About() {
   return (
     <PageTransition>
       <Seo
         title="About"
-        description="A design and engineering practice founded in 2011. Our vision, philosophy, leadership, timeline and the people who design, engineer and build our projects."
+        description="A civil engineering and architecture practice led by Er. Praveen Kumar Singh, Chartered Civil Engineer — more than 200 projects delivered over twenty-five years, nationally, from Lucknow."
         path="/about"
       />
 
       <PageHero
         crumbs={[{ label: "About" }]}
-        eyebrow="Since 2011"
+        eyebrow="Twenty-five years"
         title="We started as engineers. That still shows in the architecture."
-        lead="Indraprastha began in a Gurugram flat as a two-person structural consultancy, reviewing other firms' drawings. Fifteen years later we design, engineer and build our own — and we still read every set the way a reviewer would."
+        lead="The practice is led by Er. Praveen Kumar Singh, a Chartered Civil Engineer who has delivered more than 200 real estate projects over twenty-five years — houses and villas, commercial infrastructure, hospitals, educational institutes and polytechnics. We work nationally from our head office in Lucknow."
         stats={stats}
       />
 
@@ -57,30 +68,33 @@ export default function About() {
         <div className="founder">
           <Reveal preset="left" className="founder__media">
             <SafeImage
-              src={imagePool.portrait1}
-              alt="Ar. Rohan Mehta, Principal Architect and founder of Indraprastha"
+              src={founderPortrait}
+              alt="Er. Praveen Kumar Singh, Chartered Civil Engineer and founder of Indraprastha Engineers and Architects"
             />
           </Reveal>
 
           <Reveal preset="right">
-            <Eyebrow>Principal</Eyebrow>
-            <h2>“The drawing is a promise. Somebody has to keep it.”</h2>
+            <Eyebrow>Founder</Eyebrow>
+            <h2>Twenty-five years. More than two hundred projects delivered.</h2>
             <p className="lead">
-              Rohan Mehta founded the practice in 2011 after eight years in structural consultancy,
-              where he spent most of his time reviewing drawings that could not be built as issued.
-              The habit of reading a set for what will actually happen on site — rather than what it
-              depicts — is the practice&apos;s founding discipline.
+              Er. Praveen Kumar Singh is a Chartered Civil Engineer and the founder of Indraprastha
+              Engineers &amp; Architects. Over twenty-five years he has delivered more than 200 real
+              estate projects.
             </p>
             <p>
-              He leads design across the residential and institutional portfolio, and still attends
-              reinforcement inspections on projects he has drawn. He is a registered architect with
-              the Council of Architecture and holds a postgraduate degree in structural engineering —
-              an unusual pairing that explains a good deal about how the practice is organised.
+              That work spans the full range of what gets built — not one specialism repeated. The
+              practice operates nationally from its head office in C-Block, Indira Nagar, Lucknow,
+              Uttar Pradesh.
             </p>
-            <p className="founder__sign">Rohan Mehta</p>
-            <p className="small">
-              Principal Architect &amp; Founder · B.Arch., M.Tech (Structures), COA registered
-            </p>
+            <div className="founder__sectors">
+              {FOUNDER_SECTORS.map((sector) => (
+                <Tag key={sector} plain>
+                  {sector}
+                </Tag>
+              ))}
+            </div>
+            <p className="founder__sign">Er. Praveen Kumar Singh</p>
+            <p className="small">Founder &middot; Chartered Civil Engineer</p>
           </Reveal>
         </div>
       </Section>
@@ -135,7 +149,7 @@ export default function About() {
       <Section tone="surface">
         <SectionHead
           eyebrow="How we got here"
-          title="Fifteen years, one deliberate direction"
+          title="How the practice has grown"
           lead="Each step below was a response to a problem we kept hitting, not a growth plan."
         />
         <Stagger className="timeline" stagger={0.08}>
