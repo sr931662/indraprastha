@@ -63,49 +63,49 @@ export default function Journal() {
 
       {/* ------------------------------------------------ featured article */}
       {featured ? (
-      <section className="section section--flush-top" style={{ paddingTop: 20 }}>
-        <div className="container">
-          <Reveal className="featured-post">
-            <Link
-              to={`/journal/${featured.id}`}
-              className="featured-post__media"
-              tabIndex={-1}
-              aria-hidden="true"
-            >
-              <SafeImage src={featured.cover} alt={featured.title} loading="eager" />
-            </Link>
-
-            <div className="featured-post__body">
-              <div className="flex items-center gap-3 flex-wrap">
-                <Badge>Featured</Badge>
-                <span className="tag">{featured.category}</span>
-              </div>
-              <h2>
-                <Link to={`/journal/${featured.id}`}>{featured.title}</Link>
-              </h2>
-              <p className="lead">{featured.excerpt}</p>
-              <div className="blog-card__meta mt-6">
-                <span className="article-author">
-                  <span className="article-author__avatar">{initials(featured.author)}</span>
-                  {featured.author}
-                </span>
-                <span className="dot" />
-                <span>{formatDate(featured.date)}</span>
-                <span className="dot" />
-                <span>{featured.readTime} min read</span>
-              </div>
-              <ButtonLink
+        <section className="section section--flush-top" style={{ paddingTop: 20 }}>
+          <div className="container">
+            <Reveal className="featured-post">
+              <Link
                 to={`/journal/${featured.id}`}
-                variant="primary"
-                icon="arrow-right"
-                className="mt-8"
+                className="featured-post__media"
+                tabIndex={-1}
+                aria-hidden="true"
               >
-                Read article
-              </ButtonLink>
-            </div>
-          </Reveal>
-        </div>
-      </section>
+                <SafeImage src={featured.cover} alt={featured.title} loading="eager" />
+              </Link>
+
+              <div className="featured-post__body">
+                <div className="flex items-center gap-3 flex-wrap">
+                  <Badge>Featured</Badge>
+                  <span className="tag">{featured.category}</span>
+                </div>
+                <h2>
+                  <Link to={`/journal/${featured.id}`}>{featured.title}</Link>
+                </h2>
+                <p className="lead">{featured.excerpt}</p>
+                <div className="blog-card__meta mt-6">
+                  <span className="article-author">
+                    <span className="article-author__avatar">{initials(featured.author)}</span>
+                    {featured.author}
+                  </span>
+                  <span className="dot" />
+                  <span>{formatDate(featured.date)}</span>
+                  <span className="dot" />
+                  <span>{featured.readTime} min read</span>
+                </div>
+                <ButtonLink
+                  to={`/journal/${featured.id}`}
+                  variant="primary"
+                  icon="arrow-right"
+                  className="mt-8"
+                >
+                  Read article
+                </ButtonLink>
+              </div>
+            </Reveal>
+          </div>
+        </section>
       ) : null}
 
       <Section flushTop className="pt-0">

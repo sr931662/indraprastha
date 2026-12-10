@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { env } from "@/lib/env";
 import { Seo } from "@/components/layout/Seo";
 import { PageTransition, Reveal, Stagger } from "@/motion";
 import { CtaBand, PageHero, SafeImage, Section, SectionHead } from "@/components/ui/Blocks";
@@ -21,6 +22,7 @@ import type { JobQuery } from "@/api/queries";
 
 const DEFAULTS = { q: "", department: "", location: "", type: "" };
 
+// TODO(practice): confirm these before they are shown with a real vacancy.
 const BENEFITS: { icon: IconName; title: string; body: string }[] = [
   {
     icon: "trending",
@@ -104,7 +106,7 @@ export default function Careers() {
     <PageTransition>
       <Seo
         title="Careers"
-        description="Open positions for architects, structural engineers, site engineers, project managers, interior designers and quantity surveyors across our Gurugram, Jaipur and Dehradun studios."
+        description="Open positions for architects, structural engineers, site engineers, project managers, interior designers and quantity surveyors."
         path="/careers"
       />
 
@@ -187,24 +189,26 @@ export default function Careers() {
       </Section>
 
       {/* ------------------------------------------------------- benefits -- */}
-      <Section tone="tint">
-        <SectionHead
-          eyebrow="Why work with us"
-          title="What we actually offer"
-          lead="Not perks. The things that make a technical career progress."
-        />
-        <Stagger className="grid grid-3">
-          {BENEFITS.map((benefit) => (
-            <Reveal key={benefit.title} className="benefit-card">
-              <span className="benefit-card__icon">
-                <Icon name={benefit.icon} />
-              </span>
-              <h3>{benefit.title}</h3>
-              <p>{benefit.body}</p>
-            </Reveal>
-          ))}
-        </Stagger>
-      </Section>
+      {env.showSamples ? (
+        <Section tone="tint">
+          <SectionHead
+            eyebrow="Why work with us"
+            title="What we actually offer"
+            lead="Not perks. The things that make a technical career progress."
+          />
+          <Stagger className="grid grid-3">
+            {BENEFITS.map((benefit) => (
+              <Reveal key={benefit.title} className="benefit-card">
+                <span className="benefit-card__icon">
+                  <Icon name={benefit.icon} />
+                </span>
+                <h3>{benefit.title}</h3>
+                <p>{benefit.body}</p>
+              </Reveal>
+            ))}
+          </Stagger>
+        </Section>
+      ) : null}
 
       {/* ---------------------------------------------------- departments -- */}
       <Section>

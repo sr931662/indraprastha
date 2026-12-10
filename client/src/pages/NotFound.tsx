@@ -10,11 +10,10 @@ import { EASE_OUT } from "@/motion/variants";
 
 const LINKS = [
   { label: "Home", to: "/" },
-  { label: "Completed Projects", to: "/projects" },
-  { label: "Turn-Key Projects", to: "/turnkey" },
-  { label: "Floor Plans", to: "/floor-plans" },
-  { label: "Services", to: "/services" },
-  { label: "Journal", to: "/journal" },
+  { label: "Expertise", to: "/expertise" },
+  { label: "Our work", to: "/work" },
+  { label: "Who we serve", to: "/who-we-serve" },
+  { label: "Developments", to: "/developments" },
   { label: "Contact", to: "/contact" },
 ];
 
@@ -60,7 +59,9 @@ export default function NotFound() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, ease: EASE_OUT, delay: 0.12 }}
           >
-            <h1 style={{ fontSize: "clamp(1.8rem,3.6vw,2.6rem)" }}>This drawing is not in the set.</h1>
+            <h1 style={{ fontSize: "clamp(1.8rem,3.6vw,2.6rem)" }}>
+              This drawing is not in the set.
+            </h1>
             <p className="lead mx-auto">
               The page you were looking for has been moved, renamed or never existed. Nothing
               structural has failed — just a broken link.

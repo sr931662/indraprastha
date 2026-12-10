@@ -15,6 +15,10 @@ function int(value: string | undefined, fallback: number): number {
   return Number.isFinite(n) ? n : fallback;
 }
 
+function text(value: string | undefined): string | null {
+  return value?.trim() || null;
+}
+
 export const env = {
   apiBaseUrl: import.meta.env.VITE_API_BASE_URL ?? "/api",
 
@@ -30,6 +34,20 @@ export const env = {
 
   /** Artificial latency so loading and error states are exercised in dev. */
   mockLatency: int(import.meta.env.VITE_MOCK_LATENCY, 260),
+
+  /**
+   * Whether demonstration records may be shown. Off in production unless asked
+   * for: sample projects beside a real company's name read as real projects.
+   */
+  showSamples: bool(
+    import.meta.env.VITE_SHOW_SAMPLES,
+    import.meta.env.DEV || import.meta.env.MODE === "test",
+  ),
+
+  /** Only for a deployment with no backend. Otherwise the console supplies these. */
+  contactPhone: text(import.meta.env.VITE_CONTACT_PHONE),
+  contactEmail: text(import.meta.env.VITE_CONTACT_EMAIL),
+  contactWhatsapp: text(import.meta.env.VITE_CONTACT_WHATSAPP),
 
   siteName: import.meta.env.VITE_SITE_NAME ?? "Indraprastha Engineers & Architects",
   siteUrl: import.meta.env.VITE_SITE_URL ?? "https://indraprastha.design",

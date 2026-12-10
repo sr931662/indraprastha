@@ -26,6 +26,9 @@ PUBLISHABLE_TYPES: dict[str, str] = {
     "job": "JobOpening",
     "page": "Page",
     "team": "TeamMember",
+    "credential": "Credential",
+    "testimonial": "Testimonial",
+    "milestone": "Milestone",
 }
 
 

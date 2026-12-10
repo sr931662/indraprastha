@@ -26,7 +26,7 @@ npm run dev                        # http://localhost:5173
 | `npm run typecheck` | Types only |
 | `npm run lint` | oxlint |
 | `npm run format` | Prettier write |
-| `npm test` | Vitest (94 tests) |
+| `npm test` | Vitest |
 | `npm run test:coverage` | Coverage report |
 
 > **Blank page after pulling changes?** A dev server that was running while
@@ -85,15 +85,31 @@ src/
 | Path | Page |
 |---|---|
 | `/` | Home (eager-loaded) |
-| `/projects` · `/projects/:id` | Completed projects + case study |
-| `/turnkey` · `/turnkey/:id` | Turn-key developments + detail |
-| `/floor-plans` · `/floor-plans/:id` | Marketplace + CAD viewer |
-| `/services` · `/services/:id` | Services |
-| `/about` `/journal` `/journal/:id` `/careers` `/careers/:id` `/contact` `/search` | — |
-| `*` | 404 |
+| `/about` · `/corporate-capability` | The organisation, and the page procurement teams print |
+| `/expertise` · `/expertise/:id` | Eight services in three pillars |
+| `/work` · `/work/:id` | Portfolio and case studies |
+| `/who-we-serve` · `/who-we-serve/:id` | Individual, commercial, institutional |
+| `/developments` · `/developments/:id` | Real estate, kept apart from the portfolio |
+| `/contact` | Three enquiry journeys in one form |
+| `/journal` · `/careers` · `/floor-plans` (and `/:id`) | Shown and linked only when something is published |
+| `/privacy` · `/terms` · `/search` | — |
+| `/admin` | The console: enquiries, content, media, settings |
+| `/services` `/projects` `/turnkey` (and `/:id`) | Redirect to their new addresses |
 
-Every route except Home is code-split. A render or loader failure anywhere is
-caught by `RouteError`, so a broken component never yields a blank page.
+### What is true, and where it lives
+
+| Fact | Edit it in |
+|---|---|
+| Company description, pillars, approach, segments | `src/data/company.ts` |
+| Services | Console, seeded from `src/data/services.json` (copied to `server/app/seed/data/`; a test fails if they differ) |
+| Page titles and descriptions | `src/data/seo.json` |
+| Phone, email, WhatsApp, address, social links | Console → Settings, or `VITE_CONTACT_*` without a backend |
+| Projects, developments, team, credentials, testimonials, timeline | Console |
+
+The site shows nothing for a fact it has not been given. `TODO(practice)` marks
+what is still needed. The bundled catalogue is **invented**: every record is
+labelled Sample, and none is shown in production (`VITE_SHOW_SAMPLES`; the
+server enforces the same with `is_sample`).
 
 ---
 
@@ -246,3 +262,46 @@ restoration in modals/drawers/lightbox, Escape closes every overlay, and
 
 React 19 hoists `<title>` and `<meta>`, so `components/layout/Seo.tsx` needs no
 helmet library.
+
+---
+
+## The 3D models
+
+Two architect's models, both built by Blender scripts and sharing one runtime:
+
+- **The house** explains how the practice works. It comes from the logo: a gable
+  with a navy and gold lattice, and an arch.
+- **The district** shows what it works on: plots, homes, a campus and a tower on
+  one board. Every main page opens on the part it is about, and the portfolio
+  and developments filters move it.
+
+| Where | What |
+| --- | --- |
+| `src/components/maquette/scenes.ts` | Every view on the site: camera, layers, labels. Edit this to change the story |
+| `src/components/maquette/shots.ts` | Layer names, states and framing |
+| `src/components/maquette/engine.ts` | The three.js runtime. Loaded when a stage is near, idle when nothing moves |
+| `src/components/maquette/MaquetteStage.tsx` | Poster → live model → stills, whichever the device can do |
+| `scripts/maquette/` | Blender models, renders, textures and packers |
+| `public/maquette/` | Generated output. Do not edit by hand |
+
+```bash
+npm run build:maquette     # rebuild both models (needs Blender 5 on PATH, Python with numpy + Pillow)
+npm run check:site         # browser checks on the built site: layout, links, frame time, fallbacks
+BROWSER=msedge npm run check:site   # with an installed browser instead of Playwright's
+```
+
+Stills are separate, because they take a few minutes on a GPU:
+
+```bash
+blender -b -P scripts/maquette/render.py -- all --out renders
+python scripts/maquette/pack_stills.py renders
+```
+
+If `HERO` or `DISTRICT` in `scenes.ts` changes, change the matching shot in
+`render.py` and re-render, or the poster will jump when the model replaces it.
+
+## Build output
+
+`npm run build` also writes one HTML file per page with its own title,
+description and preview tags, plus `sitemap.xml` and `robots.txt`, then prints
+what is still missing before the site should be public.

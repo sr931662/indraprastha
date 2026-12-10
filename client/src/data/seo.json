@@ -1,0 +1,54 @@
+{
+  "/": {
+    "title": "Indraprastha Engineers & Architects | Architecture, Engineering, Real Estate",
+    "description": "An architecture, engineering and real estate organisation with more than 25 years of experience and over 200 projects delivered, working nationally from Lucknow."
+  },
+  "/about": {
+    "title": "About the organisation",
+    "description": "An architecture, engineering and real estate organisation with more than 25 years of experience, headquartered in Indira Nagar, Lucknow and working nationally."
+  },
+  "/corporate-capability": {
+    "title": "Corporate capability",
+    "description": "Organisation, technical capability, people and registrations of Indraprastha Engineers & Architects, for corporate, institutional and government enquiries."
+  },
+  "/expertise": {
+    "title": "Expertise",
+    "description": "Architecture and interiors, civil and structural engineering, construction, project management, land and real estate development, offered separately or together."
+  },
+  "/work": {
+    "title": "Our work",
+    "description": "Architecture and engineering projects across houses, villas, commercial buildings, hospitals, educational institutes and polytechnics."
+  },
+  "/who-we-serve": {
+    "title": "Who we serve",
+    "description": "Architecture, engineering and real estate services for homeowners, commercial and corporate clients, and government and institutional organisations."
+  },
+  "/who-we-serve/individual": {
+    "title": "Individual and residential clients",
+    "description": "For families and homeowners planning a house, a villa, an interior or a plot: design, structure and construction answered for by one practice."
+  },
+  "/who-we-serve/commercial": {
+    "title": "Commercial and corporate clients",
+    "description": "For businesses, developers and property owners commissioning offices, commercial buildings and mixed developments."
+  },
+  "/who-we-serve/institutional": {
+    "title": "Government and institutional clients",
+    "description": "For hospitals, schools, polytechnics, trusts and public bodies: design, engineering and documentation that stands up to review."
+  },
+  "/developments": {
+    "title": "Real estate developments",
+    "description": "Active, upcoming and completed real estate developments by Indraprastha Engineers & Architects, with the stage each one has actually reached."
+  },
+  "/contact": {
+    "title": "Contact",
+    "description": "Discuss an architecture, engineering, real estate or institutional project with Indraprastha Engineers & Architects, Indira Nagar, Lucknow."
+  },
+  "/privacy": {
+    "title": "Privacy notice",
+    "description": "What information this website collects, why, who can see it and how to have it removed."
+  },
+  "/terms": {
+    "title": "Terms of use",
+    "description": "The terms on which this website and its information are provided."
+  }
+}

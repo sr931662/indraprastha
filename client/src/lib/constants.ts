@@ -1,4 +1,4 @@
-import type { LicenceTierId, TurnkeyStatus } from "@/types";
+import type { LicenceTierId, ProjectStatus, TurnkeyStatus } from "@/types";
 
 export interface StatusMeta {
   label: string;
@@ -33,46 +33,26 @@ export const CTA_BY_STATUS: Record<TurnkeyStatus, { label: string; intent: CtaIn
   "sold-out": { label: "Explore Similar Projects", intent: "similar" },
 };
 
-export const ENQUIRY_TYPES = [
-  "New Project",
-  "Architecture",
-  "Civil Engineering",
-  "Turn-Key Project",
-  "Property Enquiry",
-  "Floor Plan Licence",
-  "Careers",
-  "Partnership",
-  "General Enquiry",
-] as const;
+/** A project's real state. Never softened: a concept is called a concept. */
+export const PROJECT_STATUS: Record<ProjectStatus, string> = {
+  completed: "Completed",
+  ongoing: "Ongoing",
+  proposed: "Proposed",
+  conceptual: "Concept only",
+};
 
-export const PROJECT_TYPE_OPTIONS = [
-  "Residential",
-  "Commercial",
-  "Institutional",
-  "Industrial",
-  "Renovation / Restoration",
-  "Interior fit-out",
-] as const;
-
-export const BUDGET_BANDS = [
-  "Under ₹50 L",
-  "₹50 L – 2 Cr",
-  "₹2 – 10 Cr",
-  "₹10 Cr+",
-  "Not decided",
-] as const;
+/** The five sales statuses, as the three groups a buyer thinks in. */
+export type DevelopmentGroupId = "active" | "upcoming" | "completed";
+export const DEVELOPMENT_GROUP: Record<TurnkeyStatus, { id: DevelopmentGroupId; label: string }> = {
+  "ready-to-sell": { id: "active", label: "Active, ready for possession" },
+  "under-development": { id: "active", label: "Active, under construction" },
+  "coming-soon": { id: "upcoming", label: "Upcoming" },
+  planning: { id: "upcoming", label: "Upcoming, in planning" },
+  "sold-out": { id: "completed", label: "Completed, fully sold" },
+};
 
 /** Zoom ceiling applied to an unlicensed floor plan preview. */
 export const PREVIEW_MAX_ZOOM = 1.3;
 export const VIEWER_MAX_ZOOM = 4;
 
 export const LICENCE_ORDER: LicenceTierId[] = ["personal", "commercial", "extended"];
-
-export const CONTACT = {
-  phone: "+91 124 456 7890",
-  phoneHref: "tel:+911244567890",
-  email: "hello@indraprastha.design",
-  salesEmail: "sales@indraprastha.design",
-  careersEmail: "careers@indraprastha.design",
-  address: "4th Floor, Sector 44 Business Centre, Gurugram, Haryana 122003",
-} as const;

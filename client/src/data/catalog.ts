@@ -10,591 +10,11 @@ import type {
   CompletedProject,
   FloorPlan,
   Job,
-  Service,
+
   TurnkeyProject,
 } from "../types";
 
-export const services: Service[] = [
-  {
-    "id": "architecture",
-    "name": "Architecture",
-    "icon": "compass",
-    "tagline": "Concept to construction drawings",
-    "summary": "Design-led architecture that resolves site, climate, brief and budget into buildings people want to spend time in.",
-    "points": [
-      "Concept & schematic design",
-      "Design development",
-      "Working drawings",
-      "Statutory approvals"
-    ],
-    "hero": "https://images.unsplash.com/photo-1487958449943-2429e8be8625?auto=format&fit=crop&w=1200&q=80",
-    "overview": "Our architecture practice works from first principles. Every project starts with an interrogation of the site — orientation, prevailing wind, neighbouring mass, access and drainage — before a single line is drawn. We then test the brief against buildable geometry and a realistic budget, so the design that reaches you has already survived its hardest questions.",
-    "solves": [
-      "Briefs that outgrow their budget halfway through design",
-      "Drawings that look beautiful but cannot be built economically",
-      "Approval delays caused by non-compliant early design decisions",
-      "Disconnect between the architect's intent and the site team's execution"
-    ],
-    "process": [
-      {
-        "title": "Site & brief study",
-        "desc": "Measured survey, climate analysis, statutory envelope and a written brief signed off by all stakeholders."
-      },
-      {
-        "title": "Concept design",
-        "desc": "Two to three distinct massing options with indicative costs, presented as models and sketches."
-      },
-      {
-        "title": "Design development",
-        "desc": "The selected option resolved through plans, sections, materials and service coordination."
-      },
-      {
-        "title": "Documentation",
-        "desc": "Tender-grade drawing sets, schedules and specifications ready for procurement."
-      },
-      {
-        "title": "Construction support",
-        "desc": "Site visits, RFI responses and shop-drawing review through to handover."
-      }
-    ],
-    "deliverables": [
-      "Site analysis and feasibility report",
-      "Concept design pack with 3D massing",
-      "GFC drawing set (architectural)",
-      "Material and finish schedules",
-      "Statutory approval drawings",
-      "Site coordination through construction"
-    ],
-    "faqs": [
-      {
-        "q": "Do you take on small residential projects?",
-        "a": "Yes. We work on private residences from roughly 3,000 sq.ft. upward, and treat them with the same documentation rigour as our institutional work."
-      },
-      {
-        "q": "How long does the design stage take?",
-        "a": "For a private residence, expect 10–14 weeks from brief to GFC drawings. Larger commercial or institutional projects typically run 18–26 weeks."
-      },
-      {
-        "q": "Can you work with our existing contractor?",
-        "a": "Absolutely. We regularly provide design and construction supervision on projects where the client has already appointed a builder."
-      }
-    ],
-    "projects": [
-      "aranya-residence",
-      "vidya-bhavan",
-      "chandni-haveli"
-    ]
-  },
-  {
-    "id": "civil-engineering",
-    "name": "Civil Engineering",
-    "icon": "helmet",
-    "tagline": "Engineering that carries the design",
-    "summary": "Structural, geotechnical and services engineering delivered by an in-house team that sits beside the architects, not down the corridor.",
-    "points": [
-      "Structural design & analysis",
-      "Soil investigation",
-      "Services coordination",
-      "Peer review"
-    ],
-    "hero": "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1200&q=80",
-    "overview": "Engineering is where ambitious architecture either becomes buildable or becomes expensive. Our civil and structural engineers are involved from concept stage, which means slab depths, column grids and service routes are agreed while they are still cheap to change. We design in RCC, structural steel and composite systems, and we size for the actual soil report — not a conservative assumption that quietly adds 15% to your material cost.",
-    "solves": [
-      "Structural redesign forced by late-stage architectural changes",
-      "Over-engineered foundations from generic soil assumptions",
-      "Clashes between structure, plumbing and HVAC discovered on site",
-      "Existing structures with unknown load capacity"
-    ],
-    "process": [
-      {
-        "title": "Geotechnical investigation",
-        "desc": "Boreholes, SPT and lab testing to establish safe bearing capacity and settlement behaviour."
-      },
-      {
-        "title": "Structural scheme",
-        "desc": "Grid, framing system and foundation type selected against cost, speed and site constraints."
-      },
-      {
-        "title": "Analysis & design",
-        "desc": "Full 3D analysis with load combinations per IS codes, seismic and wind checks documented."
-      },
-      {
-        "title": "Detailing",
-        "desc": "Bar bending schedules, connection details and construction sequencing notes."
-      },
-      {
-        "title": "Site verification",
-        "desc": "Reinforcement checks, pour approvals and as-built structural records."
-      }
-    ],
-    "deliverables": [
-      "Geotechnical investigation report",
-      "Structural analysis model and calculations",
-      "GFC structural drawings and BBS",
-      "Services coordination drawings",
-      "Third-party peer review reports",
-      "Structural stability certificate"
-    ],
-    "faqs": [
-      {
-        "q": "Which codes do you design to?",
-        "a": "Indian Standard codes as the base — IS 456, IS 800, IS 1893 and IS 875 — with reference to relevant international practice where a client requires it."
-      },
-      {
-        "q": "Do you provide structural audits of existing buildings?",
-        "a": "Yes. We carry out non-destructive testing, core sampling and load assessment, and issue a repair or retrofit strategy."
-      },
-      {
-        "q": "Can you peer-review another engineer's design?",
-        "a": "We do this regularly for lenders and institutional clients, and issue an independent report with findings ranked by severity."
-      }
-    ],
-    "projects": [
-      "meridian-corporate-park",
-      "sattva-precision",
-      "aurum-medical"
-    ]
-  },
-  {
-    "id": "structural-planning",
-    "name": "Structural Planning",
-    "icon": "layers",
-    "tagline": "The grid decisions that set your cost",
-    "summary": "Early-stage structural strategy — column grids, framing systems and foundation logic chosen before the design hardens.",
-    "points": [
-      "Grid optimisation",
-      "Framing system studies",
-      "Foundation strategy",
-      "Cost-per-sqft modelling"
-    ],
-    "hero": "https://images.unsplash.com/photo-1487017159836-4e23ece2e4cf?auto=format&fit=crop&w=1200&q=80",
-    "overview": "Roughly 60% of a building's structural cost is committed in the first three weeks of design. Structural planning is a short, high-leverage engagement where we test grid spacings, slab systems and foundation types against your programme and budget, and hand you a defensible recommendation before the architecture is locked.",
-    "solves": [
-      "Column grids inherited from a plan that never considered basement parking efficiency",
-      "Slab systems chosen by habit rather than by span and loading",
-      "Foundation costs discovered only after the soil report arrives",
-      "No baseline against which to judge a contractor's rate"
-    ],
-    "process": [
-      {
-        "title": "Constraint mapping",
-        "desc": "Programme, spans, parking counts and statutory setbacks assembled into one sheet."
-      },
-      {
-        "title": "Option studies",
-        "desc": "Three framing strategies modelled with indicative steel and concrete quantities."
-      },
-      {
-        "title": "Cost comparison",
-        "desc": "Quantities converted to a per-sq.ft. structural cost using current market rates."
-      },
-      {
-        "title": "Recommendation",
-        "desc": "A written strategy with the selected grid, system and foundation type."
-      }
-    ],
-    "deliverables": [
-      "Grid and framing option study",
-      "Preliminary quantity take-off",
-      "Structural cost-per-sq.ft. benchmark",
-      "Foundation strategy note",
-      "Basement and parking efficiency analysis"
-    ],
-    "faqs": [
-      {
-        "q": "Is this useful if we already have an architect?",
-        "a": "That is exactly when it is most useful — it gives your architect hard constraints to design within, before the plan is fixed."
-      },
-      {
-        "q": "How long does a structural planning study take?",
-        "a": "Typically three to four weeks for a mid-sized development."
-      }
-    ],
-    "projects": [
-      "meridian-corporate-park",
-      "terraces-kalindi"
-    ]
-  },
-  {
-    "id": "construction",
-    "name": "Construction",
-    "icon": "crane",
-    "tagline": "Built by the people who drew it",
-    "summary": "Full construction delivery with our own site management, verified vendors and a quality regime documented at every pour.",
-    "points": [
-      "Site management",
-      "Vendor & labour control",
-      "Quality assurance",
-      "Safety compliance"
-    ],
-    "hero": "https://images.unsplash.com/photo-1590674899484-d5640e854abe?auto=format&fit=crop&w=1200&q=80",
-    "overview": "We build what we design. That single fact removes the most common failure point in Indian construction — the gap between drawing and execution. Our site teams are staffed with engineers who attended the design reviews, materials are procured against specified brands rather than 'equivalent', and every structural pour is signed off against a checklist before concrete is ordered.",
-    "solves": [
-      "Specification substitution discovered after handover",
-      "Schedule slippage with no early warning to the client",
-      "Unsafe sites and uninsured labour exposure",
-      "Cost escalation claims that arrive without documentation"
-    ],
-    "process": [
-      {
-        "title": "Pre-construction",
-        "desc": "Method statements, site layout, labour plan and procurement schedule locked before mobilisation."
-      },
-      {
-        "title": "Mobilisation",
-        "desc": "Site establishment, safety induction and survey setting-out."
-      },
-      {
-        "title": "Structure",
-        "desc": "Foundations through to roof with checklist-gated pours and cube testing."
-      },
-      {
-        "title": "Finishes & services",
-        "desc": "MEP first fix, waterproofing, finishes and joinery under a sequenced programme."
-      },
-      {
-        "title": "Snagging & handover",
-        "desc": "Joint snag list, testing and commissioning, O&M manuals and as-built drawings."
-      }
-    ],
-    "deliverables": [
-      "Detailed construction programme",
-      "Weekly progress reports with photographs",
-      "Material test certificates and cube results",
-      "Safety and compliance records",
-      "As-built drawings and O&M manuals",
-      "Defect liability cover"
-    ],
-    "faqs": [
-      {
-        "q": "What is your defect liability period?",
-        "a": "Twelve months from handover as standard, extendable to twenty-four for structural and waterproofing works."
-      },
-      {
-        "q": "How are cost variations handled?",
-        "a": "Every variation is quoted, approved in writing and reflected in the running account bill before the work proceeds."
-      },
-      {
-        "q": "Do you take on construction-only contracts?",
-        "a": "Yes, provided we are permitted to review the existing design set before we price the work."
-      }
-    ],
-    "projects": [
-      "terraces-kalindi",
-      "nilgiri-arcade",
-      "sattva-precision"
-    ]
-  },
-  {
-    "id": "turnkey-development",
-    "name": "Turn-Key Development",
-    "icon": "building",
-    "tagline": "One contract, one accountable party",
-    "summary": "Land to keys: feasibility, design, approvals, construction, finishing and handover under a single agreement.",
-    "points": [
-      "Feasibility & land study",
-      "Approvals management",
-      "Design & build",
-      "Handover with warranty"
-    ],
-    "hero": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80",
-    "overview": "Turn-key is our answer to fragmented accountability. Instead of coordinating an architect, a structural consultant, a contractor and three vendors, you sign one contract with a fixed scope, a fixed programme and a single point of responsibility. We carry the coordination risk; you review progress against an agreed schedule.",
-    "solves": [
-      "Blame shifting between consultants and contractors",
-      "Approval timelines nobody owns",
-      "Budget that only becomes real after the design is complete",
-      "Clients without the bandwidth to run a project daily"
-    ],
-    "process": [
-      {
-        "title": "Feasibility",
-        "desc": "Land due diligence, statutory envelope, yield study and an indicative development budget."
-      },
-      {
-        "title": "Design freeze",
-        "desc": "Architecture, structure and services documented and priced as one package."
-      },
-      {
-        "title": "Approvals",
-        "desc": "Sanction drawings, NOCs and utility connections tracked to completion."
-      },
-      {
-        "title": "Execution",
-        "desc": "Construction under our own site management against the agreed programme."
-      },
-      {
-        "title": "Handover",
-        "desc": "Testing, commissioning, documentation and warranty activation."
-      }
-    ],
-    "deliverables": [
-      "Feasibility and yield report",
-      "Fixed-scope development agreement",
-      "Single integrated programme",
-      "Monthly cost and progress dashboard",
-      "Complete approval file",
-      "Handover kit with warranties"
-    ],
-    "faqs": [
-      {
-        "q": "Is the price genuinely fixed?",
-        "a": "Yes, against a frozen scope. Changes you request are quoted as variations; changes we cause are absorbed by us."
-      },
-      {
-        "q": "Can I appoint my own architect within a turn-key contract?",
-        "a": "We can work with a client-nominated design partner, though the programme guarantee is adjusted to reflect the shared control."
-      }
-    ],
-    "projects": [
-      "aranya-residence",
-      "terraces-kalindi",
-      "nilgiri-arcade"
-    ]
-  },
-  {
-    "id": "project-management",
-    "name": "Project Management",
-    "icon": "target",
-    "tagline": "Your interests, represented on site",
-    "summary": "Independent PMC services — cost, programme, quality and contract administration on projects built by others.",
-    "points": [
-      "Cost control",
-      "Programme monitoring",
-      "Quality audits",
-      "Contract administration"
-    ],
-    "hero": "https://images.unsplash.com/photo-1600880292203-757bb62b4baf?auto=format&fit=crop&w=1200&q=80",
-    "overview": "When you have already appointed a contractor, our project management team represents your side of the table. We verify quantities before they are certified, audit quality against specification, track the critical path weekly and administer the contract so that claims are resolved on evidence rather than volume.",
-    "solves": [
-      "Running account bills certified without independent verification",
-      "Programmes that only report delay after it has happened",
-      "Quality issues raised too late to correct economically",
-      "Contract disputes escalating for want of documentation"
-    ],
-    "process": [
-      {
-        "title": "Baseline",
-        "desc": "Contract review, programme baseline and cost plan established and agreed."
-      },
-      {
-        "title": "Monitoring",
-        "desc": "Weekly site inspection, progress measurement and early-warning reporting."
-      },
-      {
-        "title": "Certification",
-        "desc": "Quantity verification and payment recommendation against actual work in place."
-      },
-      {
-        "title": "Close-out",
-        "desc": "Final account settlement, snag closure and documentation handover."
-      }
-    ],
-    "deliverables": [
-      "Baseline programme and cost plan",
-      "Weekly progress and risk reports",
-      "Independent quantity certification",
-      "Quality audit reports",
-      "Final account and close-out file"
-    ],
-    "faqs": [
-      {
-        "q": "Do you manage projects you did not design?",
-        "a": "Frequently. Roughly a third of our PMC portfolio is on schemes designed by other practices."
-      },
-      {
-        "q": "How is PMC fee structured?",
-        "a": "Usually a percentage of certified construction value, with a floor for smaller projects."
-      }
-    ],
-    "projects": [
-      "meridian-corporate-park",
-      "aurum-medical"
-    ]
-  },
-  {
-    "id": "consultancy",
-    "name": "Consultancy",
-    "icon": "lightbulb",
-    "tagline": "Answers before commitment",
-    "summary": "Feasibility studies, technical due diligence, structural audits and expert opinion for owners, lenders and buyers.",
-    "points": [
-      "Feasibility studies",
-      "Technical due diligence",
-      "Structural audits",
-      "Expert opinion"
-    ],
-    "hero": "https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1200&q=80",
-    "overview": "Some of the most valuable work we do produces no building at all. Consultancy engagements answer the question that precedes investment: is this site worth developing, is this building safe, is this price defensible, is this contractor's claim valid.",
-    "solves": [
-      "Land purchases made without understanding buildable yield",
-      "Acquisitions of buildings with undisclosed structural issues",
-      "Lending decisions without independent technical assessment",
-      "Disputes requiring a credible technical opinion"
-    ],
-    "process": [
-      {
-        "title": "Scope agreement",
-        "desc": "The question to be answered, the evidence required and the report format, agreed in writing."
-      },
-      {
-        "title": "Investigation",
-        "desc": "Site inspection, testing, document review and stakeholder interviews as the scope requires."
-      },
-      {
-        "title": "Analysis",
-        "desc": "Findings assessed against codes, market data and comparable evidence."
-      },
-      {
-        "title": "Report",
-        "desc": "A written opinion with findings, risks ranked by severity and a clear recommendation."
-      }
-    ],
-    "deliverables": [
-      "Feasibility and yield study",
-      "Technical due diligence report",
-      "Structural condition audit",
-      "Repair and retrofit strategy",
-      "Independent expert opinion"
-    ],
-    "faqs": [
-      {
-        "q": "How quickly can a due diligence report be delivered?",
-        "a": "Typically ten to fifteen working days from site access, depending on the testing required."
-      },
-      {
-        "q": "Do you provide opinions for arbitration?",
-        "a": "Yes, our senior engineers act as technical experts in arbitration and litigation."
-      }
-    ],
-    "projects": [
-      "chandni-haveli",
-      "sattva-precision"
-    ]
-  },
-  {
-    "id": "renovation",
-    "name": "Renovation & Restoration",
-    "icon": "recycle",
-    "tagline": "Working with what already stands",
-    "summary": "Adaptive reuse, heritage restoration and structural retrofit for buildings worth keeping.",
-    "points": [
-      "Condition assessment",
-      "Structural retrofit",
-      "Heritage restoration",
-      "Adaptive reuse"
-    ],
-    "hero": "https://images.unsplash.com/photo-1587474260584-136574528ed5?auto=format&fit=crop&w=1200&q=80",
-    "overview": "The greenest building is the one that already exists. Our renovation practice covers everything from seismic retrofit of 1970s frames to the restoration of lime-plastered heritage facades, always beginning with a condition survey that establishes what can be kept and what genuinely must go.",
-    "solves": [
-      "Older buildings that no longer meet current seismic code",
-      "Heritage fabric damaged by inappropriate cement repairs",
-      "Buildings whose original use has become obsolete",
-      "Renovation budgets set before anyone opened up the structure"
-    ],
-    "process": [
-      {
-        "title": "Condition survey",
-        "desc": "Measured drawings, material sampling and non-destructive testing of the existing fabric."
-      },
-      {
-        "title": "Strategy",
-        "desc": "What is retained, what is repaired and what is replaced, with cost attached to each."
-      },
-      {
-        "title": "Design",
-        "desc": "New interventions detailed to be legible against the original fabric."
-      },
-      {
-        "title": "Execution",
-        "desc": "Phased works with specialist trades and continuous structural monitoring."
-      }
-    ],
-    "deliverables": [
-      "Existing condition and measured drawing set",
-      "Material analysis report",
-      "Retrofit and repair specification",
-      "Phased construction programme",
-      "Conservation method statements"
-    ],
-    "faqs": [
-      {
-        "q": "Do you work on listed heritage structures?",
-        "a": "Yes, including projects requiring approval from state heritage committees."
-      },
-      {
-        "q": "Can a building be occupied during renovation?",
-        "a": "Often, with phased works and temporary propping. We assess this during the condition survey."
-      }
-    ],
-    "projects": [
-      "chandni-haveli",
-      "aurum-medical"
-    ]
-  },
-  {
-    "id": "interior-design",
-    "name": "Interior Design",
-    "icon": "ruler",
-    "tagline": "The building, finished properly",
-    "summary": "Interiors designed as a continuation of the architecture — detailed, specified and delivered with the same discipline.",
-    "points": [
-      "Space planning",
-      "Joinery detailing",
-      "Material & lighting",
-      "FF&E procurement"
-    ],
-    "hero": "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1200&q=80",
-    "overview": "Interiors are not a decorative layer applied after handover. We design them alongside the architecture so that service routes, ceiling heights and daylight are resolved once. Our detailing packs are made for fabricators, with joinery sections at 1:5 and a specification that names products rather than describing them.",
-    "solves": [
-      "Interiors that fight the building's structure and services",
-      "Fit-out costs discovered only at tender",
-      "Joinery built to interpretation instead of drawing",
-      "Lighting designed after the ceiling was closed"
-    ],
-    "process": [
-      {
-        "title": "Brief & mood",
-        "desc": "Use patterns, storage audit and material direction agreed with the client."
-      },
-      {
-        "title": "Space planning",
-        "desc": "Layouts tested against circulation, daylight and furniture reality."
-      },
-      {
-        "title": "Detailing",
-        "desc": "Joinery, ceiling, flooring and lighting drawings at fabrication scale."
-      },
-      {
-        "title": "Delivery",
-        "desc": "Vendor selection, sample approvals, site supervision and styling on completion."
-      }
-    ],
-    "deliverables": [
-      "Space plan and furniture layout",
-      "Material and finish boards",
-      "Joinery and detail drawing set",
-      "Lighting layout and specification",
-      "FF&E schedule with budget"
-    ],
-    "faqs": [
-      {
-        "q": "Do you handle procurement?",
-        "a": "We can procure on your behalf at trade rates, or hand you the specification to purchase directly."
-      },
-      {
-        "q": "Can you do interiors only?",
-        "a": "Yes, in buildings designed by others, provided we can survey the existing services."
-      }
-    ],
-    "projects": [
-      "aranya-residence",
-      "terraces-kalindi",
-      "nilgiri-arcade"
-    ]
-  }
-];
-
-export const completedProjects: CompletedProject[] = [
+export const completedProjects: Omit<CompletedProject, "status" | "scope" | "sectors" | "documents" | "sample">[] = [
   {
     "id": "aranya-residence",
     "name": "Aranya Residence",
@@ -606,10 +26,10 @@ export const completedProjects: CompletedProject[] = [
     "area": "8,400 sq.ft.",
     "duration": "22 months",
     "servicesUsed": [
-      "Architecture",
+      "Architecture & Design",
       "Civil Engineering",
       "Interior Design",
-      "Turn-Key Development"
+      "Real Estate Development"
     ],
     "featured": true,
     "cover": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80",
@@ -658,9 +78,9 @@ export const completedProjects: CompletedProject[] = [
     "area": "2,40,000 sq.ft.",
     "duration": "34 months",
     "servicesUsed": [
-      "Architecture",
+      "Architecture & Design",
       "Civil Engineering",
-      "Structural Planning",
+      "Structural Engineering",
       "Project Management"
     ],
     "featured": true,
@@ -710,9 +130,9 @@ export const completedProjects: CompletedProject[] = [
     "area": "96,000 sq.ft.",
     "duration": "26 months",
     "servicesUsed": [
-      "Architecture",
+      "Architecture & Design",
       "Civil Engineering",
-      "Construction"
+      "Construction & Execution"
     ],
     "featured": true,
     "cover": "https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1200&q=80",
@@ -762,8 +182,8 @@ export const completedProjects: CompletedProject[] = [
     "duration": "18 months",
     "servicesUsed": [
       "Civil Engineering",
-      "Construction",
-      "Consultancy"
+      "Construction & Execution",
+      "Project Management"
     ],
     "featured": false,
     "cover": "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1200&q=80",
@@ -812,9 +232,9 @@ export const completedProjects: CompletedProject[] = [
     "area": "12,600 sq.ft.",
     "duration": "31 months",
     "servicesUsed": [
-      "Renovation & Restoration",
-      "Architecture",
-      "Consultancy"
+      "Construction & Execution",
+      "Architecture & Design",
+      "Project Management"
     ],
     "featured": true,
     "cover": "https://images.unsplash.com/photo-1587474260584-136574528ed5?auto=format&fit=crop&w=1200&q=80",
@@ -863,9 +283,9 @@ export const completedProjects: CompletedProject[] = [
     "area": "1,10,000 sq.ft.",
     "duration": "28 months",
     "servicesUsed": [
-      "Architecture",
-      "Structural Planning",
-      "Construction",
+      "Architecture & Design",
+      "Structural Engineering",
+      "Construction & Execution",
       "Interior Design"
     ],
     "featured": false,
@@ -915,10 +335,10 @@ export const completedProjects: CompletedProject[] = [
     "area": "78,000 sq.ft.",
     "duration": "24 months",
     "servicesUsed": [
-      "Architecture",
+      "Architecture & Design",
       "Civil Engineering",
       "Project Management",
-      "Renovation & Restoration"
+      "Construction & Execution"
     ],
     "featured": false,
     "cover": "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=1200&q=80",
@@ -967,10 +387,10 @@ export const completedProjects: CompletedProject[] = [
     "area": "64,000 sq.ft.",
     "duration": "20 months",
     "servicesUsed": [
-      "Architecture",
-      "Construction",
+      "Architecture & Design",
+      "Construction & Execution",
       "Interior Design",
-      "Turn-Key Development"
+      "Real Estate Development"
     ],
     "featured": true,
     "cover": "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&q=80",
@@ -1010,7 +430,7 @@ export const completedProjects: CompletedProject[] = [
   }
 ];
 
-export const turnkeyProjects: TurnkeyProject[] = [
+export const turnkeyProjects: Omit<TurnkeyProject, "sample" | "floorPlans">[] = [
   {
     "id": "verdant-grove",
     "name": "Verdant Grove",

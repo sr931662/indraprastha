@@ -90,7 +90,11 @@ export function Layout() {
       <ToTop />
       <Toaster />
       <MockBanner />
-      <ScrollRestoration />
+      {/* Every first load has the key "default", so without this a page opened
+          from outside would start wherever the last one was left. */}
+      <ScrollRestoration
+        getKey={(to) => (to.key === "default" ? `${to.pathname}${to.search}` : to.key)}
+      />
     </>
   );
 }

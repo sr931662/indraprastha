@@ -27,7 +27,7 @@ const KINDS = [
   { id: "blog", label: "Journal" },
 ];
 
-const SUGGESTIONS = ["Courtyard", "Gurugram", "Turn-key", "Soil report", "Restoration", "Villa"];
+const SUGGESTIONS = ["Structure", "Interior", "Land", "Soil", "Project management", "Villa"];
 
 export default function Search() {
   const { value: filters, set, reset } = useUrlFilters(DEFAULTS);
@@ -78,7 +78,7 @@ export default function Search() {
             id="globalSearch"
             type="search"
             name="q"
-            placeholder="Try “courtyard”, “Gurugram”, “soil report”…"
+            placeholder="Try “structure”, “land”, “soil”"
             autoComplete="off"
             value={filters.q}
             onChange={(event) => set({ q: event.target.value })}
@@ -100,7 +100,11 @@ export default function Search() {
 
       <Section flushTop style={{ paddingTop: 24 }}>
         <div className="chip-row mb-6" role="group" aria-label="Filter results by content type">
-          <FilterChip active={!filters.kind} count={matches.length} onClick={() => set({ kind: "" })}>
+          <FilterChip
+            active={!filters.kind}
+            count={matches.length}
+            onClick={() => set({ kind: "" })}
+          >
             All results
           </FilterChip>
           {KINDS.map((kind) => (
@@ -123,8 +127,8 @@ export default function Search() {
               </>
             ) : results.length ? (
               <>
-                <strong>{results.length}</strong> {results.length === 1 ? "result" : "results"} for “
-                {filters.q}”
+                <strong>{results.length}</strong> {results.length === 1 ? "result" : "results"} for
+                “{filters.q}”
               </>
             ) : (
               `No results for “${filters.q}”`
@@ -154,7 +158,11 @@ export default function Search() {
             action={{ label: "Clear search", onClick: reset }}
           />
         ) : (
-          <Stagger className="result-list" stagger={0.04} style={{ opacity: isFetching ? 0.72 : 1 }}>
+          <Stagger
+            className="result-list"
+            stagger={0.04}
+            style={{ opacity: isFetching ? 0.72 : 1 }}
+          >
             {results.map((result) => (
               <ResultCard key={`${result.kind}-${result.id}`} result={result} term={filters.q} />
             ))}

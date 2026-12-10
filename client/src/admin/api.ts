@@ -281,8 +281,57 @@ export const adminApi = {
     save: (key: string, value: unknown) => put<Setting>(`/admin/settings/${key}`, { value }),
   },
 
+  leads: {
+    list: (params: { enquiry_type?: string; status_filter?: string; page?: number } = {}) =>
+      get<Lead[]>("/admin/leads", { params }),
+    update: (id: string, data: { status?: LeadStatus }) => patch<Lead>(`/admin/leads/${id}`, data),
+    respond: (id: string) => post<Lead>(`/admin/leads/${id}/respond`),
+    /** Fetched with the session's token, since these files have no URL to link to. */
+    document: async (leadId: string, document: LeadDocument): Promise<void> => {
+      const blob = await get<Blob>(`/admin/leads/${leadId}/documents/${document.id}`, {
+        responseType: "blob",
+      });
+      const href = URL.createObjectURL(blob);
+      const link = window.document.createElement("a");
+      link.href = href;
+      link.download = document.original_filename;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(href), 10_000);
+    },
+  },
+
   dashboard: () => get<AdminDashboard>("/admin/dashboard"),
 };
+
+export type LeadStatus = "new" | "contacted" | "qualified" | "unqualified" | "converted";
+
+export interface LeadDocument {
+  id: string;
+  original_filename: string;
+  mime_type: string;
+  size_bytes: number;
+}
+
+export interface Lead {
+  id: string;
+  reference: string;
+  name: string;
+  email: string;
+  phone: string;
+  company_name: string | null;
+  enquiry_type: string;
+  project_type: string | null;
+  message: string;
+  interest_ref: string | null;
+  status: LeadStatus;
+  first_response_due_at: string | null;
+  first_responded_at: string | null;
+  created_at: string;
+  source_detail: string | null;
+  utm: Record<string, string>;
+  meta: Record<string, string | boolean>;
+  documents: LeadDocument[];
+}
 
 export interface AdminMe {
   id: string;

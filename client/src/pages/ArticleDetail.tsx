@@ -3,7 +3,14 @@ import { Link, useParams } from "react-router-dom";
 import { motion, useScroll, useSpring } from "framer-motion";
 import { Seo } from "@/components/layout/Seo";
 import { PageTransition, Stagger } from "@/motion";
-import { Breadcrumbs, CtaBand, Figure, SafeImage, Section, SectionHead } from "@/components/ui/Blocks";
+import {
+  Breadcrumbs,
+  CtaBand,
+  Figure,
+  SafeImage,
+  Section,
+  SectionHead,
+} from "@/components/ui/Blocks";
 import { ButtonLink, IconButton } from "@/components/ui/Button";
 import { Eyebrow } from "@/components/ui/Chips";
 import { EmptyState, SectionLoader } from "@/components/ui/Feedback";
@@ -18,7 +25,12 @@ function ReadingProgress({ target }: { target: React.RefObject<HTMLElement | nul
   const { scrollYProgress } = useScroll({ target, offset: ["start start", "end end"] });
   const width = useSpring(scrollYProgress, { stiffness: 180, damping: 30, mass: 0.4 });
 
-  return <motion.div className="read-progress" style={{ scaleX: width, transformOrigin: "0 50%", width: "100%" }} />;
+  return (
+    <motion.div
+      className="read-progress"
+      style={{ scaleX: width, transformOrigin: "0 50%", width: "100%" }}
+    />
+  );
 }
 
 export default function ArticleDetail() {
@@ -97,7 +109,10 @@ export default function ArticleDetail() {
       <ReadingProgress target={articleRef} />
 
       <article ref={articleRef}>
-        <section className="section" style={{ paddingTop: "calc(var(--nav-h) + 48px)", paddingBottom: 0 }}>
+        <section
+          className="section"
+          style={{ paddingTop: "calc(var(--nav-h) + 48px)", paddingBottom: 0 }}
+        >
           <div className="container">
             <Breadcrumbs
               center
@@ -159,7 +174,7 @@ export default function ArticleDetail() {
                     <Figure
                       src={imagePool.blueprint1}
                       alt="Technical drawing detail"
-                      caption="Drawing review — Indraprastha studio, Gurugram"
+                      caption="Illustrative photograph"
                     />
                   </div>
                 );
@@ -212,7 +227,7 @@ export default function ArticleDetail() {
         title="Have a question about your own project?"
         body="The people who write these articles are the people who will answer your call."
         primary={{ label: "Discuss Your Project", to: "/contact" }}
-        secondary={{ label: "Our services", to: "/services" }}
+        secondary={{ label: "Our expertise", to: "/expertise" }}
       />
     </PageTransition>
   );

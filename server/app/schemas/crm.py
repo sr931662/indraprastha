@@ -64,6 +64,13 @@ class ContactCreate(BaseModel):
 
 
 # --------------------------------------------------------------------- leads
+class LeadDocumentOut(ORMModel):
+    id: uuid.UUID
+    original_filename: str
+    mime_type: str
+    size_bytes: int
+
+
 class LeadOut(ORMModel):
     id: uuid.UUID
     reference: str
@@ -84,6 +91,10 @@ class LeadOut(ORMModel):
     first_responded_at: datetime | None = None
     converted_at: datetime | None = None
     created_at: datetime
+    source_detail: str | None = None
+    utm: dict = {}
+    meta: dict = {}
+    documents: list[LeadDocumentOut] = []
 
 
 class LeadUpdate(BaseModel):

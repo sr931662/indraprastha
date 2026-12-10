@@ -88,6 +88,11 @@ class Settings(BaseSettings):
         default_factory=lambda: ["http://localhost:5173", "http://127.0.0.1:5173"]
     )
 
+    # -------------------------------------------------------------- content
+    # Demonstration records carry `is_sample`. Unset means "everywhere except
+    # production"; set it only to preview the production site locally.
+    show_samples: bool | None = None
+
     # -------------------------------------------------------------- storage
     media_root: Path = BASE_DIR / "media"
     media_url: str = "/media"
@@ -196,6 +201,12 @@ class Settings(BaseSettings):
         return f"{scheme}://{base}{suffix}"
 
     @property
+    def samples_visible(self) -> bool:
+        if self.is_production:
+            return False
+        return True if self.show_samples is None else self.show_samples
+
+    @property
     def is_sqlite(self) -> bool:
         return self.database_url.startswith("sqlite")
 
@@ -287,6 +298,7 @@ def get_settings() -> Settings:
     settings.media_root.mkdir(parents=True, exist_ok=True)
     (settings.media_root / "public").mkdir(exist_ok=True)
     (settings.media_root / "protected").mkdir(exist_ok=True)
+    (settings.media_root / "enquiries").mkdir(exist_ok=True)
     return settings
 
 

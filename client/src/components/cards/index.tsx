@@ -1,161 +1,21 @@
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { Icon, type IconName } from "@/components/ui/Icon";
-import { Badge, Rating, StatusBadge } from "@/components/ui/Chips";
+import { Icon } from "@/components/ui/Icon";
+import { Badge, Rating } from "@/components/ui/Chips";
 import { SafeImage } from "@/components/ui/Blocks";
-import { Button, ButtonLink } from "@/components/ui/Button";
+import { ButtonLink } from "@/components/ui/Button";
 import { FloorPlanDrawing } from "@/components/floorplan/FloorPlan";
 import { LockBadge, Watermark } from "@/components/floorplan/Watermark";
-import { CTA_BY_STATUS } from "@/lib/constants";
-import { amenityIcon } from "./amenities";
 import { formatArea, formatDate, formatINR, relativeDate } from "@/lib/format";
 import { useLicenceStore } from "@/store/licences";
 import { staggerChild } from "@/motion/variants";
-import type { BlogPost, CompletedProject, FloorPlan, Job, Service, TurnkeyProject } from "@/types";
+import type { BlogPost, FloorPlan, Job } from "@/types";
 
 const CARD_MOTION = {
   variants: staggerChild,
   whileHover: { y: -5 },
   transition: { duration: 0.26 },
 } as const;
-
-/* -------------------------------------------------------------------------- */
-/* Completed project                                                          */
-/* -------------------------------------------------------------------------- */
-
-export function ProjectCard({ project }: { project: CompletedProject }) {
-  const to = `/projects/${project.id}`;
-
-  return (
-    <motion.article className="project-card" {...CARD_MOTION}>
-      <div className="project-card__media">
-        <SafeImage src={project.cover} alt={`${project.name} — ${project.type} project in ${project.city}`} />
-        <span className="project-card__cat">
-          <Badge tone="glass">{project.type}</Badge>
-        </span>
-        <div className="project-card__overlay">
-          <span className="project-card__view" aria-hidden="true">
-            View Project
-            <Icon name="arrow-right" />
-          </span>
-        </div>
-      </div>
-
-      <div className="project-card__body">
-        <div className="project-card__meta">
-          <span>{project.city}</span>
-          <span>{project.year}</span>
-        </div>
-        <h3 className="project-card__title">
-          <Link to={to}>{project.name}</Link>
-        </h3>
-        <p className="small" style={{ margin: 0 }}>
-          {project.excerpt}
-        </p>
-        <div className="project-card__foot">
-          <span>{project.area}</span>
-          <span className="link-arrow">
-            View Project
-            <Icon name="arrow-right" />
-          </span>
-        </div>
-      </div>
-    </motion.article>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/* Turn-key property                                                          */
-/* -------------------------------------------------------------------------- */
-
-export function PropertyCard({
-  project,
-  onEnquire,
-}: {
-  project: TurnkeyProject;
-  onEnquire: (project: TurnkeyProject) => void;
-}) {
-  const to = `/turnkey/${project.id}`;
-  const cta = CTA_BY_STATUS[project.status];
-  const soldOut = project.status === "sold-out";
-
-  return (
-    <motion.article className="property-card" {...CARD_MOTION}>
-      <div className="property-card__media">
-        <SafeImage src={project.cover} alt={`${project.name} — ${project.propertyType} in ${project.location}`} />
-        <div className="property-card__badges">
-          <StatusBadge status={project.status} />
-          <span className="property-card__stage">{project.possession}</span>
-        </div>
-      </div>
-
-      <div className="property-card__body">
-        <div className="property-card__head">
-          <h3 className="property-card__title">
-            <Link to={to}>{project.name}</Link>
-          </h3>
-          <span className="property-card__loc">
-            <Icon name="map-pin" />
-            {project.location}
-          </span>
-        </div>
-
-        <dl className="property-specs">
-          <div>
-            <dt>Type</dt>
-            <dd>{project.propertyType}</dd>
-          </div>
-          <div>
-            <dt>Configuration</dt>
-            <dd>{project.configurations.join(" · ")}</dd>
-          </div>
-          <div>
-            <dt>Area</dt>
-            <dd>{project.areaRange}</dd>
-          </div>
-          <div>
-            <dt>Possession</dt>
-            <dd>{project.possession}</dd>
-          </div>
-        </dl>
-
-        <div className="property-card__amenities">
-          {project.amenities.slice(0, 3).map((amenity) => (
-            <span key={amenity} className="amenity-pill">
-              <Icon name={amenityIcon(amenity)} />
-              {amenity}
-            </span>
-          ))}
-          {project.amenities.length > 3 ? (
-            <span className="amenity-pill">+{project.amenities.length - 3} more</span>
-          ) : null}
-        </div>
-
-        <div className="property-card__price">
-          {soldOut ? (
-            <span className="amount" style={{ color: "var(--text-muted)" }}>
-              Sold out
-            </span>
-          ) : (
-            <>
-              <span className="from">Starting</span>
-              <span className="amount">{project.priceLabel}</span>
-            </>
-          )}
-        </div>
-
-        <div className="property-card__actions">
-          <ButtonLink to={to} variant="primary" size="sm">
-            View Project
-          </ButtonLink>
-          <Button variant="ghost" size="sm" onClick={() => onEnquire(project)}>
-            {cta.label}
-          </Button>
-        </div>
-      </div>
-    </motion.article>
-  );
-}
 
 /* -------------------------------------------------------------------------- */
 /* Floor plan                                                                 */
@@ -272,37 +132,6 @@ export function BlogCard({ post }: { post: BlogPost }) {
         <span>{formatDate(post.date)}</span>
         <span className="dot" />
         <span>{post.readTime} min read</span>
-      </div>
-    </motion.article>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/* Service                                                                    */
-/* -------------------------------------------------------------------------- */
-
-export function ServiceCard({ service }: { service: Service }) {
-  const to = `/services/${service.id}`;
-
-  return (
-    <motion.article className="service-card" {...CARD_MOTION}>
-      <span className="service-card__icon">
-        <Icon name={service.icon as IconName} />
-      </span>
-      <h3>
-        <Link to={to}>{service.name}</Link>
-      </h3>
-      <p>{service.summary}</p>
-      <ul className="service-card__list">
-        {service.points.map((point) => (
-          <li key={point}>{point}</li>
-        ))}
-      </ul>
-      <div className="service-card__foot">
-        <Link className="link-arrow" to={to}>
-          Explore service
-          <Icon name="arrow-right" />
-        </Link>
       </div>
     </motion.article>
   );

@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { env } from "@/lib/env";
 import { Seo } from "@/components/layout/Seo";
 import { PageTransition, Stagger } from "@/motion";
 import { PageHero, Section, SectionHead } from "@/components/ui/Blocks";
@@ -24,6 +25,7 @@ import { toast } from "@/store/toasts";
 
 const EXPERIENCE = ["0–2 years", "2–5 years", "5–8 years", "8–12 years", "12+ years"] as const;
 
+// TODO(practice): confirm these before they are shown with a real vacancy.
 const BENEFITS = [
   "Health cover extending to spouse, children and dependent parents",
   "Funded professional certification and study leave",
@@ -88,7 +90,10 @@ export default function JobDetail() {
       },
       {
         onSuccess: () =>
-          toast.success("Application received", "We review every application within five working days."),
+          toast.success(
+            "Application received",
+            "We review every application within five working days.",
+          ),
         onError: () => toast.error("Could not submit", "Please try again in a moment."),
       },
     );
@@ -130,14 +135,14 @@ export default function JobDetail() {
 
   return (
     <PageTransition>
-      <Seo
-        title={job.title}
-        description={job.summary}
-        path={`/careers/${job.id}`}
-        type="article"
-      />
+      <Seo title={job.title} description={job.summary} path={`/careers/${job.id}`} type="article" />
 
-      <PageHero crumbs={[{ label: "Careers", to: "/careers" }, { label: job.title }]} eyebrow={job.department} title={job.title} lead={job.summary}>
+      <PageHero
+        crumbs={[{ label: "Careers", to: "/careers" }, { label: job.title }]}
+        eyebrow={job.department}
+        title={job.title}
+        lead={job.summary}
+      >
         <div className="chip-row mb-6 mt-6">
           <Tag>{job.department}</Tag>
           <Tag plain>{job.location}</Tag>
@@ -184,12 +189,16 @@ export default function JobDetail() {
               ))}
             </ul>
 
-            <h2 id="benefits">Benefits</h2>
-            <ul>
-              {BENEFITS.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
+            {env.showSamples ? (
+              <>
+                <h2 id="benefits">Benefits</h2>
+                <ul>
+                  {BENEFITS.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </>
+            ) : null}
           </div>
 
           <aside className="detail-aside">
@@ -265,7 +274,12 @@ export default function JobDetail() {
             <form className="form" onSubmit={onSubmit} noValidate>
               <div className="form-row">
                 <Field label="Full name" htmlFor="apName" required error={errors.name?.message}>
-                  <TextInput id="apName" placeholder="Your full name" autoComplete="name" {...register("name")} />
+                  <TextInput
+                    id="apName"
+                    placeholder="Your full name"
+                    autoComplete="name"
+                    {...register("name")}
+                  />
                 </Field>
                 <Field label="Email" htmlFor="apEmail" required error={errors.email?.message}>
                   <TextInput
@@ -338,7 +352,14 @@ export default function JobDetail() {
                 />
               </Field>
 
-              <Button type="submit" variant="primary" size="lg" block icon="arrow-right" loading={apply.isPending}>
+              <Button
+                type="submit"
+                variant="primary"
+                size="lg"
+                block
+                icon="arrow-right"
+                loading={apply.isPending}
+              >
                 Submit application
               </Button>
 

@@ -1,0 +1,322 @@
+[
+  {
+    "id": "architecture",
+    "name": "Architecture & Design",
+    "pillar": "design",
+    "icon": "compass",
+    "tagline": "Buildings worked out before they are built",
+    "summary": "Building design from the first reading of a site to drawings a contractor can price and build from.",
+    "overview": "Architecture starts with constraints: the plot, the by-laws, the orientation, the budget and the people who will use the building. We work through those first, then develop the plan, section and elevation together so the design that gets approved is the design that gets built. Structure and services are considered from the first sketch, because the cost of changing them rises with every drawing issued.",
+    "points": [
+      "Site study and design brief",
+      "Concept and schematic design",
+      "Drawings for statutory submission",
+      "Construction drawings and details",
+      "Material and finish selection"
+    ],
+    "solves": [
+      "Homes, villas and residential layouts",
+      "Offices and commercial buildings",
+      "Hospitals and healthcare buildings",
+      "Schools, institutes and polytechnics"
+    ],
+    "process": [
+      { "title": "Read the site", "desc": "Plot dimensions, levels, orientation, access and the rules that govern what may be built." },
+      { "title": "Set the brief", "desc": "Spaces, areas, priorities and a budget range, written down and agreed." },
+      { "title": "Develop the concept", "desc": "Plan and section options compared on cost, light, movement and buildability." },
+      { "title": "Detail it", "desc": "Coordinated architectural, structural and services drawings ready for tender or site." }
+    ],
+    "deliverables": [
+      "Concept drawings and area statement",
+      "Submission drawings",
+      "Construction drawing set",
+      "Door, window and finish schedules"
+    ],
+    "faqs": [
+      { "q": "When should we bring you in?", "a": "Before the plot is bought, if you can. Setbacks, access and soil decide a large part of what a site can become, and they are cheaper to learn about early." },
+      { "q": "Can you work from a design we already have?", "a": "Yes. We review it against the site, the by-laws and the structure first, and tell you what would need to change before it can be built." }
+    ],
+    "related": ["interior-design", "structural-engineering", "project-management"],
+    "projects": []
+  },
+  {
+    "id": "interior-design",
+    "name": "Interior Design",
+    "pillar": "design",
+    "icon": "home",
+    "tagline": "The building, carried through to the inside",
+    "summary": "Interiors planned with the architecture: layouts, lighting, joinery and finishes resolved as one drawing set.",
+    "overview": "An interior works when furniture, lighting, power and air have been drawn on the same sheet. We plan layouts around how a room is used, fix the positions of services before plaster goes on, and specify materials by name so what arrives on site is what was chosen. The same process serves a single home or the fit-out of a workplace.",
+    "points": [
+      "Space planning and furniture layouts",
+      "Lighting and electrical layouts",
+      "Joinery and fixed furniture drawings",
+      "Material, colour and finish schedules",
+      "Site coordination during fit-out"
+    ],
+    "solves": [
+      "Private homes and apartments",
+      "Offices and workplaces",
+      "Clinics and waiting areas",
+      "Reception, retail and shared spaces"
+    ],
+    "process": [
+      { "title": "Measure", "desc": "An accurate survey of the shell, including beams, shafts and existing services." },
+      { "title": "Plan", "desc": "Furniture and circulation layouts, tested against real sizes." },
+      { "title": "Specify", "desc": "Materials, fittings and finishes selected and recorded in a schedule." },
+      { "title": "Coordinate", "desc": "Electrical, air-conditioning and joinery drawings checked against each other before work begins." }
+    ],
+    "deliverables": [
+      "Furniture and ceiling layouts",
+      "Electrical and lighting layouts",
+      "Joinery details",
+      "Finish and fitting schedule"
+    ],
+    "faqs": [
+      { "q": "Do you only design interiors for buildings you have designed?", "a": "No. An existing building starts with a measured survey, after which the process is the same." },
+      { "q": "Should interiors begin after construction?", "a": "Layouts should be settled before plastering, so that power, lighting and plumbing points are placed once." }
+    ],
+    "related": ["architecture", "construction"],
+    "projects": []
+  },
+  {
+    "id": "civil-engineering",
+    "name": "Civil Engineering",
+    "pillar": "engineering",
+    "icon": "layers",
+    "tagline": "Everything the building stands on and connects to",
+    "summary": "Groundwork, levels, drainage, roads and site infrastructure designed around what the site is actually made of.",
+    "overview": "Civil engineering is the part of a project that is hardest to change later. It covers the ground itself: soil, levels, water, access and the services that enter and leave the plot. We begin with investigation, because foundations sized without a soil report are either unsafe or wasteful, and we design site works to suit the sequence in which a contractor can build them.",
+    "points": [
+      "Survey and soil investigation coordination",
+      "Foundation recommendations",
+      "Site levels, roads and paving",
+      "Storm water and sewer drainage",
+      "Water supply and external services"
+    ],
+    "solves": [
+      "Plotted and group housing sites",
+      "Institutional campuses",
+      "Commercial building sites",
+      "Infrastructure within private layouts"
+    ],
+    "process": [
+      { "title": "Investigate", "desc": "Topographic survey and soil testing arranged and interpreted for design." },
+      { "title": "Grade", "desc": "Levels set so water drains, access works and earthwork is kept in balance." },
+      { "title": "Design", "desc": "Drainage, pavements, retaining structures and external services drawn and quantified." },
+      { "title": "Verify", "desc": "Levels and concealed work checked on site before they are covered." }
+    ],
+    "deliverables": [
+      "Survey and soil report brief",
+      "Grading and drainage drawings",
+      "Road and paving details",
+      "Bill of quantities for site works"
+    ],
+    "faqs": [
+      { "q": "Do we need a soil test for a house?", "a": "Yes. It is a small cost beside the foundation it informs, and it is the only way to know what the ground will carry." },
+      { "q": "Is this different from structural engineering?", "a": "Yes. Civil works deal with the ground, water, roads and services. Structural engineering deals with the frame that stands on them. On most projects the two are designed together." }
+    ],
+    "related": ["structural-engineering", "land-development", "construction"],
+    "projects": []
+  },
+  {
+    "id": "structural-engineering",
+    "name": "Structural Engineering",
+    "pillar": "engineering",
+    "icon": "grid",
+    "tagline": "The frame, worked out with the plan",
+    "summary": "Structural design for new buildings and assessment of existing ones, in reinforced concrete and steel.",
+    "overview": "The structural grid sets a building's cost, its ceiling heights and what its rooms can become. We settle the grid while the plan can still move, then analyse the frame for gravity, wind and seismic loads under the relevant Indian Standards. Drawings are detailed for the people who will bend the steel, with reinforcement that can actually be placed and concrete that can reach it.",
+    "points": [
+      "Structural system and grid selection",
+      "Analysis and design of RCC and steel frames",
+      "Foundation design",
+      "Reinforcement detailing and bar schedules",
+      "Review of existing structures"
+    ],
+    "solves": [
+      "Low and mid-rise residential buildings",
+      "Hospitals and institutional blocks",
+      "Commercial and industrial structures",
+      "Additions to existing buildings"
+    ],
+    "process": [
+      { "title": "Choose the system", "desc": "Grid, spans and material compared before the plan is frozen." },
+      { "title": "Analyse", "desc": "Dead, live, wind and seismic loads considered for the location and use." },
+      { "title": "Detail", "desc": "Member sizes, reinforcement and connections drawn for construction." },
+      { "title": "Inspect", "desc": "Reinforcement checked before concrete is poured, where site supervision is part of the scope." }
+    ],
+    "deliverables": [
+      "Design basis report",
+      "Foundation and framing plans",
+      "Reinforcement details and bar schedules",
+      "Structural quantities"
+    ],
+    "faqs": [
+      { "q": "Can an existing building take another floor?", "a": "Sometimes. It depends on the foundation, the columns and the concrete as built, so it starts with drawings if they exist and testing if they do not." },
+      { "q": "Which codes do you design to?", "a": "The applicable Indian Standards for loads, concrete, steel and seismic design, listed in the design basis report for each project." }
+    ],
+    "related": ["civil-engineering", "architecture", "construction"],
+    "projects": []
+  },
+  {
+    "id": "construction",
+    "name": "Construction & Execution",
+    "pillar": "engineering",
+    "icon": "helmet",
+    "tagline": "Drawings turned into a building",
+    "summary": "Building works carried out against approved drawings, a written programme and recorded quality checks.",
+    "overview": "Execution is where a design is tested. We plan the sequence of work before mobilising, agree what is inspected at each stage, and keep a record of it. Materials are procured against the specification, and substitutions are put to the client in writing. The aim is ordinary and difficult: a building that matches its drawings, at the cost that was agreed.",
+    "points": [
+      "Construction planning and sequencing",
+      "Civil and structural works",
+      "Finishing works",
+      "Material procurement and checking",
+      "Stage inspections and records"
+    ],
+    "solves": [
+      "Independent houses and villas",
+      "Commercial buildings",
+      "Institutional and educational buildings",
+      "Extensions and alterations"
+    ],
+    "process": [
+      { "title": "Plan the sequence", "desc": "A programme of activities, materials and hold points agreed before work starts." },
+      { "title": "Set out", "desc": "Grid lines and levels marked and checked against the drawings." },
+      { "title": "Build and inspect", "desc": "Formwork, reinforcement, concrete and masonry checked at each stage." },
+      { "title": "Finish and close", "desc": "Snags listed and cleared, with records handed over." }
+    ],
+    "deliverables": [
+      "Construction programme",
+      "Progress reports",
+      "Inspection and material test records",
+      "Handover documents"
+    ],
+    "faqs": [
+      { "q": "Can you build from another architect's drawings?", "a": "Yes. We review the set first and raise anything missing or in conflict before it becomes a question on site." },
+      { "q": "How are changes handled?", "a": "Each change is priced and confirmed in writing before the work is done." }
+    ],
+    "related": ["project-management", "structural-engineering", "interior-design"],
+    "projects": []
+  },
+  {
+    "id": "project-management",
+    "name": "Project Management",
+    "pillar": "engineering",
+    "icon": "calendar",
+    "tagline": "One view of time, cost and quality",
+    "summary": "Coordination of consultants, contractors, approvals and cost, reported to the client in one place.",
+    "overview": "Projects run late in the gaps between parties. Project management gives the client one accountable view across design, approvals, procurement and site. We set the programme and the budget baseline, track both, and report the bad news while there is still time to act on it. The role can cover a whole project or begin when work is already under way.",
+    "points": [
+      "Programme and budget baseline",
+      "Consultant and contractor coordination",
+      "Tender support and comparison",
+      "Progress and quality monitoring",
+      "Bill checking and reporting"
+    ],
+    "solves": [
+      "Owners building for the first time",
+      "Organisations without an in-house projects team",
+      "Multi-contractor projects",
+      "Projects that have stalled"
+    ],
+    "process": [
+      { "title": "Baseline", "desc": "Scope, programme, budget and responsibilities written down and agreed." },
+      { "title": "Procure", "desc": "Packages tendered and compared on the same terms." },
+      { "title": "Monitor", "desc": "Progress, cost and quality measured against the baseline at a fixed rhythm." },
+      { "title": "Close out", "desc": "Final accounts, warranties and as-built information collected." }
+    ],
+    "deliverables": [
+      "Master programme",
+      "Cost report",
+      "Site visit and progress reports",
+      "Close-out file"
+    ],
+    "faqs": [
+      { "q": "Do you manage projects designed and built by others?", "a": "Yes. Independence from the design and the contract is often the reason a client asks for it." },
+      { "q": "What do you report, and how often?", "a": "Progress, cost and open decisions, at an interval agreed at the start. Weekly is usual during construction." }
+    ],
+    "related": ["construction", "architecture", "real-estate-development"],
+    "projects": []
+  },
+  {
+    "id": "land-development",
+    "name": "Land Development",
+    "pillar": "development",
+    "icon": "map-pin",
+    "tagline": "From open ground to buildable plots",
+    "summary": "Feasibility, layout planning and site infrastructure that turn a parcel of land into plots ready to build on.",
+    "overview": "Land has a value on paper and a value once roads, levels, drainage and approvals are accounted for. We study the parcel first: title and zoning questions to be cleared by the owner's advisers, access, topography, drainage and what a permissible layout would yield. The layout, services and phasing follow from that, so the plan on the drawing can be pegged out on the ground.",
+    "points": [
+      "Site and feasibility study",
+      "Layout planning and plotting",
+      "Internal roads and drainage",
+      "Water, sewer and electrical infrastructure planning",
+      "Phasing and quantities"
+    ],
+    "solves": [
+      "Plotted residential layouts",
+      "Mixed-use parcels",
+      "Institutional land",
+      "Landowners weighing their options"
+    ],
+    "process": [
+      { "title": "Study the parcel", "desc": "Survey, access, levels and planning constraints compiled in one drawing." },
+      { "title": "Test the layout", "desc": "Plot mix, road widths and open space compared by yield and cost." },
+      { "title": "Engineer it", "desc": "Roads, drainage and services designed for the chosen layout." },
+      { "title": "Set out", "desc": "Roads and plots pegged on site from the approved drawing." }
+    ],
+    "deliverables": [
+      "Feasibility note",
+      "Layout plan and area statement",
+      "Infrastructure drawings",
+      "Phased cost estimate"
+    ],
+    "faqs": [
+      { "q": "We own land but have no plan for it. Is that too early?", "a": "That is the right time. A feasibility study compares what could be built, what it would cost and what approvals it would need." },
+      { "q": "Do you handle approvals?", "a": "We prepare the drawings and technical documents an application needs. Approval rests with the relevant authority." }
+    ],
+    "related": ["real-estate-development", "civil-engineering", "architecture"],
+    "projects": []
+  },
+  {
+    "id": "real-estate-development",
+    "name": "Real Estate Development",
+    "pillar": "development",
+    "icon": "building",
+    "tagline": "Developments planned by people who build",
+    "summary": "Residential and commercial developments taken from feasibility through design and construction to handover.",
+    "overview": "A development brings every discipline in the practice together under one plan. Feasibility, design, engineering, construction and handover are considered as a single sequence, so decisions made for the buyer survive contact with the budget. We publish the stage each development has actually reached, and we keep planned work visibly separate from finished work.",
+    "points": [
+      "Development feasibility",
+      "Product and unit planning",
+      "Design and engineering coordination",
+      "Construction delivery",
+      "Buyer information and handover"
+    ],
+    "solves": [
+      "Property buyers",
+      "Landowners considering a joint development",
+      "Investors and development partners",
+      "Organisations needing purpose-built space"
+    ],
+    "process": [
+      { "title": "Feasibility", "desc": "Land, demand, cost and approvals assessed together." },
+      { "title": "Planning", "desc": "Unit mix, amenities and phasing fixed against the numbers." },
+      { "title": "Delivery", "desc": "Design, approvals, construction and quality control run as one programme." },
+      { "title": "Handover", "desc": "Inspection, documentation and possession." }
+    ],
+    "deliverables": [
+      "Feasibility report",
+      "Masterplan and unit plans",
+      "Specification",
+      "Handover documents"
+    ],
+    "faqs": [
+      { "q": "Where can I see what is available?", "a": "On the Developments page. If nothing is listed for your requirement, tell us what you are looking for and we will contact you when it is relevant." },
+      { "q": "Do you work with landowners?", "a": "Yes. A conversation starts with the location, the extent of the land and its current status." }
+    ],
+    "related": ["land-development", "architecture", "project-management"],
+    "projects": []
+  }
+]

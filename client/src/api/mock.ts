@@ -5,18 +5,13 @@
  * Keeping the filtering logic in one adapter means deleting this file (and
  * flipping VITE_USE_MOCKS) is the whole migration.
  */
-import {
-  blogPosts,
-  completedProjects,
-  floorPlans,
-  jobs,
-  services,
-  turnkeyProjects,
-} from "@/data/catalog";
+import * as demo from "@/data/catalog";
+import serviceData from "@/data/services.json";
 import { licenceTiers } from "@/data/site";
 import { env } from "@/lib/env";
 import { STATUS_META } from "@/lib/constants";
 import type {
+  CompanyContent,
   ApplicationPayload,
   BlogPost,
   CheckoutPayload,
@@ -32,6 +27,35 @@ import type {
 } from "@/types";
 import type { BlogQuery, JobQuery, PlanQuery, ProjectQuery, SearchQuery, TurnkeyQuery } from "./queries";
 import type { SiteFacets } from "./facets";
+
+/* -------------------------------------------------------------------------- */
+/* records                                                                     */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * The bundled catalogue is invented. Every record says so (`sample`), and the
+ * whole of it disappears where samples are not allowed, exactly as the server
+ * does. Services are real content and always present.
+ */
+const samples = <T,>(rows: readonly T[]): T[] => (env.showSamples ? [...rows] : []);
+
+const services: Service[] = serviceData.map((service) => ({ ...service, hero: "" }));
+const completedProjects: CompletedProject[] = samples(demo.completedProjects).map((p) => ({
+  ...p,
+  status: "completed",
+  scope: "",
+  sectors: [],
+  documents: [],
+  sample: true,
+}));
+const turnkeyProjects: TurnkeyProject[] = samples(demo.turnkeyProjects).map((p) => ({
+  ...p,
+  floorPlans: [],
+  sample: true,
+}));
+const floorPlans = samples(demo.floorPlans);
+const blogPosts = samples(demo.blogPosts);
+const jobs = samples(demo.jobs);
 
 /* -------------------------------------------------------------------------- */
 /* helpers                                                                    */
@@ -73,6 +97,7 @@ export function listProjects(query: ProjectQuery = {}): Promise<CompletedProject
     if (query.type && p.type !== query.type) return false;
     if (query.city && p.city !== query.city) return false;
     if (query.year && String(p.year) !== query.year) return false;
+    if (query.status && p.status !== query.status) return false;
     if (query.service && !p.servicesUsed.includes(query.service)) return false;
     return matchesText(
       [p.name, p.city, p.location, p.type, p.excerpt, p.client, p.servicesUsed.join(" "), String(p.year)],
@@ -315,6 +340,15 @@ export function getJob(id: string): Promise<Job> {
   return delay(found);
 }
 
+/** Nothing is invented for these: without a backend there is nothing to show. */
+export function getCompany(): Promise<CompanyContent> {
+  return delay({ team: [], credentials: [], testimonials: [], milestones: [] });
+}
+
+export function getSettings(): Promise<Record<string, unknown>> {
+  return delay({});
+}
+
 /* -------------------------------------------------------------------------- */
 /* search                                                                      */
 /* -------------------------------------------------------------------------- */
@@ -337,7 +371,7 @@ function buildIndex(): IndexEntry[] {
       title: p.name,
       excerpt: p.excerpt,
       image: p.cover,
-      href: `/projects/${p.id}`,
+      href: `/work/${p.id}`,
       terms: [p.name, p.city, p.location, p.type, p.excerpt, p.client, String(p.year), p.overview]
         .join(" ")
         .toLowerCase(),
@@ -351,7 +385,7 @@ function buildIndex(): IndexEntry[] {
       title: p.name,
       excerpt: `${p.location} · ${p.propertyType} · ${STATUS_META[p.status].label} · from ${p.priceLabel}`,
       image: p.cover,
-      href: `/turnkey/${p.id}`,
+      href: `/developments/${p.id}`,
       terms: [p.name, p.city, p.location, p.propertyType, p.excerpt, p.overview, p.amenities.join(" ")]
         .join(" ")
         .toLowerCase(),
@@ -377,8 +411,7 @@ function buildIndex(): IndexEntry[] {
       id: s.id,
       title: s.name,
       excerpt: s.summary,
-      image: s.hero,
-      href: `/services/${s.id}`,
+      href: `/expertise/${s.id}`,
       terms: [s.name, s.tagline, s.summary, s.overview, s.points.join(" ")].join(" ").toLowerCase(),
     });
   }
@@ -553,7 +586,7 @@ export function getFacets(): Promise<SiteFacets> {
       categories: uniq(blogPosts.map((p) => p.category)),
       categoryCounts: tally(blogPosts.map((p) => p.category)),
       total: blogPosts.length,
-      featuredId: (blogPosts.find((p) => p.featured) ?? blogPosts[0]!).id,
+      featuredId: (blogPosts.find((p) => p.featured) ?? blogPosts[0])?.id ?? "",
     },
     jobs: {
       departments: uniq(jobs.map((j) => j.department)),

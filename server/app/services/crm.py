@@ -26,6 +26,9 @@ from app.models.enums import ActivityKind, DealStatus, LeadStatus
 # First-response targets by enquiry type, in hours. Commercial enquiries get a
 # tighter clock because that is where response time actually converts.
 SLA_HOURS: dict[str, int] = {
+    "Real Estate": 4,
+    "Corporate & Institutional": 8,
+    "Architecture & Engineering": 8,
     "Turn-Key Project": 4,
     "Property Enquiry": 4,
     "Floor Plan Licence": 8,
@@ -75,6 +78,9 @@ def score_lead(lead: Lead) -> int:
     score += budget_points.get(lead.budget_band or "", 0)
 
     intent_points = {
+        "Real Estate": 22,
+        "Corporate & Institutional": 24,
+        "Architecture & Engineering": 18,
         "Turn-Key Project": 25,
         "Property Enquiry": 22,
         "New Project": 20,
@@ -126,6 +132,9 @@ async def create_lead_from_enquiry(
     interest_ref: str | None = None,
     source: str = "website",
     utm: dict[str, Any] | None = None,
+    meta: dict[str, Any] | None = None,
+    submission_id: str | None = None,
+    source_detail: str | None = None,
     request_id: str | None = None,
 ) -> Lead:
     """Turn a public enquiry into a scored, SLA-tracked lead."""
@@ -143,6 +152,9 @@ async def create_lead_from_enquiry(
         source=source,
         status=LeadStatus.NEW,
         utm=utm or {},
+        meta=meta or {},
+        submission_id=submission_id,
+        source_detail=source_detail,
     )
     lead.score = score_lead(lead)
     lead.first_response_due_at = sla_deadline(enquiry_type)

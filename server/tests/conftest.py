@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import os
+import tempfile
 from collections.abc import AsyncGenerator
 from pathlib import Path
 
@@ -27,6 +28,8 @@ os.environ.update(
     # pass vacuously. The background poller is avoided a different way — the
     # client fixture runs the app without its lifespan, and the worker only
     # starts there. Tests drive the engine explicitly with `run_once()`.
+    # Uploads made by tests must not land in the developer's media folder.
+    MEDIA_ROOT=tempfile.mkdtemp(prefix="indraprastha-media-"),
     AUTOMATION_ENABLED="true",
     FIRST_SUPERUSER_EMAIL="admin@indraprastha-test.com",
     FIRST_SUPERUSER_PASSWORD="TestAdminPassword!1",

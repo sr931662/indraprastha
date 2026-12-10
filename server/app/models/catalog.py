@@ -25,13 +25,14 @@ from sqlalchemy import (
     String,
     Table,
     Text,
+    false,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
 from app.core.types import GUID, JSONType, SoftDeleteMixin, TimestampMixin, UUIDMixin
 from app.models.cms import PublishableMixin, Tag
-from app.models.enums import TurnkeyStatus
+from app.models.enums import ProjectStatus, TurnkeyStatus
 
 # ------------------------------------------------------------- associations
 project_services = Table(
@@ -70,6 +71,10 @@ class Service(UUIDMixin, TimestampMixin, SoftDeleteMixin, PublishableMixin, Base
 
     slug: Mapped[str] = mapped_column(String(180), unique=True, index=True)
     name: Mapped[str] = mapped_column(String(160), index=True)
+    # design | engineering | development — the three business pillars.
+    pillar: Mapped[str] = mapped_column(
+        String(20), default="engineering", server_default="engineering", index=True
+    )
     icon: Mapped[str] = mapped_column(String(40), default="compass")
     tagline: Mapped[str] = mapped_column(String(240), default="")
     summary: Mapped[str] = mapped_column(Text, default="")
@@ -80,6 +85,7 @@ class Service(UUIDMixin, TimestampMixin, SoftDeleteMixin, PublishableMixin, Base
     solves: Mapped[list] = mapped_column(JSONType, default=list)          # list[str]
     process: Mapped[list] = mapped_column(JSONType, default=list)         # [{title, desc}]
     deliverables: Mapped[list] = mapped_column(JSONType, default=list)    # list[str]
+    related: Mapped[list | None] = mapped_column(JSONType, default=list)  # list[slug]
     faqs: Mapped[list] = mapped_column(JSONType, default=list)            # [{q, a}]
 
     position: Mapped[int] = mapped_column(Integer, default=0, index=True)
@@ -96,7 +102,11 @@ class Service(UUIDMixin, TimestampMixin, SoftDeleteMixin, PublishableMixin, Base
 
 
 class Project(UUIDMixin, TimestampMixin, SoftDeleteMixin, PublishableMixin, Base):
-    """A completed, commissioned project — presented as a case study."""
+    """A commissioned project — presented as a case study.
+
+    `status` and `scope` are what keep the portfolio truthful: the first says
+    whether it was built, the second says which part of it this practice did.
+    """
 
     __tablename__ = "projects"
     __table_args__ = (Index("ix_projects_type_year", "type", "year"),)
@@ -109,6 +119,20 @@ class Project(UUIDMixin, TimestampMixin, SoftDeleteMixin, PublishableMixin, Base
     city: Mapped[str] = mapped_column(String(80), index=True)
     type: Mapped[str] = mapped_column(String(40), index=True)
     year: Mapped[int] = mapped_column(Integer, index=True)
+
+    # completed | ongoing | proposed | conceptual
+    status: Mapped[str] = mapped_column(
+        String(20),
+        default=ProjectStatus.COMPLETED,
+        server_default=ProjectStatus.COMPLETED.value,
+        index=True,
+    )
+    # What this practice was responsible for, in plain words. Never implied.
+    scope: Mapped[str | None] = mapped_column(Text, default=None)
+    # Client segments beyond `type`: government, corporate, healthcare…
+    sectors: Mapped[list | None] = mapped_column(JSONType, default=list)   # list[str]
+    video_url: Mapped[str | None] = mapped_column(String(600), default=None)
+    documents: Mapped[list | None] = mapped_column(JSONType, default=list) # [{title, url}]
 
     area: Mapped[str] = mapped_column(String(60), default="")
     area_sqft: Mapped[int] = mapped_column(Integer, default=0, index=True)
@@ -182,6 +206,14 @@ class TurnkeyProject(UUIDMixin, TimestampMixin, SoftDeleteMixin, PublishableMixi
     progress_items: Mapped[list] = mapped_column(JSONType, default=list)        # [{label, value}]
     gallery: Mapped[list] = mapped_column(JSONType, default=list)
     faqs: Mapped[list] = mapped_column(JSONType, default=list)
+
+    # Left empty until it can be checked against the state RERA register. The
+    # site states the absence rather than implying a registration.
+    rera_number: Mapped[str | None] = mapped_column(String(80), default=None)
+    rera_url: Mapped[str | None] = mapped_column(String(400), default=None)
+    brochure_url: Mapped[str | None] = mapped_column(String(600), default=None)
+    masterplan_url: Mapped[str | None] = mapped_column(String(600), default=None)
+    floor_plans: Mapped[list | None] = mapped_column(JSONType, default=list)  # [{title, url}]
 
     tags: Mapped[list[Tag]] = relationship(secondary=turnkey_tags, lazy="selectin")
 
@@ -320,8 +352,56 @@ class TeamMember(UUIDMixin, TimestampMixin, SoftDeleteMixin, PublishableMixin, B
     role: Mapped[str] = mapped_column(String(160))
     bio: Mapped[str | None] = mapped_column(Text, default=None)
     photo_url: Mapped[str | None] = mapped_column(String(600), default=None)
+    qualifications: Mapped[str | None] = mapped_column(String(300), default=None)
     position: Mapped[int] = mapped_column(Integer, default=0, index=True)
     linkedin_url: Mapped[str | None] = mapped_column(String(400), default=None)
+
+
+class Credential(UUIDMixin, TimestampMixin, SoftDeleteMixin, PublishableMixin, Base):
+    """A registration, certificate or membership the practice can evidence."""
+
+    __tablename__ = "credentials"
+
+    slug: Mapped[str] = mapped_column(String(180), unique=True, index=True)
+    name: Mapped[str] = mapped_column(String(200))
+    category: Mapped[str] = mapped_column(String(60), default="Registration", index=True)
+    issuer: Mapped[str] = mapped_column(String(200), default="")
+    number: Mapped[str | None] = mapped_column(String(120), default=None)
+    issued_on: Mapped[date | None] = mapped_column(Date, default=None)
+    valid_until: Mapped[date | None] = mapped_column(Date, default=None, index=True)
+    document_url: Mapped[str | None] = mapped_column(String(600), default=None)
+    position: Mapped[int] = mapped_column(Integer, default=0, index=True)
+
+
+class Testimonial(UUIDMixin, TimestampMixin, SoftDeleteMixin, PublishableMixin, Base):
+    """A client's words, published only with their permission on record."""
+
+    __tablename__ = "testimonials"
+
+    slug: Mapped[str] = mapped_column(String(180), unique=True, index=True)
+    name: Mapped[str] = mapped_column(String(160))
+    designation: Mapped[str | None] = mapped_column(String(160), default=None)
+    organisation: Mapped[str | None] = mapped_column(String(200), default=None)
+    quote: Mapped[str] = mapped_column(Text, default="")
+    project_slug: Mapped[str | None] = mapped_column(String(180), default=None)
+    # Publishing alone does not show a testimonial; this must be ticked too.
+    permission_confirmed: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default=false(), nullable=False
+    )
+    position: Mapped[int] = mapped_column(Integer, default=0, index=True)
+
+
+class Milestone(UUIDMixin, TimestampMixin, SoftDeleteMixin, PublishableMixin, Base):
+    """One entry in the organisation's timeline."""
+
+    __tablename__ = "milestones"
+
+    slug: Mapped[str] = mapped_column(String(180), unique=True, index=True)
+    title: Mapped[str] = mapped_column(String(200))
+    year: Mapped[str] = mapped_column(String(20), default="")
+    description: Mapped[str] = mapped_column(Text, default="")
+    image_url: Mapped[str | None] = mapped_column(String(600), default=None)
+    position: Mapped[int] = mapped_column(Integer, default=0, index=True)
 
 
 class Office(UUIDMixin, TimestampMixin, Base):

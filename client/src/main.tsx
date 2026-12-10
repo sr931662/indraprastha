@@ -15,12 +15,19 @@ import "./styles/app.css";
 // Line weights, square corners and drafting marks — the things a token
 // cannot express. Must follow the prototype stylesheets it corrects.
 import "./styles/engineering.css";
-// Hero & navigation from the approved design canvas. timeline.css is
-// generated from timeline.json — see scripts/build-hero.sh.
-import "./components/hero/timeline.css";
-import "./components/hero/hero.css";
+import "./components/layout/nav.css";
 // The content console. Same tokens as the site, denser layout.
 import "./admin/admin.css";
+// The corporate site: shared sections, forms, tiles and inner pages. Last, so it
+// wins over the prototype stylesheets at equal specificity.
+import "./styles/corporate.css";
+import { rememberOrigin } from "./lib/origin";
+
+rememberOrigin();
+
+// scripts/prerender.mjs put this page's tags in the HTML for readers without
+// JavaScript. From here on the app keeps them itself, one set at a time.
+for (const tag of document.head.querySelectorAll("[data-static]")) tag.remove();
 
 const root = document.getElementById("root");
 if (!root) throw new Error("Root element #root is missing from index.html");

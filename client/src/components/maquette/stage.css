@@ -1,0 +1,200 @@
+/* ==========================================================================
+   The stage: a pinned view of the model with the page scrolling past it.
+
+   Wide    the view fills the window and the text takes the left column
+   Narrow  the view is a band under the header and the text runs beneath it
+
+   Plain position: sticky. Scrolling is never intercepted.
+   ========================================================================== */
+
+.stage {
+  /* Must match PAPER in engine.ts: the model's paper surfaces are painted in
+     this colour, so a mismatch would show as a cut-out. */
+  --stage-ground: #eae6de;
+  --stage-ink: var(--ink);
+  --stage-text: #3a465b;
+  --stage-faint: #5c6474;
+  --stage-rule: rgb(14 31 56 / 0.2);
+  --stage-gold: #755619;
+  /* A pixel under the header's height, so nothing shows through the seam. */
+  --head: calc(var(--nav-h) + 8px);
+
+  position: relative;
+  background: var(--stage-ground);
+  color: var(--stage-ink);
+  transition: background-color 0.9s ease;
+}
+.stage[data-tone="dark"] {
+  --stage-ground: #0b1628;
+  --stage-ink: #f4f1ea;
+  --stage-text: #c3ccda;
+  --stage-faint: #9eabc0;
+  --stage-rule: rgb(255 255 255 / 0.24);
+  --stage-gold: #e3b866;
+}
+@media (min-width: 1120px) {
+  .stage {
+    --head: 96px;
+  }
+}
+
+.stage__view {
+  position: sticky;
+  top: var(--head);
+  height: 44svh;
+  min-height: 250px;
+  overflow: hidden;
+  z-index: 2;
+  background: var(--stage-ground);
+  border-bottom: 1px solid var(--stage-rule);
+  touch-action: pan-y;
+  user-select: none;
+  transition:
+    background-color 0.9s ease,
+    border-color 0.9s ease;
+}
+/* A phone on its side has no height to give away. */
+@media (max-width: 899px) and (max-height: 480px) {
+  .stage__view {
+    position: relative;
+    top: 0;
+    height: 80svh;
+  }
+}
+
+.stage__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.7s ease;
+}
+.stage[data-mode="live"] .stage__canvas {
+  opacity: 1;
+}
+.stage[data-mode="live"] .stage__view {
+  cursor: grab;
+}
+.stage[data-mode="live"] .stage__view:active {
+  cursor: grabbing;
+}
+
+.stage__still {
+  position: absolute;
+  width: auto;
+  max-width: none;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  transition: opacity 0.7s ease;
+  pointer-events: none;
+}
+.stage__still[data-on="true"] {
+  opacity: 1;
+}
+
+/* A leader and a name, as on a drawing. */
+.stage__note {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+  font: 500 11px/1 var(--font-mono);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  color: var(--stage-ink);
+}
+.stage__note:empty {
+  display: none;
+}
+.stage__note[data-on="true"] {
+  opacity: 1;
+}
+.stage__note {
+  padding: 5px 8px;
+  margin: -52px 0 0 34px;
+  background: var(--stage-ground);
+}
+.stage__note::before {
+  content: "";
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  width: 51px;
+  height: 1px;
+  background: var(--gold);
+  transform: rotate(-48deg);
+  transform-origin: 100% 50%;
+}
+
+/* Near the right edge the label swings to the other side of its point. */
+.stage__note[data-flip="true"] {
+  margin-left: -34px;
+  translate: -100% 0;
+}
+.stage__note[data-flip="true"]::before {
+  right: auto;
+  left: 100%;
+  transform: rotate(48deg);
+  transform-origin: 0 50%;
+}
+
+.stage__content {
+  position: relative;
+  z-index: 1;
+}
+
+@media (min-width: 900px) {
+  /* Both children share one grid cell, so the view stays inside the stage. A
+     negative margin would overlap them too, but it also stretches the bounds
+     of position: sticky, and the model would ride over the next section. */
+  .stage {
+    display: grid;
+    grid-template: 1fr / minmax(0, 1fr);
+  }
+  .stage > * {
+    grid-area: 1 / 1;
+  }
+  .stage__view {
+    height: calc(100svh - var(--head));
+    min-height: 520px;
+    align-self: start;
+    border-bottom: 0;
+    z-index: 0;
+  }
+  /* Text blocks take the pointer; the space around them belongs to the model. */
+  .stage__content {
+    pointer-events: none;
+  }
+  .stage__content > * > * {
+    pointer-events: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage,
+  .stage__view,
+  .stage__canvas,
+  .stage__still,
+  .stage__note {
+    transition: none;
+  }
+}
+
+/* Inner pages open on a shorter view of the same model. */
+@media (min-width: 900px) {
+  .stage[data-size="page"] .stage__view {
+    height: clamp(480px, 76svh, 820px);
+    min-height: 0;
+  }
+}
+@media (max-width: 899px) {
+  .stage[data-size="page"] .stage__view {
+    position: relative;
+    top: 0;
+    height: 36svh;
+    min-height: 220px;
+  }
+}

@@ -142,13 +142,40 @@ class Lead(UUIDMixin, TimestampMixin, SoftDeleteMixin, Base):
     converted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)
 
     utm: Mapped[dict] = mapped_column(JSONType, default=dict)
+    # Journey-specific answers: designation, project location, site visit…
     meta: Mapped[dict] = mapped_column(JSONType, default=dict)
+
+    # Minted in the browser, one per form. Makes a double submit harmless, and
+    # is the only thing that can attach a document to this lead afterwards.
+    submission_id: Mapped[str | None] = mapped_column(
+        String(40), unique=True, index=True, default=None
+    )
+
+    documents: Mapped[list[LeadDocument]] = relationship(
+        back_populates="lead", cascade="all, delete-orphan", lazy="selectin"
+    )
 
     @property
     def sla_breached(self) -> bool:
         if self.first_responded_at or not self.first_response_due_at:
             return False
         return utc_now() > as_utc(self.first_response_due_at)
+
+
+class LeadDocument(UUIDMixin, TimestampMixin, Base):
+    """A file sent with an enquiry. Private: there is no public URL for one."""
+
+    __tablename__ = "lead_documents"
+
+    lead_id: Mapped[uuid.UUID] = mapped_column(
+        GUID(), ForeignKey("leads.id", ondelete="CASCADE"), index=True
+    )
+    original_filename: Mapped[str] = mapped_column(String(255))
+    storage_path: Mapped[str] = mapped_column(String(400))
+    mime_type: Mapped[str] = mapped_column(String(120))
+    size_bytes: Mapped[int] = mapped_column(Integer, default=0)
+
+    lead: Mapped[Lead] = relationship(back_populates="documents")
 
 
 class Pipeline(UUIDMixin, TimestampMixin, Base):

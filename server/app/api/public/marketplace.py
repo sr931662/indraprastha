@@ -27,7 +27,6 @@ from app.core.security import TokenError, sign_payload
 from app.models.catalog import FloorPlan
 from app.models.cms import MediaAsset
 from app.models.commerce import LicenceTierConfig, Order, PlanReview
-from app.models.enums import PublishState
 from app.schemas.commerce import PaymentWebhook
 from app.schemas.public import (
     CheckoutPayload,
@@ -50,11 +49,7 @@ Multi = Annotated[list[str], Query()]
 
 async def _plan(session: DbSession, slug: str) -> FloorPlan:
     result = await session.execute(
-        select(FloorPlan).where(
-            FloorPlan.slug == slug,
-            FloorPlan.state == PublishState.PUBLISHED,
-            FloorPlan.deleted_at.is_(None),
-        )
+        catalog_svc.published(select(FloorPlan), FloorPlan).where(FloorPlan.slug == slug)
     )
     plan = result.unique().scalar_one_or_none()
     if plan is None:

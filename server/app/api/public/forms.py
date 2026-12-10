@@ -10,24 +10,56 @@ from __future__ import annotations
 import secrets
 from datetime import UTC, datetime
 
-from fastapi import APIRouter, status
+from fastapi import APIRouter, File, Form, Request, UploadFile, status
 from sqlalchemy import select
 
 from app.automation.events import Event, emit
 from app.core.deps import DbSession
-from app.core.errors import NotFoundError
+from app.core.errors import BusinessRuleError, NotFoundError
 from app.models.catalog import JobOpening
 from app.models.crm import JobApplication, NewsletterSubscriber
-from app.models.enums import ApplicationStage, PublishState
+from app.models.enums import ApplicationStage
 from app.schemas.common import SubmissionResult
 from app.schemas.public import ApplicationPayload, EnquiryPayload, NewsletterPayload
 from app.services import crm as crm_svc
+from app.services import enquiries as enquiry_svc
+from app.services.catalog import published
 
 router = APIRouter(tags=["forms"])
 
 
+def _client(request: Request) -> str:
+    forwarded = request.headers.get("x-forwarded-for")
+    if forwarded:
+        return forwarded.split(",")[0].strip()
+    return request.client.host if request.client else "unknown"
+
+
 @router.post("/enquiries", response_model=SubmissionResult, status_code=status.HTTP_201_CREATED)
-async def submit_enquiry(session: DbSession, payload: EnquiryPayload) -> SubmissionResult:
+async def submit_enquiry(
+    session: DbSession, request: Request, payload: EnquiryPayload
+) -> SubmissionResult:
+    # A repeat of a submission we already hold is the same enquiry: the visitor
+    # pressed the button twice, or their connection dropped before our answer.
+    existing = await enquiry_svc.find_submission(session, payload.submission_id)
+    if existing is not None:
+        return SubmissionResult(reference=existing.reference, received_at=existing.created_at)
+
+    enquiry_svc.limiter.check(_client(request))
+    if payload.website:
+        # Says so, rather than pretending: an over-eager autofill is a person.
+        raise BusinessRuleError("This enquiry could not be accepted. Please email us instead.")
+
+    details = {
+        "designation": payload.designation,
+        "service": payload.service,
+        "project_location": payload.project_location,
+        "project_scope": payload.project_scope,
+        "configuration": payload.configuration,
+        "contact_time": payload.contact_time,
+        "site_visit": payload.site_visit or None,
+    }
+    origin = payload.origin
     lead = await crm_svc.create_lead_from_enquiry(
         session,
         name=payload.name,
@@ -39,19 +71,37 @@ async def submit_enquiry(session: DbSession, payload: EnquiryPayload) -> Submiss
         budget_band=payload.budget,
         message=payload.message,
         interest_ref=payload.project,
+        meta={key: value for key, value in details.items() if value},
+        utm={k: v for k, v in origin.items() if k.startswith("utm_")},
+        source_detail=(origin.get("page") or origin.get("landing") or None),
+        submission_id=payload.submission_id,
     )
     return SubmissionResult(reference=lead.reference, received_at=lead.created_at)
+
+
+@router.post("/enquiries/documents", status_code=status.HTTP_201_CREATED)
+async def attach_document(
+    session: DbSession,
+    submission_id: str = Form(..., alias="submissionId", max_length=40),
+    file: UploadFile = File(...),
+) -> dict:
+    """Attach one file to an enquiry just sent.
+
+    Holding the submission id, which only the sender's browser knows, is what
+    authorises this. It stops working half an hour after the enquiry.
+    """
+    raw = await file.read(enquiry_svc.MAX_DOCUMENT_BYTES + 1)
+    document = await enquiry_svc.attach_document(
+        session, submission_id=submission_id, filename=file.filename, raw=raw
+    )
+    return {"ok": True, "name": document.original_filename}
 
 
 @router.post("/careers/apply", response_model=SubmissionResult, status_code=status.HTTP_201_CREATED)
 async def apply(session: DbSession, payload: ApplicationPayload) -> SubmissionResult:
     """`role` is the job slug the client posts back from the listing."""
     result = await session.execute(
-        select(JobOpening).where(
-            JobOpening.slug == payload.role,
-            JobOpening.state == PublishState.PUBLISHED,
-            JobOpening.deleted_at.is_(None),
-        )
+        published(select(JobOpening), JobOpening).where(JobOpening.slug == payload.role)
     )
     job = result.scalar_one_or_none()
     if job is None:

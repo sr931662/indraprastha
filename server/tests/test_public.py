@@ -30,8 +30,6 @@ async def test_security_headers_present(client: httpx.AsyncClient) -> None:
         "/api/journal",
         "/api/services",
         "/api/careers",
-        "/api/team",
-        "/api/offices",
         "/api/search",
         "/api/meta/facets",
         "/api/settings",
@@ -42,6 +40,12 @@ async def test_public_listings_respond(client: httpx.AsyncClient, path: str) -> 
     response = await client.get(path)
     assert response.status_code == 200, response.text
     assert response.json()
+
+
+async def test_no_invented_people_or_offices(client: httpx.AsyncClient) -> None:
+    """The demo seed once shipped both. They are entered by the practice now."""
+    assert (await client.get("/api/team")).json() == []
+    assert (await client.get("/api/offices")).json() == []
 
 
 async def test_project_card_matches_client_contract(client: httpx.AsyncClient) -> None:

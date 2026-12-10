@@ -23,16 +23,20 @@ interface NavEntry {
 
 const NAV: NavEntry[] = [
   { to: "/admin", label: "Overview", index: "00", permission: "dashboard.read" },
-  { to: "/admin/content/post", label: "Journal", index: "01", permission: "cms.read" },
+  { to: "/admin/enquiries", label: "Enquiries", index: "01", permission: "crm.lead.read" },
   { to: "/admin/content/project", label: "Projects", index: "02", permission: "cms.read" },
-  { to: "/admin/content/turnkey", label: "Turn-Key", index: "03", permission: "cms.read" },
-  { to: "/admin/content/plan", label: "Floor Plans", index: "04", permission: "cms.read" },
-  { to: "/admin/content/service", label: "Services", index: "05", permission: "cms.read" },
-  { to: "/admin/content/job", label: "Careers", index: "06", permission: "cms.read" },
-  { to: "/admin/content/page", label: "Pages", index: "07", permission: "cms.read" },
-  { to: "/admin/content/team", label: "Team", index: "08", permission: "cms.read" },
-  { to: "/admin/media", label: "Media", index: "09", permission: "cms.read" },
-  { to: "/admin/settings", label: "Settings", index: "10", permission: "cms.read" },
+  { to: "/admin/content/turnkey", label: "Developments", index: "03", permission: "cms.read" },
+  { to: "/admin/content/service", label: "Services", index: "04", permission: "cms.read" },
+  { to: "/admin/content/team", label: "Team", index: "05", permission: "cms.read" },
+  { to: "/admin/content/credential", label: "Credentials", index: "06", permission: "cms.read" },
+  { to: "/admin/content/testimonial", label: "Testimonials", index: "07", permission: "cms.read" },
+  { to: "/admin/content/milestone", label: "Timeline", index: "08", permission: "cms.read" },
+  { to: "/admin/content/post", label: "Insights", index: "09", permission: "cms.read" },
+  { to: "/admin/content/page", label: "Pages", index: "10", permission: "cms.read" },
+  { to: "/admin/content/job", label: "Careers", index: "11", permission: "cms.read" },
+  { to: "/admin/content/plan", label: "Floor plans", index: "12", permission: "cms.read" },
+  { to: "/admin/media", label: "Media", index: "13", permission: "cms.read" },
+  { to: "/admin/settings", label: "Settings", index: "14", permission: "cms.read" },
 ];
 
 export function AdminLayout() {

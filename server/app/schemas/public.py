@@ -22,12 +22,15 @@ from pydantic import Field, field_validator
 
 from app.models.catalog import (
     BlogPost,
+    Credential,
     FloorPlan,
     JobOpening,
+    Milestone,
     Office,
     Project,
     Service,
     TeamMember,
+    Testimonial,
     TurnkeyProject,
 )
 from app.models.commerce import LicenceTierConfig
@@ -87,6 +90,11 @@ class ProgressItem(CamelModel):
     value: int
 
 
+class DocumentLink(CamelModel):
+    title: str
+    url: str
+
+
 class BlogBlock(CamelModel):
     type: Literal["p", "h2", "h3"]
     text: str
@@ -113,6 +121,8 @@ class PlanRoom(CamelModel):
 class ServicePublic(CamelModel):
     id: str
     name: str
+    pillar: str
+    related: list[str]
     icon: str
     tagline: str
     summary: str
@@ -131,6 +141,8 @@ class ServicePublic(CamelModel):
             {
                 "id": service.slug,
                 "name": service.name,
+                "pillar": service.pillar,
+                "related": service.related or [],
                 "icon": service.icon,
                 "tagline": service.tagline,
                 "summary": service.summary,
@@ -163,6 +175,10 @@ class ProjectCard(CamelModel):
     featured: bool
     cover: str
     excerpt: str
+    status: str
+    scope: str
+    sectors: list[str]
+    sample: bool
 
     @classmethod
     def from_model(cls, project: Project) -> ProjectCard:
@@ -181,6 +197,10 @@ class ProjectCard(CamelModel):
                 "featured": project.featured,
                 "cover": project.cover_url or "",
                 "excerpt": project.excerpt,
+                "status": project.status,
+                "scope": project.scope or "",
+                "sectors": project.sectors or [],
+                "sample": project.is_sample,
             }
         )
 
@@ -195,6 +215,8 @@ class ProjectPublic(ProjectCard):
     highlights: list[ProjectHighlight]
     gallery: list[str]
     quote: ProjectQuote | None = None
+    video: str | None = None
+    documents: list[DocumentLink]
 
     @classmethod
     def from_model(cls, project: Project) -> ProjectPublic:
@@ -211,6 +233,8 @@ class ProjectPublic(ProjectCard):
                 "highlights": project.highlights or [],
                 "gallery": project.gallery or [],
                 "quote": project.quote or None,
+                "video": project.video_url,
+                "documents": project.documents or [],
             }
         )
 
@@ -238,6 +262,7 @@ class TurnkeyCard(CamelModel):
     cover: str
     amenities: list[str]
     excerpt: str
+    sample: bool
 
     @classmethod
     def from_model(cls, tk: TurnkeyProject) -> TurnkeyCard:
@@ -264,6 +289,7 @@ class TurnkeyCard(CamelModel):
                 "cover": tk.cover_url or "",
                 "amenities": _tags(tk, TagKind.AMENITY),
                 "excerpt": tk.excerpt,
+                "sample": tk.is_sample,
             }
         )
 
@@ -277,6 +303,11 @@ class TurnkeyPublic(TurnkeyCard):
     progress_items: list[ProgressItem]
     gallery: list[str]
     faqs: list[Faq]
+    rera_number: str | None = None
+    rera_url: str | None = None
+    brochure: str | None = None
+    masterplan: str | None = None
+    floor_plans: list[DocumentLink]
 
     @classmethod
     def from_model(cls, tk: TurnkeyProject) -> TurnkeyPublic:
@@ -292,6 +323,11 @@ class TurnkeyPublic(TurnkeyCard):
                 "progressItems": tk.progress_items or [],
                 "gallery": tk.gallery or [],
                 "faqs": tk.faqs or [],
+                "reraNumber": tk.rera_number,
+                "reraUrl": tk.rera_url,
+                "brochure": tk.brochure_url,
+                "masterplan": tk.masterplan_url,
+                "floorPlans": tk.floor_plans or [],
             }
         )
 
@@ -572,12 +608,93 @@ class TeamMemberPublic(CamelModel):
     name: str
     role: str
     img: str
+    bio: str = ""
+    qualifications: str = ""
 
     @classmethod
     def from_model(cls, member: TeamMember) -> TeamMemberPublic:
         return cls.model_validate(
-            {"name": member.name, "role": member.role, "img": member.photo_url or ""}
+            {
+                "name": member.name,
+                "role": member.role,
+                "img": member.photo_url or "",
+                "bio": member.bio or "",
+                "qualifications": member.qualifications or "",
+            }
         )
+
+
+class CredentialPublic(CamelModel):
+    id: str
+    name: str
+    category: str
+    issuer: str
+    number: str | None = None
+    valid_until: DateT | None = None
+    document: str | None = None
+
+    @classmethod
+    def from_model(cls, row: Credential) -> CredentialPublic:
+        return cls.model_validate(
+            {
+                "id": row.slug,
+                "name": row.name,
+                "category": row.category,
+                "issuer": row.issuer,
+                "number": row.number,
+                "validUntil": row.valid_until,
+                "document": row.document_url,
+            }
+        )
+
+
+class TestimonialPublic(CamelModel):
+    id: str
+    name: str
+    designation: str | None = None
+    organisation: str | None = None
+    quote: str
+    project: str | None = None
+
+    @classmethod
+    def from_model(cls, row: Testimonial) -> TestimonialPublic:
+        return cls.model_validate(
+            {
+                "id": row.slug,
+                "name": row.name,
+                "designation": row.designation,
+                "organisation": row.organisation,
+                "quote": row.quote,
+                "project": row.project_slug,
+            }
+        )
+
+
+class MilestonePublic(CamelModel):
+    id: str
+    year: str
+    title: str
+    desc: str
+    image: str | None = None
+
+    @classmethod
+    def from_model(cls, row: Milestone) -> MilestonePublic:
+        return cls.model_validate(
+            {
+                "id": row.slug,
+                "year": row.year,
+                "title": row.title,
+                "desc": row.description,
+                "image": row.image_url,
+            }
+        )
+
+
+class CompanyPublic(CamelModel):
+    team: list[TeamMemberPublic]
+    credentials: list[CredentialPublic]
+    testimonials: list[TestimonialPublic]
+    milestones: list[MilestonePublic]
 
 
 class OfficeHours(CamelModel):
@@ -632,6 +749,29 @@ class EnquiryPayload(TrimmedModel):
     budget: str | None = Field(None, max_length=60)
     message: str = Field(min_length=10, max_length=4000)
     project: str | None = Field(None, max_length=180)
+
+    # Journey-specific. Which are required is the form's business: refusing a
+    # genuine enquiry because a field was left blank costs a client.
+    designation: str | None = Field(None, max_length=120)
+    service: str | None = Field(None, max_length=120)
+    project_location: str | None = Field(None, max_length=200, alias="projectLocation")
+    project_scope: str | None = Field(None, max_length=200, alias="projectScope")
+    configuration: str | None = Field(None, max_length=120)
+    contact_time: str | None = Field(None, max_length=80, alias="contactTime")
+    site_visit: bool = Field(False, alias="siteVisit")
+
+    submission_id: str | None = Field(
+        None, pattern=r"^[A-Za-z0-9-]{16,40}$", alias="submissionId"
+    )
+    # Where they came from: landing path, page, referrer, utm_*.
+    origin: dict[str, str] = Field(default_factory=dict)
+    # Invisible to people. A value here means a script filled in every field.
+    website: str | None = Field(None, max_length=200)
+
+    @field_validator("origin")
+    @classmethod
+    def _origin(cls, value: dict[str, str]) -> dict[str, str]:
+        return {str(k)[:40]: str(v)[:300] for k, v in list(value.items())[:12]}
 
     model_config = {"populate_by_name": True}
 

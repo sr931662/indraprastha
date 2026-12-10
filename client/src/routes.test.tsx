@@ -18,32 +18,41 @@ import { useLicenceStore } from "@/store/licences";
  */
 const ROUTES = [
   "/",
-  "/projects",
-  "/projects/aranya-residence",
-  "/projects/does-not-exist",
-  "/turnkey",
-  "/turnkey/skyline-atria",
-  "/turnkey/ivory-court",
-  "/turnkey/does-not-exist",
+  "/about",
+  "/corporate-capability",
+  "/expertise",
+  "/expertise/architecture",
+  "/expertise/land-development",
+  "/expertise/does-not-exist",
+  "/work",
+  "/work?type=Institutional&status=completed",
+  "/work/aranya-residence",
+  "/work/does-not-exist",
+  "/who-we-serve",
+  "/who-we-serve/individual",
+  "/who-we-serve/institutional",
+  "/who-we-serve/does-not-exist",
+  "/developments",
+  "/developments?stage=active",
+  "/developments/skyline-atria",
+  "/developments/ivory-court",
+  "/developments/does-not-exist",
+  "/contact",
+  "/contact?enquiry=corporate",
+  "/privacy",
+  "/terms",
   "/floor-plans",
   "/floor-plans/fp-aranya-courtyard",
   "/floor-plans/does-not-exist",
-  "/services",
-  "/services/architecture",
-  "/services/does-not-exist",
-  "/about",
+  "/floor-plans?category=Residential&minArea=2000",
   "/journal",
   "/journal/reading-a-soil-report",
   "/journal/does-not-exist",
   "/careers",
   "/careers/senior-architect",
   "/careers/does-not-exist",
-  "/contact",
   "/search",
-  "/search?q=courtyard",
-  "/floor-plans?category=Residential&minArea=2000",
-  "/projects?type=Institutional",
-  "/turnkey?status=ready-to-sell",
+  "/search?q=structure",
   "/this-route-does-not-exist",
 ];
 
@@ -52,7 +61,14 @@ function renderRoute(path: string) {
 
   // Mirrors the real tree, but on a memory router.
   const router = createMemoryRouter(
-    [{ path: "/", element: <Layout />, errorElement: <RouteError />, children: routes[0]!.children! }],
+    [
+      {
+        path: "/",
+        element: <Layout />,
+        errorElement: <RouteError />,
+        children: routes[0]!.children!,
+      },
+    ],
     { initialEntries: [path] },
   );
 
@@ -96,6 +112,26 @@ describe("every route mounts", () => {
       String(args[0]).includes("Maximum update depth exceeded"),
     );
     expect(loop, `infinite render loop on ${path}`).toBeUndefined();
+  });
+});
+
+describe("addresses the first version of the site used", () => {
+  it.each([
+    ["/projects/aranya-residence", "/work/aranya-residence"],
+    ["/turnkey", "/developments"],
+    ["/services", "/expertise"],
+    ["/services/structural-planning", "/expertise/structural-engineering"],
+    ["/services/consultancy", "/expertise"],
+  ])("%s goes to %s", async (from, to) => {
+    const router = createMemoryRouter([{ path: "/", children: routes[0]!.children! }], {
+      initialEntries: [from],
+    });
+    render(
+      <QueryClientProvider client={createTestQueryClient()}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>,
+    );
+    await waitFor(() => expect(router.state.location.pathname).toBe(to));
   });
 });
 

@@ -12,25 +12,31 @@ from app.core.deps import DbSession
 from app.core.errors import NotFoundError
 from app.models.catalog import (
     BlogPost,
+    Credential,
     JobOpening,
+    Milestone,
     Office,
     Project,
     Service,
     TeamMember,
+    Testimonial,
     TurnkeyProject,
 )
-from app.models.enums import PublishState
 from app.schemas.public import (
     BlogCard,
     BlogPublic,
+    CompanyPublic,
+    CredentialPublic,
     JobCard,
     JobPublic,
+    MilestonePublic,
     OfficePublic,
     ProjectCard,
     ProjectPublic,
     SearchResult,
     ServicePublic,
     TeamMemberPublic,
+    TestimonialPublic,
     TurnkeyCard,
     TurnkeyPublic,
 )
@@ -42,11 +48,7 @@ Multi = Annotated[list[str], Query()]
 
 
 async def _by_slug(session, model, slug: str, label: str, *, options=()):
-    query = select(model).where(
-        model.slug == slug,
-        model.state == PublishState.PUBLISHED,
-        model.deleted_at.is_(None),
-    )
+    query = svc.published(select(model), model).where(model.slug == slug)
     for option in options:
         query = query.options(option)
 
@@ -66,10 +68,20 @@ async def list_projects(
     city: str | None = None,
     year: str | None = None,
     service: str | None = None,
+    status: str | None = None,
+    sector: str | None = None,
     sort: str = "newest",
 ) -> list[ProjectCard]:
     rows = await svc.list_projects(
-        session, q=q, type=type, city=city, year=year, service=service, sort=sort
+        session,
+        q=q,
+        type=type,
+        city=city,
+        year=year,
+        service=service,
+        status=status,
+        sector=sector,
+        sort=sort,
     )
     return [ProjectCard.from_model(row) for row in rows]
 
@@ -179,11 +191,43 @@ async def get_job(session: DbSession, slug: str) -> JobPublic:
 @router.get("/team", response_model=list[TeamMemberPublic])
 async def list_team(session: DbSession) -> list[TeamMemberPublic]:
     result = await session.execute(
-        select(TeamMember)
-        .where(TeamMember.state == PublishState.PUBLISHED, TeamMember.deleted_at.is_(None))
-        .order_by(TeamMember.position, TeamMember.name)
+        svc.published(select(TeamMember), TeamMember).order_by(
+            TeamMember.position, TeamMember.name
+        )
     )
     return [TeamMemberPublic.from_model(row) for row in result.scalars().all()]
+
+
+@router.get("/company", response_model=CompanyPublic)
+async def company(session: DbSession) -> CompanyPublic:
+    """Team, credentials, testimonials and timeline in one request.
+
+    Every list may be empty, and the site is written to say nothing rather than
+    fill a gap. Testimonials additionally need permission on record.
+    """
+
+    async def rows(model, *order):
+        result = await session.execute(svc.published(select(model), model).order_by(*order))
+        return result.scalars().all()
+
+    testimonials = await rows(Testimonial, Testimonial.position, Testimonial.name)
+    return CompanyPublic(
+        team=[
+            TeamMemberPublic.from_model(r)
+            for r in await rows(TeamMember, TeamMember.position, TeamMember.name)
+        ],
+        credentials=[
+            CredentialPublic.from_model(r)
+            for r in await rows(Credential, Credential.position, Credential.name)
+        ],
+        testimonials=[
+            TestimonialPublic.from_model(r) for r in testimonials if r.permission_confirmed
+        ],
+        milestones=[
+            MilestonePublic.from_model(r)
+            for r in await rows(Milestone, Milestone.position, Milestone.year)
+        ],
+    )
 
 
 @router.get("/offices", response_model=list[OfficePublic])

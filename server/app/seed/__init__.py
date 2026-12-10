@@ -34,14 +34,12 @@ from app.models.catalog import (
     BlogPost,
     FloorPlan,
     JobOpening,
-    Office,
     PlanFile,
     Project,
     Service,
-    TeamMember,
     TurnkeyProject,
 )
-from app.models.cms import Menu, MenuItem, SiteSetting, Tag
+from app.models.cms import Menu, MenuItem, Redirect, SiteSetting, Tag
 from app.models.commerce import LicenceTierConfig
 from app.models.crm import Pipeline, PipelineStage
 from app.models.enums import PublishState, TagKind
@@ -52,6 +50,17 @@ from app.seed.workflows import EMAIL_TEMPLATES, WORKFLOWS
 logger = logging.getLogger("app.seed")
 
 DATA_FILE = Path(__file__).parent / "data" / "demo.json"
+# The practice's real service taxonomy. A copy of client/src/data/services.json;
+# tests/test_content.py fails if the two drift.
+SERVICES_FILE = Path(__file__).parent / "data" / "services.json"
+
+# Slugs the first version of the site used, and where each one went.
+RETIRED_SERVICES = {
+    "structural-planning": "/expertise/structural-engineering",
+    "turnkey-development": "/expertise/real-estate-development",
+    "consultancy": "/expertise",
+    "renovation": "/expertise",
+}
 
 
 # ------------------------------------------------------------------ helpers
@@ -317,23 +326,27 @@ async def seed_settings(session: AsyncSession) -> None:
     """
     entries = [
         ("site.name", "Indraprastha Engineers & Architects", "general", "Studio name", True),
-        ("site.tagline", "Architecture, engineering and turn-key delivery", "general", "Tagline", True),
+        ("site.tagline", "Architecture, engineering and real estate development", "general", "Tagline", True),
         (
             "site.description",
-            "A multidisciplinary practice delivering architecture, structural "
-            "engineering and turn-key developments across North India.",
+            "Architecture, engineering and real estate development, with more "
+            "than 25 years of organisational experience.",
             "general",
             "Meta description",
             True,
         ),
-        ("contact.email", "studio@indraprastha.design", "contact", "Primary email", True),
-        ("contact.phone", "+91 98110 42200", "contact", "Primary phone", True),
-        ("contact.whatsapp", "+91 98110 42200", "contact", "WhatsApp", True),
+        # Blank on purpose. The website shows a contact detail only once someone
+        # at the practice has entered it here.
+        ("contact.email", "", "contact", "Primary email", True),
+        ("contact.phone", "", "contact", "Primary phone", True),
+        ("contact.whatsapp", "", "contact", "WhatsApp number", True),
+        ("contact.address", "", "contact", "Office address", True),
         (
             "social.links",
             {
-                "instagram": "https://instagram.com/indraprastha.design",
-                "linkedin": "https://linkedin.com/company/indraprastha-design",
+                "linkedin": "",
+                "instagram": "",
+                "facebook": "",
                 "youtube": "",
             },
             "social",
@@ -367,19 +380,16 @@ async def seed_menus(session: AsyncSession) -> None:
     menus = {
         "primary": [
             ("Home", "/"),
-            ("About", "/about"),
-            ("Services", "/services"),
-            ("Projects", "/projects"),
-            ("Turn-Key", "/turnkey"),
-            ("Floor Plans", "/floor-plans"),
-            ("Journal", "/journal"),
-            ("Careers", "/careers"),
+            ("About Us", "/about"),
+            ("Expertise", "/expertise"),
+            ("Our Work", "/work"),
+            ("Who We Serve", "/who-we-serve"),
+            ("Developments", "/developments"),
             ("Contact", "/contact"),
         ],
         "footer": [
             ("Privacy", "/privacy"),
             ("Terms", "/terms"),
-            ("Licensing", "/licensing"),
             ("Careers", "/careers"),
             ("Contact", "/contact"),
         ],
@@ -398,6 +408,39 @@ async def seed_menus(session: AsyncSession) -> None:
     await session.flush()
 
 
+async def seed_services(session: AsyncSession) -> None:
+    """The eight services, and redirects from the slugs they replaced.
+
+    Real content, so it ships with every deploy. Rows an editor has touched are
+    left alone, including retired ones: only untouched originals are archived.
+    """
+    existing = await _existing(session, Service, Service.slug)
+    for position, spec in enumerate(json.loads(SERVICES_FILE.read_text(encoding="utf-8"))):
+        if spec["id"] in existing and existing[spec["id"]].version > 1:
+            continue
+        service = existing.get(spec["id"]) or Service(slug=spec["id"])
+        session.add(service)
+        for field in ("name", "pillar", "icon", "tagline", "summary", "overview", "points",
+                      "solves", "process", "deliverables", "faqs", "related"):
+            setattr(service, field, spec[field])
+        service.hero_url = None
+        service.position = position
+        service.state = PublishState.PUBLISHED
+        service.published_at = service.published_at or datetime.now(UTC)
+
+    for slug in RETIRED_SERVICES:
+        old = existing.get(slug)
+        if old is not None and old.version <= 1:
+            old.state = PublishState.ARCHIVED
+
+    redirects = await _existing(session, Redirect, Redirect.source_path)
+    for slug, target in RETIRED_SERVICES.items():
+        source = f"/services/{slug}"
+        if source not in redirects:
+            session.add(Redirect(source_path=source, target_path=target, note="Taxonomy change"))
+    await session.flush()
+
+
 async def seed_core(session: AsyncSession) -> None:
     """Everything the application needs to function. Safe on every deploy."""
     demo = _load_demo()
@@ -411,6 +454,7 @@ async def seed_core(session: AsyncSession) -> None:
     await seed_cost_codes(session)
     await seed_settings(session)
     await seed_menus(session)
+    await seed_services(session)
 
     logger.info("Core seed complete")
 
@@ -440,33 +484,16 @@ async def seed_demo(session: AsyncSession) -> dict[str, int]:
     for tag in result.scalars().all():
         tags[f"{tag.kind}:{tag.name}"] = tag
 
-    published = {"state": PublishState.PUBLISHED, "published_at": datetime.now(UTC)}
+    # Published so the pages have something to show, and marked so that nothing
+    # can pass it off as real. Production never serves a sample.
+    published = {
+        "state": PublishState.PUBLISHED,
+        "published_at": datetime.now(UTC),
+        "is_sample": True,
+    }
 
-    # ---- services
-    services = await _existing(session, Service, Service.slug)
-    for position, spec in enumerate(data["services"]):
-        if spec["id"] in services:
-            continue
-        service = Service(
-            slug=spec["id"],
-            name=spec["name"],
-            icon=spec.get("icon", "compass"),
-            tagline=spec.get("tagline", ""),
-            summary=spec.get("summary", ""),
-            hero_url=spec.get("hero"),
-            overview=spec.get("overview", ""),
-            points=spec.get("points", []),
-            solves=spec.get("solves", []),
-            process=spec.get("process", []),
-            deliverables=spec.get("deliverables", []),
-            faqs=spec.get("faqs", []),
-            position=position,
-            **published,
-        )
-        session.add(service)
-        services[spec["id"]] = service
-    await session.flush()
-
+    # ---- services: real content, from seed_core
+    await seed_services(session)
     # Re-query so the just-inserted rows come back with their relationship
     # collections loaded. Touching `service.projects` on a freshly flushed
     # object would otherwise emit a lazy SELECT outside the async greenlet.
@@ -505,7 +532,7 @@ async def seed_demo(session: AsyncSession) -> dict[str, int]:
         )
         project.services = [
             services[key]
-            for key in _service_slugs(spec.get("servicesUsed", []), data["services"])
+            for key in _service_slugs(spec.get("servicesUsed", []), services)
             if key in services
         ]
         session.add(project)
@@ -514,11 +541,10 @@ async def seed_demo(session: AsyncSession) -> dict[str, int]:
     counts["projects"] = len(projects)
 
     # Featured projects on each service, resolved now that both sides exist.
-    for spec in data["services"]:
-        service = services.get(spec["id"])
-        featured = [projects[slug] for slug in spec.get("projects", []) if slug in projects]
-        if service is not None and featured:
-            service.featured_projects = featured
+    for service in services.values():
+        related = [p for p in projects.values() if service in p.services]
+        if related and not service.featured_projects:
+            service.featured_projects = related[:3]
     await session.flush()
 
     # ---- turn-key
@@ -677,39 +703,6 @@ async def seed_demo(session: AsyncSession) -> dict[str, int]:
     await session.flush()
     counts["jobs"] = len(jobs)
 
-    # ---- people and offices
-    team = await _existing(session, TeamMember, TeamMember.slug)
-    for position, spec in enumerate(data.get("team", [])):
-        slug = slugify(spec["name"])
-        if slug in team:
-            continue
-        session.add(
-            TeamMember(
-                slug=slug,
-                name=spec["name"],
-                role=spec.get("role", ""),
-                photo_url=spec.get("img"),
-                position=position,
-                **published,
-            )
-        )
-    offices = await _existing(session, Office, Office.key)
-    for position, spec in enumerate(data.get("offices", [])):
-        if spec["id"] in offices:
-            continue
-        session.add(
-            Office(
-                key=spec["id"],
-                city=spec.get("city", ""),
-                label=spec.get("label", "Studio"),
-                address=spec.get("address", ""),
-                phone=spec.get("phone", ""),
-                email=spec.get("email", ""),
-                hours=spec.get("hours", []),
-                position=position,
-            )
-        )
-
     await session.flush()
     logger.info("Demo seed complete: %s", counts)
     return counts
@@ -724,9 +717,9 @@ def _area_sqft(label: str) -> int:
     return int(digits) if digits else 0
 
 
-def _service_slugs(names: list[str], services: list[dict]) -> list[str]:
-    """Map the display names the client uses back to service slugs."""
-    by_name = {spec["name"]: spec["id"] for spec in services}
+def _service_slugs(names: list[str], services: dict[str, Service]) -> list[str]:
+    """Map the display names the catalogue uses back to service slugs."""
+    by_name = {service.name: slug for slug, service in services.items()}
     return [by_name[name] for name in names if name in by_name]
 
 

@@ -18,6 +18,19 @@
       href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400..600&family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Caveat:wght@500;600&display=swap"
       rel="stylesheet"
     />
+    <!-- The landing poster is the largest paint. Ask for it before the app boots,
+         and only on the page that shows it. -->
+    <script>
+      if (location.pathname === "/") {
+        var poster = document.createElement("link");
+        poster.rel = "preload";
+        poster.as = "image";
+        poster.fetchPriority = "high";
+        poster.imageSrcset = "/maquette/hero-sm.webp 1080w, /maquette/hero.webp 1920w";
+        poster.imageSizes = "(max-width: 899px) 540px, 1600px";
+        document.head.appendChild(poster);
+      }
+    </script>
     <title>Indraprastha Engineers &amp; Architects</title>
     <meta
       name="description"

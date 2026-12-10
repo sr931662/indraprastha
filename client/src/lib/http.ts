@@ -48,7 +48,12 @@ function toApiError(error: unknown): ApiError {
         const field = item.loc?.filter((p) => p !== "body").join(".") ?? "";
         if (field) fieldErrors[field] = item.msg;
       }
-      return new ApiError("Please check the highlighted fields.", status, "validation", fieldErrors);
+      return new ApiError(
+        "Please check the highlighted fields.",
+        status,
+        "validation",
+        fieldErrors,
+      );
     }
 
     if (typeof detail === "string") {
@@ -111,35 +116,38 @@ http.interceptors.request.use((config) => {
   return config;
 });
 
-http.interceptors.response.use((response) => {
-  /**
-   * Reject a 2xx that is not JSON.
-   *
-   * A static host with SPA fallback routing answers *every* unmatched path with
-   * `200 text/html` — including `/api/projects`. Axios sees a success and hands
-   * the caller index.html as a string, so the failure only surfaces much later
-   * as `(data ?? []).filter is not a function` in whichever component happened
-   * to touch it first. That error names the wrong file and says nothing about
-   * the cause.
-   *
-   * This is never a legitimate response to an API call, so fail here, where the
-   * message can point at the actual problem.
-   */
-  const contentType = String(response.headers?.["content-type"] ?? "");
+http.interceptors.response.use(
+  (response) => {
+    /**
+     * Reject a 2xx that is not JSON.
+     *
+     * A static host with SPA fallback routing answers *every* unmatched path with
+     * `200 text/html` — including `/api/projects`. Axios sees a success and hands
+     * the caller index.html as a string, so the failure only surfaces much later
+     * as `(data ?? []).filter is not a function` in whichever component happened
+     * to touch it first. That error names the wrong file and says nothing about
+     * the cause.
+     *
+     * This is never a legitimate response to an API call, so fail here, where the
+     * message can point at the actual problem.
+     */
+    const contentType = String(response.headers?.["content-type"] ?? "");
 
-  if (response.config.responseType === undefined && !contentType.includes("json")) {
-    const target = `${response.config.baseURL ?? ""}${response.config.url ?? ""}`;
-    throw new ApiError(
-      `The API returned ${contentType || "an unknown content type"} instead of JSON ` +
-        `(${target}). The app is probably pointed at a host with no backend — ` +
-        `check VITE_API_BASE_URL, or set VITE_USE_MOCKS=true to run on demo data.`,
-      response.status,
-      "http",
-    );
-  }
+    if (response.config.responseType === undefined && !contentType.includes("json")) {
+      const target = `${response.config.baseURL ?? ""}${response.config.url ?? ""}`;
+      throw new ApiError(
+        `The API returned ${contentType || "an unknown content type"} instead of JSON ` +
+          `(${target}). The app is probably pointed at a host with no backend — ` +
+          `check VITE_API_BASE_URL, or set VITE_USE_MOCKS=true to run on demo data.`,
+        response.status,
+        "http",
+      );
+    }
 
-  return response;
-}, (error: unknown) => Promise.reject(toApiError(error)));
+    return response;
+  },
+  (error: unknown) => Promise.reject(toApiError(error)),
+);
 
 /** Thin helpers so call sites read as `get<Thing>("/things")`. */
 export async function get<T>(url: string, config?: AxiosRequestConfig): Promise<T> {
@@ -147,7 +155,11 @@ export async function get<T>(url: string, config?: AxiosRequestConfig): Promise<
   return data;
 }
 
-export async function post<T>(url: string, body?: unknown, config?: AxiosRequestConfig): Promise<T> {
+export async function post<T>(
+  url: string,
+  body?: unknown,
+  config?: AxiosRequestConfig,
+): Promise<T> {
   const { data } = await http.post<T>(url, body, config);
   return data;
 }

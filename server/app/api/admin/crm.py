@@ -6,10 +6,12 @@ import uuid
 from datetime import UTC, datetime
 
 from fastapi import APIRouter, Response, status
+from fastapi.responses import FileResponse
 from sqlalchemy import func, select
 from sqlalchemy.orm import selectinload
 
 from app.automation.events import Event, emit
+from app.core.config import settings
 from app.core.deps import CurrentUser, DbSession, Pagination, require
 from app.core.errors import BusinessRuleError, NotFoundError
 from app.models.crm import (
@@ -19,6 +21,7 @@ from app.models.crm import (
     Deal,
     JobApplication,
     Lead,
+    LeadDocument,
     NewsletterSubscriber,
     Pipeline,
     PipelineStage,
@@ -61,9 +64,12 @@ async def list_leads(
     owner_id: uuid.UUID | None = None,
     q: str | None = None,
     overdue: bool = False,
+    enquiry_type: str | None = None,
 ) -> list[LeadOut]:
     query = select(Lead).where(Lead.deleted_at.is_(None))
 
+    if enquiry_type:
+        query = query.where(Lead.enquiry_type == enquiry_type)
     if status_filter:
         query = query.where(Lead.status == status_filter)
     if owner_id:
@@ -94,6 +100,23 @@ async def get_lead(session: DbSession, lead_id: uuid.UUID) -> LeadOut:
     if lead is None or lead.deleted_at is not None:
         raise NotFoundError("Lead", lead_id)
     return LeadOut.model_validate(lead)
+
+
+@router.get("/leads/{lead_id}/documents/{document_id}", dependencies=[require("crm.lead.read")])
+async def download_lead_document(
+    session: DbSession, lead_id: uuid.UUID, document_id: uuid.UUID
+) -> FileResponse:
+    """The only way to read a visitor's file: signed in, with permission."""
+    document = await session.get(LeadDocument, document_id)
+    if document is None or document.lead_id != lead_id:
+        raise NotFoundError("Document", document_id)
+    path = settings.media_root / document.storage_path
+    if not path.is_file():
+        raise NotFoundError("Document", document_id)
+    # Always a download, never rendered in our origin.
+    return FileResponse(
+        path, media_type="application/octet-stream", filename=document.original_filename
+    )
 
 
 @router.patch("/leads/{lead_id}", response_model=LeadOut, dependencies=[require("crm.lead.write")])

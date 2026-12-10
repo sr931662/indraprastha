@@ -45,7 +45,10 @@ export function formatINR(value: number): string {
 }
 
 function trimZeros(n: number): string {
-  return n.toFixed(2).replace(/\.00$/, "").replace(/(\.\d)0$/, "$1");
+  return n
+    .toFixed(2)
+    .replace(/\.00$/, "")
+    .replace(/(\.\d)0$/, "$1");
 }
 
 export function formatNumber(value: number): string {

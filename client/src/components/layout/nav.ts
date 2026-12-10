@@ -1,74 +1,63 @@
 import type { IconName } from "@/components/ui/Icon";
 
-export interface NavChild {
-  label: string;
-  to: string;
-  desc: string;
-  icon: IconName;
-}
-
 export interface NavItem {
   label: string;
   to: string;
-  children?: NavChild[];
+  children?: { label: string; to: string }[];
 }
 
-/** Single source of truth for the header, mobile menu and footer columns. */
+/** The site map. The header, the mobile menu and the footer all read this. */
 export const NAV: NavItem[] = [
-  { label: "Home", to: "/" },
   {
-    label: "Projects",
-    to: "/projects",
+    label: "About us",
+    to: "/about",
     children: [
-      {
-        label: "Completed Projects",
-        to: "/projects",
-        desc: "Case studies from contracted client work",
-        icon: "award",
-      },
-      {
-        label: "Turn-Key Projects",
-        to: "/turnkey",
-        desc: "Our own developments, available to buy",
-        icon: "building",
-      },
-      {
-        label: "Floor Plan Marketplace",
-        to: "/floor-plans",
-        desc: "Licence ready-to-build DWG plan sets",
-        icon: "drafting",
-      },
+      { label: "Our legacy", to: "/about#legacy" },
+      { label: "Our philosophy", to: "/about#philosophy" },
+      { label: "Leadership and team", to: "/about#leadership" },
+      { label: "Quality and credentials", to: "/about#quality" },
+      { label: "Corporate capability", to: "/corporate-capability" },
     ],
   },
-  { label: "Services", to: "/services" },
-  { label: "About", to: "/about" },
-  { label: "Journal", to: "/journal" },
-  { label: "Careers", to: "/careers" },
-  { label: "Contact", to: "/contact" },
+  {
+    label: "Expertise",
+    to: "/expertise",
+    children: [
+      { label: "Architecture & Design", to: "/expertise/architecture" },
+      { label: "Interior Design", to: "/expertise/interior-design" },
+      { label: "Civil Engineering", to: "/expertise/civil-engineering" },
+      { label: "Structural Engineering", to: "/expertise/structural-engineering" },
+      { label: "Construction & Execution", to: "/expertise/construction" },
+      { label: "Project Management", to: "/expertise/project-management" },
+      { label: "Land Development", to: "/expertise/land-development" },
+      { label: "Real Estate Development", to: "/expertise/real-estate-development" },
+    ],
+  },
+  { label: "Our work", to: "/work" },
+  {
+    label: "Who we serve",
+    to: "/who-we-serve",
+    children: [
+      { label: "Individual and residential", to: "/who-we-serve/individual" },
+      { label: "Commercial and corporate", to: "/who-we-serve/commercial" },
+      { label: "Government and institutional", to: "/who-we-serve/institutional" },
+    ],
+  },
+  {
+    label: "Developments",
+    to: "/developments",
+    children: [
+      { label: "Active", to: "/developments?stage=active" },
+      { label: "Upcoming", to: "/developments?stage=upcoming" },
+      { label: "Completed", to: "/developments?stage=completed" },
+    ],
+  },
 ];
 
-export const FOOTER_EXPLORE: { label: string; to: string }[] = [
-  { label: "Completed Projects", to: "/projects" },
-  { label: "Turn-Key Projects", to: "/turnkey" },
-  { label: "Floor Plan Marketplace", to: "/floor-plans" },
-  { label: "Services", to: "/services" },
-  { label: "About Us", to: "/about" },
-  { label: "Journal", to: "/journal" },
-  { label: "Careers", to: "/careers" },
-];
-
-export const FOOTER_SERVICES: { label: string; to: string }[] = [
-  { label: "Architecture", to: "/services/architecture" },
-  { label: "Civil Engineering", to: "/services/civil-engineering" },
-  { label: "Construction", to: "/services/construction" },
-  { label: "Turn-Key Development", to: "/services/turnkey-development" },
-  { label: "Project Management", to: "/services/project-management" },
-  { label: "Consultancy", to: "/services/consultancy" },
-];
-
-export const SOCIALS: { icon: IconName; label: string; href: string }[] = [
-  { icon: "linkedin", label: "LinkedIn", href: "#" },
-  { icon: "instagram", label: "Instagram", href: "#" },
-  { icon: "facebook", label: "Facebook", href: "#" },
-  { icon: "youtube", label: "YouTube", href: "#" },
-];
+/** Social profiles come from Settings in the console; these are their icons. */
+export const SOCIAL_ICONS: Record<string, { icon: IconName; label: string }> = {
+  linkedin: { icon: "linkedin", label: "LinkedIn" },
+  instagram: { icon: "instagram", label: "Instagram" },
+  facebook: { icon: "facebook", label: "Facebook" },
+  youtube: { icon: "youtube", label: "YouTube" },
+};

@@ -43,6 +43,13 @@ class ProjectType(StrEnum):
     RENOVATION = "Renovation"
 
 
+class ProjectStatus(StrEnum):
+    COMPLETED = "completed"
+    ONGOING = "ongoing"
+    PROPOSED = "proposed"
+    CONCEPTUAL = "conceptual"
+
+
 class TurnkeyStatus(StrEnum):
     COMING_SOON = "coming-soon"
     PLANNING = "planning"
@@ -93,6 +100,11 @@ class ActivityKind(StrEnum):
 
 
 class EnquiryType(StrEnum):
+    # The three journeys the website sends people down.
+    SERVICES = "Architecture & Engineering"
+    REAL_ESTATE = "Real Estate"
+    CORPORATE = "Corporate & Institutional"
+    # Narrower types, still used by older links and the marketplace.
     NEW_PROJECT = "New Project"
     ARCHITECTURE = "Architecture"
     CIVIL_ENGINEERING = "Civil Engineering"

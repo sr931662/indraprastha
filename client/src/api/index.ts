@@ -16,6 +16,7 @@ import type {
   ApplicationPayload,
   BlogPost,
   CheckoutPayload,
+  CompanyContent,
   CompletedProject,
   EnquiryPayload,
   FloorPlan,
@@ -131,7 +132,25 @@ export const searchApi = {
 };
 
 /* -------------------------------------------------------------------- forms */
+export const companyApi = {
+  content: (): Promise<CompanyContent> =>
+    mocksEnabled() ? mock().then((m) => m.getCompany()) : get("/company"),
+
+  /** Public settings an editor controls: contact details, social links. */
+  settings: (): Promise<Record<string, unknown>> =>
+    mocksEnabled() ? mock().then((m) => m.getSettings()) : get("/settings"),
+};
+
 export const contactApi = {
+  /** One file at a time, after the enquiry itself has been accepted. */
+  attach: (submissionId: string, file: File): Promise<{ ok: true; name: string }> => {
+    const form = new FormData();
+    form.append("submissionId", submissionId);
+    form.append("file", file);
+    // Unset, so the browser writes the multipart boundary itself.
+    return post("/enquiries/documents", form, { headers: { "Content-Type": undefined }, timeout: 60_000 });
+  },
+
   enquire: (payload: EnquiryPayload): Promise<SubmissionResult> =>
     mocksEnabled() ? mock().then((m) => m.submitEnquiry(payload)) : post("/enquiries", payload),
 

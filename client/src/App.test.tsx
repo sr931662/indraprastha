@@ -19,11 +19,12 @@ describe("App boot", () => {
 
     // The hero headline, split across two lines in the markup, so match the
     // heading's text content rather than a single text node.
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/We build\s*what lasts\./i);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+      /Building with vision\. Engineering with\s*purpose\./i,
+    );
     expect(screen.getByRole("navigation", { name: /primary/i })).toBeInTheDocument();
 
-    // Placeholders must survive: the studio has not supplied these yet, and
-    // inventing a founding year on a page about built work would be a lie.
-    expect(screen.getByText(/Est\. \[YEAR\]/)).toBeInTheDocument();
+    // Only what the practice has supplied: no founding year is claimed anywhere.
+    expect(screen.queryByText(/\bEst\.|\[YEAR\]|\[CITY\]/)).toBeNull();
   });
 });

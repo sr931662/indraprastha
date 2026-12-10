@@ -30,6 +30,10 @@ export interface Faq {
 export interface Service {
   id: string;
   name: string;
+  /** Business pillar: see `pillars` in data/company.ts. */
+  pillar: string;
+  /** Ids of services usually taken with this one. */
+  related: string[];
   icon: string;
   tagline: string;
   summary: string;
@@ -50,6 +54,13 @@ export type ProjectType =
   | "Institutional"
   | "Industrial"
   | "Renovation";
+
+export type ProjectStatus = "completed" | "ongoing" | "proposed" | "conceptual";
+
+export interface DocumentLink {
+  title: string;
+  url: string;
+}
 
 export interface ProjectHighlight {
   value: string;
@@ -75,6 +86,15 @@ export interface CompletedProject {
   featured: boolean;
   cover: string;
   excerpt: string;
+  /** completed | ongoing | proposed | conceptual. Always shown. */
+  status: ProjectStatus;
+  /** What this practice was responsible for. Empty means not yet recorded. */
+  scope: string;
+  sectors: string[];
+  /** Demonstration content: labelled wherever it appears. */
+  sample: boolean;
+  video?: string | null;
+  documents: DocumentLink[];
   overview: string;
   challenge: string;
   approach: string;
@@ -83,7 +103,7 @@ export interface CompletedProject {
   execution: string;
   highlights: ProjectHighlight[];
   gallery: string[];
-  quote: ProjectQuote;
+  quote?: ProjectQuote | null;
 }
 
 /* ---------------------------------------------------------------- turn-key */
@@ -147,6 +167,13 @@ export interface TurnkeyProject {
   progressItems: ProgressItem[];
   gallery: string[];
   faqs: Faq[];
+  sample: boolean;
+  /** Present only when it can be checked against the RERA register. */
+  reraNumber?: string | null;
+  reraUrl?: string | null;
+  brochure?: string | null;
+  masterplan?: string | null;
+  floorPlans: DocumentLink[];
 }
 
 /* ------------------------------------------------------------- floor plans */
@@ -272,33 +299,43 @@ export interface TeamMember {
   name: string;
   role: string;
   img: string;
+  bio: string;
+  qualifications: string;
 }
 
-export interface TimelineEntry {
+export interface Credential {
+  id: string;
+  name: string;
+  category: string;
+  issuer: string;
+  number?: string | null;
+  validUntil?: ISODate | null;
+  document?: string | null;
+}
+
+export interface Testimonial {
+  id: string;
+  name: string;
+  designation?: string | null;
+  organisation?: string | null;
+  quote: string;
+  project?: string | null;
+}
+
+export interface Milestone {
+  id: string;
   year: string;
   title: string;
   desc: string;
+  image?: string | null;
 }
 
-export interface ValueItem {
-  title: string;
-  desc: string;
-}
-
-export interface OfficeHours {
-  day: string;
-  time: string;
-  closed?: boolean;
-}
-
-export interface Office {
-  id: string;
-  city: string;
-  label: string;
-  address: string;
-  phone: string;
-  email: string;
-  hours: OfficeHours[];
+/** Everything about the company an editor maintains. Any list may be empty. */
+export interface CompanyContent {
+  team: TeamMember[];
+  credentials: Credential[];
+  testimonials: Testimonial[];
+  milestones: Milestone[];
 }
 
 export interface ProcessStep {
@@ -336,6 +373,21 @@ export interface EnquiryPayload {
   budget?: string;
   message: string;
   project?: string;
+
+  /* Answers that belong to one journey or another. */
+  designation?: string;
+  service?: string;
+  projectLocation?: string;
+  projectScope?: string;
+  configuration?: string;
+  contactTime?: string;
+  siteVisit?: boolean;
+
+  /** One per form. Lets a retry be recognised, and documents be attached. */
+  submissionId?: string;
+  origin?: Record<string, string>;
+  /** Honeypot. Invisible to people. */
+  website?: string;
 }
 
 export interface ApplicationPayload {

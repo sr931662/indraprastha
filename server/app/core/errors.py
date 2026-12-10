@@ -73,6 +73,11 @@ class ValidationError(AppError):
         super().__init__(message, field_errors=field_errors or {})
 
 
+class RateLimitError(AppError):
+    status_code = status.HTTP_429_TOO_MANY_REQUESTS
+    code = "rate_limited"
+
+
 class BusinessRuleError(AppError):
     """A request that is well-formed but not allowed by the domain rules."""
 

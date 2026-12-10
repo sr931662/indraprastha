@@ -4,6 +4,7 @@ import { useSearchParams } from "react-router-dom";
 import {
   blogApi,
   metaApi,
+  companyApi,
   contactApi,
   jobsApi,
   plansApi,
@@ -14,6 +15,7 @@ import {
 } from "@/api";
 import type { BlogQuery, JobQuery, PlanQuery, ProjectQuery, SearchQuery, TurnkeyQuery } from "@/api/queries";
 import { qk } from "@/lib/queryClient";
+import { company } from "@/data/company";
 import { useLicenceStore } from "@/store/licences";
 
 /* -------------------------------------------------------------------------- */
@@ -99,6 +101,50 @@ export function useService(id: string | undefined) {
     queryFn: () => servicesApi.byId(id!),
     enabled: Boolean(id),
   });
+}
+
+/**
+ * Company content and contact details, with data/company.ts beneath.
+ *
+ * A setting left blank in the console means "not given", so it never hides a
+ * value the build supplies.
+ */
+export function useCompany() {
+  const content = useQuery({
+    queryKey: ["company"],
+    queryFn: () => companyApi.content(),
+    staleTime: 10 * 60_000,
+  });
+  const settings = useQuery({
+    queryKey: ["settings"],
+    queryFn: () => companyApi.settings(),
+    staleTime: 10 * 60_000,
+  });
+
+  return useMemo(() => {
+    const read = (key: string, fallback: string | null) => {
+      const value = settings.data?.[key];
+      return typeof value === "string" && value.trim() ? value.trim() : fallback;
+    };
+    const phone = read("contact.phone", company.phone);
+    const whatsapp = read("contact.whatsapp", company.whatsapp);
+    const links = settings.data?.["social.links"];
+    return {
+      team: content.data?.team ?? [],
+      credentials: content.data?.credentials ?? [],
+      testimonials: content.data?.testimonials ?? [],
+      milestones: content.data?.milestones ?? [],
+      contact: {
+        phone,
+        phoneHref: phone ? `tel:${phone.replace(/[^\d+]/g, "")}` : null,
+        email: read("contact.email", company.email),
+        whatsapp,
+        whatsappHref: whatsapp ? `https://wa.me/${whatsapp.replace(/\D/g, "")}` : null,
+        address: read("contact.address", company.address)!,
+      },
+      socials: Object.entries((links ?? {}) as Record<string, string>).filter(([, url]) => url),
+    };
+  }, [content.data, settings.data]);
 }
 
 export function useJobs(query: JobQuery = {}) {

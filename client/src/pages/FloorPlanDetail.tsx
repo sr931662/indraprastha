@@ -71,7 +71,11 @@ export default function FloorPlanDetail() {
   const related = useMemo(
     () =>
       (allPlans ?? [])
-        .filter((p) => p.id !== plan?.id && (p.category === plan?.category || p.infrastructure === plan?.infrastructure))
+        .filter(
+          (p) =>
+            p.id !== plan?.id &&
+            (p.category === plan?.category || p.infrastructure === plan?.infrastructure),
+        )
         .slice(0, 3),
     [allPlans, plan],
   );
@@ -113,7 +117,9 @@ export default function FloorPlanDetail() {
     ["Levels", `${plan.floors} ${plan.floors > 1 ? "storeys" : "storey"}`],
     [
       "Configuration",
-      plan.bedrooms ? `${plan.bedrooms} bed · ${plan.bathrooms} bath` : `${plan.bathrooms} washrooms`,
+      plan.bedrooms
+        ? `${plan.bedrooms} bed · ${plan.bathrooms} bath`
+        : `${plan.bathrooms} washrooms`,
     ],
     ["Recommended facing", plan.facing],
     ["Flooring", plan.flooring.join(", ")],
@@ -130,7 +136,10 @@ export default function FloorPlanDetail() {
         type="article"
       />
 
-      <section className="section" style={{ paddingTop: "calc(var(--nav-h) + 34px)", paddingBottom: 0 }}>
+      <section
+        className="section"
+        style={{ paddingTop: "calc(var(--nav-h) + 34px)", paddingBottom: 0 }}
+      >
         <div className="container container--wide">
           <Breadcrumbs
             items={[{ label: "Floor Plan Marketplace", to: "/floor-plans" }, { label: plan.name }]}
@@ -143,7 +152,9 @@ export default function FloorPlanDetail() {
               <Tag plain>{plan.code}</Tag>
               <Rating value={plan.rating} reviews={plan.reviews} sales={plan.sales} />
             </div>
-            <h1 style={{ fontSize: "clamp(1.9rem,3.6vw,2.9rem)", marginBottom: 12 }}>{plan.name}</h1>
+            <h1 style={{ fontSize: "clamp(1.9rem,3.6vw,2.9rem)", marginBottom: 12 }}>
+              {plan.name}
+            </h1>
             <p className="lead" style={{ margin: 0 }}>
               {plan.excerpt}
             </p>
@@ -214,7 +225,10 @@ export default function FloorPlanDetail() {
                         {allowed.map((ok, i) => (
                           <td key={i}>
                             <span style={{ color: ok ? "var(--green)" : "var(--text-faint)" }}>
-                              <Icon name={ok ? "check" : "close"} title={ok ? "Included" : "Not included"} />
+                              <Icon
+                                name={ok ? "check" : "close"}
+                                title={ok ? "Included" : "Not included"}
+                              />
                             </span>
                           </td>
                         ))}
@@ -370,7 +384,9 @@ export default function FloorPlanDetail() {
                           data-tier={t.id}
                           onClick={() => setTierId(t.id)}
                         >
-                          {t.popular ? <span className="license-tier__popular">Most chosen</span> : null}
+                          {t.popular ? (
+                            <span className="license-tier__popular">Most chosen</span>
+                          ) : null}
                           <span className="license-tier__head">
                             <span className="license-tier__name">{t.name}</span>
                             <span className="license-tier__price">
@@ -460,4 +476,3 @@ export default function FloorPlanDetail() {
     </PageTransition>
   );
 }
-

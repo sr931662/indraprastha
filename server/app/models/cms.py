@@ -21,6 +21,7 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    false,
 )
 from sqlalchemy.orm import Mapped, declarative_mixin, mapped_column, relationship
 
@@ -44,6 +45,12 @@ class PublishableMixin:
     )
     unpublish_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)
     version: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+
+    # Demonstration content. Labelled wherever it is shown, and never served in
+    # production: a visitor must not be able to mistake it for a real project.
+    is_sample: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default=false(), index=True, nullable=False
+    )
 
     @property
     def is_public(self) -> bool:

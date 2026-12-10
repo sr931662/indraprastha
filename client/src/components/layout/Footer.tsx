@@ -1,120 +1,100 @@
-import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { Icon } from "@/components/ui/Icon";
+import { company } from "@/data/company";
+import { useCompany, useFacets } from "@/hooks";
 import { Brand } from "./Brand";
-import { FOOTER_EXPLORE, FOOTER_SERVICES, SOCIALS } from "./nav";
-import { CONTACT } from "@/lib/constants";
-import { useSubscribeMutation } from "@/hooks";
-import { toast } from "@/store/toasts";
+import { NAV, SOCIAL_ICONS } from "./nav";
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const EXPERTISE = NAV.find((item) => item.to === "/expertise")!.children!;
 
 export function Footer() {
-  const [email, setEmail] = useState("");
-  const subscribe = useSubscribeMutation();
+  const { contact, socials } = useCompany();
+  const { data: facets } = useFacets();
 
-  const onSubmit = (event: FormEvent) => {
-    event.preventDefault();
-    if (!EMAIL.test(email.trim())) {
-      toast.error("Check your email", "That address does not look right.");
-      return;
-    }
-    subscribe.mutate(email.trim(), {
-      onSuccess: () => {
-        toast.success("You are subscribed", "Our journal arrives once a month.");
-        setEmail("");
-      },
-      onError: () => toast.error("Could not subscribe", "Please try again in a moment."),
-    });
-  };
+  // Sections that exist only when there is something in them.
+  const more = [
+    facets?.blog.total ? { label: "Insights", to: "/journal" } : null,
+    facets?.jobs.total ? { label: "Careers", to: "/careers" } : null,
+    facets?.plans.total ? { label: "Floor plans", to: "/floor-plans" } : null,
+  ].filter((item) => item !== null);
 
   return (
-    <footer className="site-footer">
-      <div className="container container--wide">
-        <div className="footer__top">
-          <div className="footer__brand">
-            <Brand />
-            <p className="footer__blurb">
-              Civil engineering precision and architectural creativity, delivered end to end — from
-              feasibility studies to the keys in your hand.
-            </p>
-            <div className="footer__socials">
-              {SOCIALS.map((social) => (
-                <a key={social.label} href={social.href} aria-label={social.label} rel="noopener">
-                  <Icon name={social.icon} />
-                </a>
-              ))}
-            </div>
-          </div>
-
-          <div className="footer__col">
-            <h2>Explore</h2>
-            <ul>
-              {FOOTER_EXPLORE.map((link) => (
-                <li key={link.to}>
-                  <Link to={link.to}>{link.label}</Link>
-                </li>
-              ))}
+    <footer className="foot">
+      <div className="foot__top">
+        <div className="foot__brand">
+          <Brand />
+          <p>{company.description}</p>
+          {socials.length ? (
+            <ul className="foot__social">
+              {socials.map(([key, href]) =>
+                SOCIAL_ICONS[key] ? (
+                  <li key={key}>
+                    <a
+                      href={href}
+                      aria-label={SOCIAL_ICONS[key].label}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <Icon name={SOCIAL_ICONS[key].icon} />
+                    </a>
+                  </li>
+                ) : null,
+              )}
             </ul>
-          </div>
-
-          <div className="footer__col">
-            <h2>Services</h2>
-            <ul>
-              {FOOTER_SERVICES.map((link) => (
-                <li key={link.to}>
-                  <Link to={link.to}>{link.label}</Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="footer__col">
-            <h2>Get in touch</h2>
-            <div className="footer__contact-item">
-              <Icon name="map-pin" />
-              <span>
-                4th Floor, Sector 44 Business Centre,
-                <br />
-                Gurugram, Haryana 122003
-              </span>
-            </div>
-            <div className="footer__contact-item">
-              <Icon name="phone" />
-              <a href={CONTACT.phoneHref}>{CONTACT.phone}</a>
-            </div>
-            <div className="footer__contact-item">
-              <Icon name="mail" />
-              <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
-            </div>
-
-            <form className="footer__newsletter" onSubmit={onSubmit} noValidate>
-              <label className="sr-only" htmlFor="footerEmail">
-                Email address for the newsletter
-              </label>
-              <input
-                id="footerEmail"
-                type="email"
-                name="email"
-                placeholder="Email for our journal"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-              />
-              <button type="submit" disabled={subscribe.isPending}>
-                {subscribe.isPending ? "…" : "Join"}
-              </button>
-            </form>
-          </div>
+          ) : null}
         </div>
 
-        <div className="footer__bottom">
-          <span>© {new Date().getFullYear()} Indraprastha Engineers &amp; Architects. Demonstration prototype.</span>
-          <div className="footer__legal">
-            <Link to="/privacy">Privacy Policy</Link>
-            <Link to="/terms">Terms of Use</Link>
-            <Link to="/search">Search</Link>
-          </div>
+        <nav aria-label="Organisation">
+          <h2>Organisation</h2>
+          <ul>
+            {[
+              ...NAV,
+              { label: "Corporate capability", to: "/corporate-capability" },
+              ...more,
+              { label: "Contact", to: "/contact" },
+            ].map((item) => (
+              <li key={item.to}>
+                <Link to={item.to}>{item.label}</Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <nav aria-label="Expertise">
+          <h2>Expertise</h2>
+          <ul>
+            {EXPERTISE.map((item) => (
+              <li key={item.to}>
+                <Link to={item.to}>{item.label}</Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div>
+          <h2>Head office</h2>
+          <address>
+            <span>{contact.address}</span>
+            {contact.phone ? <a href={contact.phoneHref!}>{contact.phone}</a> : null}
+            {contact.email ? <a href={`mailto:${contact.email}`}>{contact.email}</a> : null}
+            {contact.whatsappHref ? (
+              <a href={contact.whatsappHref} target="_blank" rel="noopener noreferrer">
+                WhatsApp
+              </a>
+            ) : null}
+            <Link to="/contact">Discuss a project</Link>
+          </address>
         </div>
+      </div>
+
+      <div className="foot__bottom">
+        <span>
+          © {new Date().getFullYear()} {company.name}
+        </span>
+        <span className="foot__legal">
+          <Link to="/privacy">Privacy notice</Link>
+          <Link to="/terms">Terms of use</Link>
+        </span>
       </div>
     </footer>
   );

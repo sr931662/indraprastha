@@ -4,7 +4,14 @@ FastAPI backend for Indraprastha Engineers & Architects: the public website API,
 the floor-plan marketplace, and the internal CMS, CRM, ERP and automation
 console.
 
-**171 endpoints · 68 tables · 76 tests.**
+**Around 175 endpoints and 72 tables.**
+
+Content the website shows comes from here: `seed_core` installs the eight real
+services; `seed --demo` adds invented projects for development, each marked
+`is_sample`, which production never serves. Team, credentials, testimonials and
+timeline start empty and are entered in the console. Enquiries carry their
+journey's answers in `Lead.meta`, and their documents are private files under
+`MEDIA_ROOT/enquiries`, readable only through the console.
 
 ---
 

@@ -1,0 +1,250 @@
+/* ==========================================================================
+   Navigation, and the two type styles it introduced.
+   The entrance animation it once had belonged to the first hero and went with it.
+   ========================================================================== */
+
+.iea-nav {
+  --muted: var(--text-muted);
+  --font-display: var(--font-serif);
+  --font-ui: var(--font-sans);
+  color: var(--ink);
+  font-family: var(--font-ui);
+}
+:where(.iea-nav) a {
+  color: var(--ink);
+  text-decoration: none;
+}
+:where(.iea-nav) a:hover {
+  color: var(--gold-dark);
+}
+
+.iea-display {
+  font-family: var(--font-display);
+  font-optical-sizing: none;
+  font-variation-settings: "opsz" 24;
+  font-weight: 430;
+}
+
+.iea-mono {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  line-height: 1.4;
+}
+
+/* The drafting rule under the navigation: fine ticks every 12px, heavier every 120px. */
+
+/* The drafting rule beneath the bar: ticks every 12px, heavier every 120px. */
+.ruler {
+  height: 9px;
+  border-top: 1px solid rgb(14 31 56 / 0.14);
+  background-image:
+    linear-gradient(to right, rgb(14 31 56 / 0.14) 1px, transparent 1px),
+    linear-gradient(to right, rgb(14 31 56 / 0.3) 1px, transparent 1px);
+  background-size:
+    12px 4px,
+    120px 9px;
+  background-repeat: repeat-x;
+}
+
+.iea-nav {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--paper);
+}
+
+.iea-nav__bar {
+  height: var(--nav-h, 72px);
+  padding: 0 var(--gutter, 20px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+@media (min-width: 1120px) {
+  .iea-nav {
+    --gutter: 64px;
+    --nav-h: 88px;
+  }
+}
+
+.iea-nav__brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.iea-nav__wordmark {
+  display: none;
+}
+@media (min-width: 350px) {
+  .iea-nav__wordmark {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+}
+.iea-nav__name {
+  font-family: var(--font-display);
+  font-size: 19px;
+  line-height: 1;
+  letter-spacing: 0.01em;
+}
+.iea-nav__disc {
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  color: var(--muted);
+}
+
+.iea-nav__links {
+  display: none;
+}
+@media (min-width: 1120px) {
+  .iea-nav__links {
+    display: flex;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    align-items: center;
+    gap: 36px;
+  }
+}
+/* Six links, a wordmark and a button need about 1240px to sit on one line. */
+@media (min-width: 1120px) and (max-width: 1239px) {
+  .iea-nav__links {
+    gap: 22px;
+  }
+  .iea-nav__num {
+    display: none;
+  }
+  .iea-nav__bar {
+    --gutter: 36px;
+  }
+}
+.iea-nav__disc,
+.iea-nav__cta {
+  white-space: nowrap;
+}
+.iea-nav__link {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 44px;
+  font-size: 14px;
+  color: var(--ink);
+}
+.iea-nav__num {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  transform: translateY(-6px);
+}
+
+.iea-nav__cta-wrap {
+  display: none;
+}
+@media (min-width: 1120px) {
+  .iea-nav__cta-wrap {
+    display: block;
+  }
+}
+.iea-nav__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  height: 44px;
+  padding: 0 20px;
+  box-sizing: border-box;
+  font-size: 13.5px;
+  font-weight: 500;
+  border: 1px solid rgb(14 31 56 / 0.8);
+  color: var(--ink);
+}
+.iea-nav__cta:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* ---------------- mobile menu ---------------- */
+.iea-nav__burger {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  box-sizing: border-box;
+  border: 1px solid rgb(14 31 56 / 0.7);
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+}
+@media (min-width: 1120px) {
+  .iea-nav__burger {
+    display: none;
+  }
+}
+.iea-nav__burgerbox {
+  display: grid;
+  gap: 5px;
+  width: 18px;
+}
+.iea-nav__burgerbox span {
+  display: block;
+  height: 1px;
+  background: var(--ink);
+  transition:
+    transform 0.28s cubic-bezier(0.2, 0.7, 0.1, 1),
+    opacity 0.2s ease;
+}
+.iea-nav__burgerbox span[data-open="true"]:first-child {
+  transform: translateY(3px) rotate(45deg);
+}
+.iea-nav__burgerbox span[data-open="true"]:last-child {
+  transform: translateY(-3px) rotate(-45deg);
+}
+
+.iea-nav__drawer {
+  position: fixed;
+  inset: calc(var(--nav-h, 72px) + 9px) 0 0;
+  z-index: 39;
+  background: var(--paper);
+  padding: 24px var(--gutter, 20px) 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 32px;
+  overflow-y: auto;
+}
+@media (min-width: 1120px) {
+  .iea-nav__drawer {
+    display: none;
+  }
+}
+.iea-nav__drawerlinks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.iea-nav__drawerlink {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid rgb(14 31 56 / 0.12);
+}
+.iea-nav__drawertext {
+  font-size: 32px;
+  line-height: 1.1;
+}
+.iea-nav__drawercta {
+  align-self: flex-start;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iea-nav__burgerbox span {
+    transition: none;
+  }
+}

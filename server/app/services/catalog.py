@@ -14,6 +14,7 @@ from typing import Any
 from sqlalchemy import Select, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import settings
 from app.models.catalog import (
     BlogPost,
     FloorPlan,
@@ -51,8 +52,10 @@ STAGE_BUCKETS = {
 
 
 def published(query: Select, model: Any) -> Select:
-    """Public endpoints only ever see published, undeleted rows."""
-    return query.where(model.state == PublishState.PUBLISHED, model.deleted_at.is_(None))
+    """Everything public endpoints may show: published, not deleted, and not
+    demonstration content where that is hidden (always, in production)."""
+    query = query.where(model.state == PublishState.PUBLISHED, model.deleted_at.is_(None))
+    return query if settings.samples_visible else query.where(model.is_sample.is_(False))
 
 
 def _like(term: str) -> str:
@@ -77,6 +80,8 @@ async def list_projects(
     city: str | None = None,
     year: str | None = None,
     service: str | None = None,
+    status: str | None = None,
+    sector: str | None = None,
     sort: str = "newest",
 ) -> list[Project]:
     query = published(select(Project), Project)
@@ -89,6 +94,8 @@ async def list_projects(
         query = query.where(Project.year == int(year))
     if service:
         query = query.join(project_services).join(Service).where(Service.name == service)
+    if status:
+        query = query.where(Project.status == status)
     if q:
         term = _like(q)
         query = query.where(
@@ -112,7 +119,10 @@ async def list_projects(
         query = query.order_by(Project.year.desc(), Project.name)
 
     result = await session.execute(query)
-    return list(result.scalars().unique().all())
+    rows = list(result.scalars().unique().all())
+    # `sectors` is a JSON list, which SQLite and PostgreSQL query differently.
+    # A portfolio is hundreds of rows at most, so it is filtered here.
+    return [p for p in rows if sector in (p.sectors or [])] if sector else rows
 
 
 # ------------------------------------------------------------------ turn-key
@@ -392,14 +402,14 @@ async def _distinct(session: AsyncSession, column: Any, model: Any) -> list[str]
 
 
 async def _tag_counts(session: AsyncSession, kind: str, assoc: Any, owner: Any) -> dict[str, int]:
-    result = await session.execute(
+    query = (
         select(Tag.name, func.count())
         .select_from(Tag)
         .join(assoc, assoc.c.tag_id == Tag.id)
         .join(owner, owner.id == list(assoc.c)[0])
-        .where(Tag.kind == kind, owner.state == PublishState.PUBLISHED, owner.deleted_at.is_(None))
-        .group_by(Tag.name)
+        .where(Tag.kind == kind)
     )
+    result = await session.execute(published(query, owner).group_by(Tag.name))
     return {str(name): int(count) for name, count in result.all()}
 
 
@@ -413,11 +423,12 @@ async def site_facets(session: AsyncSession) -> dict[str, Any]:
         published(select(func.coalesce(func.sum(Project.area_sqft), 0)), Project)
     )
     service_names = await session.execute(
-        select(Service.name)
-        .join(project_services)
-        .join(Project, Project.id == project_services.c.project_id)
-        .where(Project.state == PublishState.PUBLISHED)
-        .distinct()
+        published(
+            select(Service.name)
+            .join(project_services)
+            .join(Project, Project.id == project_services.c.project_id),
+            Project,
+        ).distinct()
     )
 
     # ---- turn-key
@@ -562,10 +573,10 @@ async def search(
                 "excerpt": excerpt,
                 "image": image,
                 "href": {
-                    "project": f"/projects/{obj.slug}",
-                    "turnkey": f"/turnkey/{obj.slug}",
+                    "project": f"/work/{obj.slug}",
+                    "turnkey": f"/developments/{obj.slug}",
                     "plan": f"/floor-plans/{obj.slug}",
-                    "service": f"/services/{obj.slug}",
+                    "service": f"/expertise/{obj.slug}",
                     "blog": f"/journal/{obj.slug}",
                 }[kind_name],
                 "score": score,

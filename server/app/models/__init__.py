@@ -25,13 +25,16 @@ from app.models.automation import (  # noqa: F401
 )
 from app.models.catalog import (  # noqa: F401
     BlogPost,
+    Credential,
     FloorPlan,
     JobOpening,
+    Milestone,
     Office,
     PlanFile,
     Project,
     Service,
     TeamMember,
+    Testimonial,
     TurnkeyProject,
 )
 from app.models.cms import (  # noqa: F401
@@ -60,6 +63,7 @@ from app.models.crm import (  # noqa: F401
     Deal,
     JobApplication,
     Lead,
+    LeadDocument,
     NewsletterSubscriber,
     Pipeline,
     PipelineStage,

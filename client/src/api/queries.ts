@@ -4,7 +4,7 @@
  * These serialise directly to FastAPI query strings, so the mock adapter and
  * the eventual HTTP calls accept identical inputs.
  */
-import type { TurnkeyStatus } from "@/types";
+import type { ProjectStatus, TurnkeyStatus } from "@/types";
 
 export interface ProjectQuery {
   q?: string;
@@ -12,6 +12,7 @@ export interface ProjectQuery {
   city?: string;
   year?: string;
   service?: string;
+  status?: ProjectStatus;
   sort?: "newest" | "oldest" | "featured" | "az";
 }
 

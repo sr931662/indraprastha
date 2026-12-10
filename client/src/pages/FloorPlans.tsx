@@ -207,10 +207,10 @@ export default function FloorPlans() {
           <Reveal preset="fade" className="mk-note">
             <Icon name="shield-check" />
             <p>
-              <strong>Previews are deliberately incomplete.</strong> Room names, dimensions, door and
-              window detail and the electrical, plumbing and furniture layers are withheld until a
-              licence is purchased — they are not merely hidden from view. One sample room per plan is
-              shown in full so you can judge the drafting quality.
+              <strong>Previews are deliberately incomplete.</strong> Room names, dimensions, door
+              and window detail and the electrical, plumbing and furniture layers are withheld until
+              a licence is purchased — they are not merely hidden from view. One sample room per
+              plan is shown in full so you can judge the drafting quality.
             </p>
           </Reveal>
 
@@ -244,7 +244,12 @@ export default function FloorPlans() {
             />
 
             <ToolbarGroup>
-              <Button variant="ghost" size="sm" leadingIcon="sliders" onClick={() => setDrawerOpen(true)}>
+              <Button
+                variant="ghost"
+                size="sm"
+                leadingIcon="sliders"
+                onClick={() => setDrawerOpen(true)}
+              >
                 All filters {applied.length ? `(${applied.length})` : ""}
               </Button>
               <ToolbarSelect
@@ -261,7 +266,8 @@ export default function FloorPlans() {
             <ResultsCount>
               {plans.length ? (
                 <>
-                  Showing <strong>{plans.length}</strong> of {facets?.total ?? plans.length} licensed plan sets
+                  Showing <strong>{plans.length}</strong> of {facets?.total ?? plans.length}{" "}
+                  licensed plan sets
                 </>
               ) : (
                 "No plans match the current filters"
