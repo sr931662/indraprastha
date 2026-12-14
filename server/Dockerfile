@@ -50,7 +50,11 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
 
 # Migrations and the required-configuration seed run before the server starts.
 # Both are idempotent, so a restart or a rollback is safe.
-ENTRYPOINT ["/app/entrypoint.sh"]
+# Run through `sh` rather than exec'ing the script directly: a checkout made on
+# Windows (or a repo where the executable bit was never recorded) leaves the
+# file at mode 644, and the container then dies with "permission denied"
+# before it ever listens on $PORT.
+ENTRYPOINT ["sh", "/app/entrypoint.sh"]
 
 # Shell form so ${PORT} is actually expanded — the exec form passes it to
 # uvicorn as the literal string "${PORT}" and the container dies on startup.
