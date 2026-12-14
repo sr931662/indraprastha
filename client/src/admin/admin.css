@@ -1076,3 +1076,198 @@
     transform: none;
   }
 }
+
+/* ---------------------------------------------------------- grouped forms */
+/* Types the server describes in sections (projects) get one panel per
+   section instead of a single long sheet. */
+.adm-form--grouped {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+.adm-form--grouped > .adm-field {
+  padding: 22px 28px;
+  border-radius: var(--adm-r-lg);
+  background: var(--adm-card);
+  box-shadow: var(--adm-shadow-1);
+}
+
+.adm-group {
+  min-width: 0;
+  margin: 0;
+  padding: 26px 28px 28px;
+  border: 0;
+  border-radius: var(--adm-r-lg);
+  background: var(--adm-card);
+  box-shadow: var(--adm-shadow-1);
+}
+@media (max-width: 700px) {
+  .adm-group {
+    padding: 20px;
+  }
+}
+.adm-group__title {
+  float: left; /* lets the legend sit inside the panel's padding */
+  width: 100%;
+  margin: 0 0 18px;
+  padding: 0 0 12px;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  font-weight: 500;
+  color: var(--ink-deep);
+}
+.adm-group__title + * {
+  clear: both;
+}
+.adm-group__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+@media (max-width: 700px) {
+  .adm-group__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* The disclosure section is the one an editor must not skim past. */
+.adm-group--visibility {
+  background:
+    radial-gradient(600px 220px at 100% 0%, rgb(227 184 102 / 0.14), transparent 70%),
+    linear-gradient(180deg, #fffdf8, #fbf7ee);
+  box-shadow:
+    inset 0 3px 0 var(--gold),
+    var(--adm-shadow-1);
+}
+.adm-group--visibility .adm-group__title {
+  color: var(--gold-dark);
+}
+.adm-group--visibility .adm-field--inline {
+  padding: 12px 14px;
+  border: 1px solid rgb(165 125 51 / 0.2);
+  border-radius: var(--adm-r);
+  background: #fff;
+  box-shadow:
+    var(--adm-hl),
+    0 1px 2px rgb(14 31 56 / 0.06);
+}
+.adm-group__intro {
+  max-width: 78ch;
+  margin: 0 0 18px;
+  color: var(--text-2);
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+/* ----------------------------------------------------- field audience tag */
+.adm-aud {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.54rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  vertical-align: 1px;
+  white-space: nowrap;
+}
+.adm-aud[data-aud="public"] {
+  background: rgb(47 125 79 / 0.1);
+  color: var(--adm-ok);
+}
+.adm-aud[data-aud="approval"] {
+  background: rgb(165 125 51 / 0.14);
+  color: var(--gold-dark);
+}
+.adm-aud[data-aud="internal"] {
+  background: rgb(163 52 31 / 0.1);
+  color: var(--adm-danger);
+}
+.adm-field__help {
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+.adm-field__help--inline {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--font-sans);
+  letter-spacing: 0;
+  text-transform: none;
+  font-weight: 400;
+}
+.adm-field--inline {
+  align-items: flex-start;
+}
+.adm-field--inline input {
+  margin-top: 2px;
+}
+
+/* ------------------------------------------------- disclosure summary card */
+.adm-revisions {
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+}
+.adm-disclosure {
+  margin: 0 0 22px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--border);
+}
+.adm-disclosure__count {
+  margin: 0 0 12px;
+  font-size: 0.82rem;
+  color: var(--text-2);
+}
+.adm-disclosure__count strong {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  font-weight: 500;
+  color: var(--ink-deep);
+}
+.adm-disclosure__list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.adm-disclosure__list li {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+.adm-disclosure__mark {
+  width: 8px;
+  height: 8px;
+  margin-top: 5px;
+  border-radius: 50%;
+  background: #c3c8d0;
+  box-shadow: 0 0 0 3px rgb(195 200 208 / 0.3);
+}
+.adm-disclosure__list li[data-public="true"] .adm-disclosure__mark {
+  background: var(--adm-ok);
+  box-shadow: 0 0 0 3px rgb(47 125 79 / 0.18);
+}
+.adm-disclosure__label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+.adm-disclosure__reason {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+.adm-disclosure__note {
+  margin: 14px 0 0;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: var(--text-faint);
+}

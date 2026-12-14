@@ -467,6 +467,25 @@ def _load_demo() -> dict[str, Any] | None:
     return json.loads(DATA_FILE.read_text(encoding="utf-8"))
 
 
+DEMO_DISCLOSURE = {
+    "show_client_name": True,
+    "show_exact_location": True,
+    "show_testimonial": True,
+    "show_results": True,
+    "show_duration": True,
+    "show_area": True,
+    "show_documents": True,
+    "show_status": True,
+    "show_video": True,
+    "show_gallery": True,
+    "client_authorization": "granted",
+    "media_approved": True,
+    "testimonial_approved": True,
+    "location_approved": True,
+    "approval_notes": "Demonstration record: invented content, no real client.",
+}
+
+
 async def seed_demo(session: AsyncSession) -> dict[str, int]:
     """Load the demo catalogue exported from the React client.
 
@@ -528,6 +547,10 @@ async def seed_demo(session: AsyncSession) -> dict[str, int]:
             highlights=spec.get("highlights", []),
             gallery=spec.get("gallery", []),
             quote=spec.get("quote", {}),
+            # Demonstration records are invented — there is no real client to
+            # protect — so they disclose everything, to show the full layout
+            # in development. They are never served in production.
+            **DEMO_DISCLOSURE,
             **published,
         )
         project.services = [

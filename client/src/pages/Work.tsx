@@ -44,7 +44,11 @@ export default function Work() {
     "All categories",
     all.flatMap((p: CompletedProject) => [p.type, ...p.sectors]),
   );
-  const statuses = [...new Set(all.map((p) => p.status))];
+  // Only statuses the server disclosed; a project without one is never offered
+  // under a status filter.
+  const statuses = [
+    ...new Set(all.map((p) => p.status).filter((s): s is ProjectStatus => Boolean(s))),
+  ];
 
   return (
     <PageTransition>
@@ -53,7 +57,7 @@ export default function Work() {
         scene={portfolioScene(filters.type)}
         crumbs={[{ label: "Our work" }]}
         title="Work, shown as what it is."
-        lead="Every project states whether it is built, under way or still a proposal, and which part of it was ours."
+        lead="A selection of our architecture, engineering and development work — published with our clients' consent, and only what they have agreed to share."
       >
         {types.length > 2 ? (
           <div className="chips" role="group" aria-label="Filter by category">

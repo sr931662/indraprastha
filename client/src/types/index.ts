@@ -49,11 +49,7 @@ export interface Service {
 
 /* ------------------------------------------------------- completed projects */
 export type ProjectType =
-  | "Residential"
-  | "Commercial"
-  | "Institutional"
-  | "Industrial"
-  | "Renovation";
+  "Residential" | "Commercial" | "Institutional" | "Industrial" | "Renovation";
 
 export type ProjectStatus = "completed" | "ongoing" | "proposed" | "conceptual";
 
@@ -72,22 +68,33 @@ export interface ProjectQuote {
   cite: string;
 }
 
+/**
+ * A project as the public API sends it.
+ *
+ * The server decides what is disclosed: anything not approved for publication
+ * arrives empty (`""`, `[]`) or `null`, and internal fields never arrive at
+ * all. Components render what is present and must never assume a value exists.
+ */
 export interface CompletedProject {
   id: string;
   name: string;
+  /** Empty unless the client has authorised being named. */
   client: string;
+  /** The approved neighbourhood — or the exact location, once cleared. */
   location: string;
   city: string;
   type: ProjectType;
   year: number;
+  /** Empty unless area is approved for display. */
   area: string;
+  /** Empty unless duration is approved for display. */
   duration: string;
   servicesUsed: string[];
   featured: boolean;
   cover: string;
   excerpt: string;
-  /** completed | ongoing | proposed | conceptual. Always shown. */
-  status: ProjectStatus;
+  /** completed | ongoing | proposed | conceptual — or null when not disclosed. */
+  status: ProjectStatus | null;
   /** What this practice was responsible for. Empty means not yet recorded. */
   scope: string;
   sectors: string[];
@@ -101,18 +108,23 @@ export interface CompletedProject {
   architecture: string;
   engineering: string;
   execution: string;
+  /** Public summary of the brief. */
+  brief?: string;
+  /** Curated qualitative highlights. */
+  publicHighlights?: string[];
+  /** Approved results narrative. */
+  results?: string;
+  /** Approved figures, shown with results. */
   highlights: ProjectHighlight[];
   gallery: string[];
+  /** Approved public map link. */
+  mapUrl?: string | null;
   quote?: ProjectQuote | null;
 }
 
 /* ---------------------------------------------------------------- turn-key */
 export type TurnkeyStatus =
-  | "coming-soon"
-  | "planning"
-  | "under-development"
-  | "ready-to-sell"
-  | "sold-out";
+  "coming-soon" | "planning" | "under-development" | "ready-to-sell" | "sold-out";
 
 export interface SpecRow {
   k: string;

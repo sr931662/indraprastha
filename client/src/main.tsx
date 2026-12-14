@@ -21,6 +21,8 @@ import "./admin/admin.css";
 // The corporate site: shared sections, forms, tiles and inner pages. Last, so it
 // wins over the prototype stylesheets at equal specificity.
 import "./styles/corporate.css";
+// The project portfolio page.
+import "./styles/project.css";
 import { rememberOrigin } from "./lib/origin";
 
 rememberOrigin();

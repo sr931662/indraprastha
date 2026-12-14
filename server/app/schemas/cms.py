@@ -47,6 +47,8 @@ class ContentOut(BaseModel):
     scheduled_for: datetime | None = None
     updated_at: datetime | None = None
     data: dict[str, Any]
+    # Projects only: each sensitive part, whether the public site shows it, and why not.
+    disclosure: list[dict[str, Any]] | None = None
 
 
 class ScheduleRequest(BaseModel):

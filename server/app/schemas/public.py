@@ -36,6 +36,7 @@ from app.models.catalog import (
 from app.models.commerce import LicenceTierConfig
 from app.models.enums import TagKind
 from app.schemas.common import CamelModel, TrimmedModel
+from app.services import disclosure
 
 # Aliased because `BlogCard` has a field literally named `date`; that field's
 # default would otherwise shadow the class when Pydantic evaluates the annotation.
@@ -160,7 +161,14 @@ class ServicePublic(CamelModel):
 
 # ------------------------------------------------------- completed projects
 class ProjectCard(CamelModel):
-    """Listing payload. Deliberately excludes the case-study narrative."""
+    """Listing payload. Deliberately excludes the case-study narrative.
+
+    Built by `app.services.disclosure`, which blanks anything not approved for
+    publication: `client`, `area`, `duration` are empty and `status` is null
+    unless their display switch (and, for the client, their authorization) is
+    on record. `location` is the approved neighbourhood unless the exact
+    location has been cleared.
+    """
 
     id: str
     name: str
@@ -175,34 +183,14 @@ class ProjectCard(CamelModel):
     featured: bool
     cover: str
     excerpt: str
-    status: str
+    status: str | None = None
     scope: str
     sectors: list[str]
     sample: bool
 
     @classmethod
     def from_model(cls, project: Project) -> ProjectCard:
-        return cls.model_validate(
-            {
-                "id": project.slug,
-                "name": project.name,
-                "client": project.client_name,
-                "location": project.location,
-                "city": project.city,
-                "type": project.type,
-                "year": project.year,
-                "area": project.area,
-                "duration": project.duration,
-                "servicesUsed": sorted(s.name for s in (project.services or [])),
-                "featured": project.featured,
-                "cover": project.cover_url or "",
-                "excerpt": project.excerpt,
-                "status": project.status,
-                "scope": project.scope or "",
-                "sectors": project.sectors or [],
-                "sample": project.is_sample,
-            }
-        )
+        return cls.model_validate(disclosure.public_card(project))
 
 
 class ProjectPublic(ProjectCard):
@@ -212,31 +200,19 @@ class ProjectPublic(ProjectCard):
     architecture: str
     engineering: str
     execution: str
+    brief: str
+    public_highlights: list[str]
+    results: str
     highlights: list[ProjectHighlight]
     gallery: list[str]
     quote: ProjectQuote | None = None
     video: str | None = None
+    map_url: str | None = None
     documents: list[DocumentLink]
 
     @classmethod
     def from_model(cls, project: Project) -> ProjectPublic:
-        card = ProjectCard.from_model(project).model_dump(by_alias=True)
-        return cls.model_validate(
-            {
-                **card,
-                "overview": project.overview,
-                "challenge": project.challenge,
-                "approach": project.approach,
-                "architecture": project.architecture,
-                "engineering": project.engineering,
-                "execution": project.execution,
-                "highlights": project.highlights or [],
-                "gallery": project.gallery or [],
-                "quote": project.quote or None,
-                "video": project.video_url,
-                "documents": project.documents or [],
-            }
-        )
+        return cls.model_validate(disclosure.public_detail(project))
 
 
 # ----------------------------------------------------------------- turn-key

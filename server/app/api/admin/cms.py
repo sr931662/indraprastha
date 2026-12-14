@@ -42,6 +42,7 @@ from app.schemas.cms import (
 )
 from app.services import cms as svc
 from app.services.auth import record_audit
+from app.services.media_privacy import strip_metadata
 
 router = APIRouter(tags=["admin:cms"])
 
@@ -375,6 +376,10 @@ async def upload_media(
     suffix = Path(file.filename or "").suffix.lower()
     if mime not in ALLOWED_UPLOADS or suffix not in ALLOWED_UPLOADS[mime]:
         raise BusinessRuleError(f"'{suffix or file.filename}' ({mime}) is not an accepted file type.")
+
+    # GPS coordinates and camera details come off before anything is stored:
+    # a photo of a private home must not carry its address in its metadata.
+    raw = strip_metadata(raw, mime)
 
     checksum = hashlib.sha256(raw).hexdigest()
     existing = await session.execute(

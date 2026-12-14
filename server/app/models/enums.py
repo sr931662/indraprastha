@@ -50,6 +50,19 @@ class ProjectStatus(StrEnum):
     CONCEPTUAL = "conceptual"
 
 
+class ClientAuthorization(StrEnum):
+    """Whether the client has agreed to be identified with a project.
+
+    Only GRANTED unlocks the client's name. Anything else — including "we asked
+    and are waiting" — keeps it private.
+    """
+
+    NONE = "none"
+    REQUESTED = "requested"
+    GRANTED = "granted"
+    DECLINED = "declined"
+
+
 class TurnkeyStatus(StrEnum):
     COMING_SOON = "coming-soon"
     PLANNING = "planning"

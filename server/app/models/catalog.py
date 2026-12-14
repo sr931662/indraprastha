@@ -26,13 +26,14 @@ from sqlalchemy import (
     Table,
     Text,
     false,
+    text,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
 from app.core.types import GUID, JSONType, SoftDeleteMixin, TimestampMixin, UUIDMixin
 from app.models.cms import PublishableMixin, Tag
-from app.models.enums import ProjectStatus, TurnkeyStatus
+from app.models.enums import ClientAuthorization, ProjectStatus, TurnkeyStatus
 
 # ------------------------------------------------------------- associations
 project_services = Table(
@@ -153,6 +154,78 @@ class Project(UUIDMixin, TimestampMixin, SoftDeleteMixin, PublishableMixin, Base
     highlights: Mapped[list] = mapped_column(JSONType, default=list)   # [{value, label}]
     gallery: Mapped[list] = mapped_column(JSONType, default=list)      # list[str]
     quote: Mapped[dict] = mapped_column(JSONType, default=dict)        # {text, cite}
+
+    # ---- Written for the website. Shown whenever filled in: an editor typing
+    # into a field labelled "public" is the decision to publish it.
+    # A neighbourhood or district — never the street address.
+    public_location: Mapped[str] = mapped_column(String(200), default="", server_default=text("''"))
+    # A map link the client has approved; published only with location approval.
+    public_map_url: Mapped[str | None] = mapped_column(String(600), default=None)
+    # A public summary of the brief, in place of the client's own requirements.
+    public_brief: Mapped[str] = mapped_column(Text, default="", server_default=text("''"))
+    # Curated qualitative highlights: list[str].
+    public_highlights: Mapped[list | None] = mapped_column(JSONType, default=list)
+    # Outcomes and achievements; published only when results are switched on.
+    results: Mapped[str] = mapped_column(Text, default="", server_default=text("''"))
+
+    # ---- Internal only. Never serialised by any public endpoint.
+    requirements: Mapped[str] = mapped_column(Text, default="", server_default=text("''"))
+
+    # ---- Disclosure. Publishing a project does not publish everything in it:
+    # each sensitive part needs its own switch, and some also need the approval
+    # below. All default to hidden, so adding these columns hid nothing that
+    # was not already at risk and revealed nothing new.
+    # See app/services/disclosure.py for the rules.
+    show_client_name: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default=false(), nullable=False
+    )
+    show_exact_location: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default=false(), nullable=False
+    )
+    show_testimonial: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default=false(), nullable=False
+    )
+    show_results: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default=false(), nullable=False
+    )
+    show_duration: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default=false(), nullable=False
+    )
+    show_area: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default=false(), nullable=False
+    )
+    show_documents: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default=false(), nullable=False
+    )
+    show_status: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default=false(), nullable=False
+    )
+    show_video: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default=false(), nullable=False
+    )
+    show_gallery: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default=false(), nullable=False
+    )
+
+    # ---- Approval record: what the client actually agreed to.
+    # none | requested | granted | declined
+    client_authorization: Mapped[str] = mapped_column(
+        String(20),
+        default=ClientAuthorization.NONE,
+        server_default=ClientAuthorization.NONE.value,
+        nullable=False,
+    )
+    media_approved: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default=false(), nullable=False
+    )
+    testimonial_approved: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default=false(), nullable=False
+    )
+    location_approved: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default=false(), nullable=False
+    )
+    # Who agreed, when, and how (email, signed release…). Internal only.
+    approval_notes: Mapped[str] = mapped_column(Text, default="", server_default=text("''"))
 
     services: Mapped[list[Service]] = relationship(
         secondary=project_services, back_populates="projects", lazy="selectin"

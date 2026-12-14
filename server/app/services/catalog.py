@@ -11,7 +11,7 @@ from collections.abc import Sequence
 from datetime import date
 from typing import Any
 
-from sqlalchemy import Select, func, or_, select
+from sqlalchemy import Select, and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
@@ -27,7 +27,8 @@ from app.models.catalog import (
     turnkey_tags,
 )
 from app.models.cms import Tag
-from app.models.enums import PublishState, TagKind, TurnkeyStatus
+from app.models.enums import ClientAuthorization, PublishState, TagKind, TurnkeyStatus
+from app.services import disclosure
 
 # Sort weight for turn-key status: available stock first, sold out last.
 STATUS_ORDER = {
@@ -95,17 +96,29 @@ async def list_projects(
     if service:
         query = query.join(project_services).join(Service).where(Service.name == service)
     if status:
-        query = query.where(Project.status == status)
+        # A hidden status must not be discoverable by filtering on it.
+        query = query.where(Project.status == status, Project.show_status.is_(True))
     if q:
         term = _like(q)
+        # Only text a visitor could already read is searchable. Matching on a
+        # private client name or address would confirm it to anyone who guessed.
         query = query.where(
             or_(
                 func.lower(Project.name).like(term),
                 func.lower(Project.city).like(term),
-                func.lower(Project.location).like(term),
+                func.lower(Project.public_location).like(term),
                 func.lower(Project.excerpt).like(term),
-                func.lower(Project.client_name).like(term),
                 func.lower(Project.type).like(term),
+                and_(
+                    Project.show_exact_location.is_(True),
+                    Project.location_approved.is_(True),
+                    func.lower(Project.location).like(term),
+                ),
+                and_(
+                    Project.show_client_name.is_(True),
+                    Project.client_authorization == ClientAuthorization.GRANTED,
+                    func.lower(Project.client_name).like(term),
+                ),
             )
         )
 
@@ -420,7 +433,10 @@ async def site_facets(session: AsyncSession) -> dict[str, Any]:
         published(select(func.count()).select_from(Project), Project)
     )
     area_sum = await session.execute(
-        published(select(func.coalesce(func.sum(Project.area_sqft), 0)), Project)
+        # Only areas approved for display count towards the public total.
+        published(select(func.coalesce(func.sum(Project.area_sqft), 0)), Project).where(
+            Project.show_area.is_(True)
+        )
     )
     service_names = await session.execute(
         published(
@@ -589,8 +605,15 @@ async def search(
             project,
             project.name,
             project.excerpt,
-            " ".join([project.name, project.city, project.location, project.overview or ""]),
-            project.cover_url,
+            " ".join(
+                [
+                    project.name,
+                    project.city,
+                    disclosure.public_location(project),
+                    project.overview or "",
+                ]
+            ),
+            disclosure.safe_public_url(project.cover_url),
         )
 
     for tk in await list_turnkey(session):

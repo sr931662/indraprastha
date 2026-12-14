@@ -367,6 +367,15 @@ def apply_data(entity: Any, data: dict[str, Any], model: Any) -> dict[str, Any]:
             f"Unknown or read-only field(s): {', '.join(sorted(unknown))}"
         )
 
+    entity_type = next((k for k, v in PUBLISHABLE_TYPES.items() if v == model.__name__), None)
+    choices = FIELD_OPTIONS.get(entity_type or "", {})
+    for key, value in data.items():
+        if key in choices and value not in {v for v, _ in choices[key]}:
+            raise ValidationError(
+                f"'{value}' is not an accepted value.",
+                field_errors={key: "Choose one of the listed options."},
+            )
+
     for key, value in data.items():
         if key in allowed:
             setattr(entity, key, _coerce(value, entity.__table__.columns[key], field=key))
@@ -472,7 +481,17 @@ def serialise(entity: Any, entity_type: str) -> dict[str, Any]:
         "scheduled_for": getattr(entity, "scheduled_for", None),
         "updated_at": getattr(entity, "updated_at", None),
         "data": snapshot_of(entity),
+        "disclosure": _disclosure_for(entity, entity_type),
     }
+
+
+def _disclosure_for(entity: Any, entity_type: str) -> list[dict[str, Any]] | None:
+    """What of this record the public site currently shows, and why not."""
+    if entity_type != "project":
+        return None
+    from app.services.disclosure import disclosure_report
+
+    return disclosure_report(entity)
 
 
 # ------------------------------------------------------- field introspection
@@ -508,6 +527,205 @@ _CONTROL_BY_NAME = {
 }
 
 
+# Editorial metadata for the project form: which section a field belongs to,
+# what to call it, and — most importantly — who can see it. `audience` is one of
+#   public    shown on the website whenever filled in
+#   approval  shown only when its display switch, and any approval it needs,
+#             are on record (see app/services/disclosure.py)
+#   internal  never leaves the console
+#   control   a switch or approval that governs the above
+VISIBILITY_GROUP = "Public Visibility & Client Approval"
+
+PROJECT_GROUPS = [
+    "Identity",
+    "Public story",
+    "Place",
+    "Figures & status",
+    "Media",
+    "Client & testimonial",
+    VISIBILITY_GROUP,
+    "Internal only",
+    "Scheduling",
+]
+
+_P = "public"
+_A = "approval"
+_I = "internal"
+_C = "control"
+
+PROJECT_FIELDS: dict[str, tuple[str, str, str, str]] = {
+    # name: (group, label, audience, help)
+    "name": ("Identity", "Project name", _P, ""),
+    "slug": ("Identity", "URL slug", _P, "Used in the page address only; never shown as text."),
+    "type": ("Identity", "Property / project type", _P, "e.g. Residential, Commercial."),
+    "sectors": ("Identity", "Sectors", _P, 'JSON list, e.g. ["Healthcare", "Corporate"].'),
+    "year": ("Identity", "Completion year", _P, ""),
+    "featured": (
+        "Identity",
+        "Featured placement",
+        _C,
+        "Only moves the project up in featured lists. It approves no disclosure.",
+    ),
+    "is_sample": (
+        "Identity",
+        "Sample / concept record",
+        _C,
+        "Demonstration content. Labelled as a sample and never shown in production.",
+    ),
+    "excerpt": ("Public story", "Short description", _P, "One or two sentences for cards and the page intro."),
+    "overview": ("Public story", "Project overview", _P, ""),
+    "public_brief": (
+        "Public story",
+        "Brief (public summary)",
+        _P,
+        "A public summary of what was asked for. Never paste the client's own requirements here.",
+    ),
+    "challenge": (
+        "Public story",
+        "Design challenge",
+        _P,
+        "Describe the design or site challenge at a high level — no private business details.",
+    ),
+    "architecture": ("Public story", "Architecture & design philosophy", _P, ""),
+    "approach": ("Public story", "Project approach", _P, ""),
+    "engineering": ("Public story", "Engineering", _P, ""),
+    "execution": ("Public story", "Execution", _P, ""),
+    "scope": ("Public story", "Scope of work", _P, "What this practice was responsible for, in plain words."),
+    "public_highlights": (
+        "Public story",
+        "Project highlights",
+        _P,
+        'JSON list of short phrases, e.g. ["Naturally ventilated courtyard"].',
+    ),
+    "city": ("Place", "City", _P, "Always shown."),
+    "public_location": (
+        "Place",
+        "Neighbourhood / area (public)",
+        _P,
+        "A district or locality — never a street address.",
+    ),
+    "location": (
+        "Place",
+        "Exact location",
+        _A,
+        "Shown only with 'Display exact location' AND location approval.",
+    ),
+    "public_map_url": (
+        "Place",
+        "Approved public map link",
+        _A,
+        "Shown only with location approval. Use a link the client agreed to.",
+    ),
+    "area": ("Figures & status", "Project area", _A, "e.g. '12,000 sq ft'. Needs 'Display project area'."),
+    "area_sqft": ("Figures & status", "Area (sq ft, number)", _A, "Used for totals; needs 'Display project area'."),
+    "duration": ("Figures & status", "Project duration", _A, "Needs 'Display project duration'."),
+    "status": (
+        "Figures & status",
+        "Project status",
+        _A,
+        "completed | ongoing | proposed | conceptual. Separate from publishing. Needs 'Display project status'.",
+    ),
+    "results": (
+        "Figures & status",
+        "Results & achievements",
+        _A,
+        "Needs 'Display project results'. No confidential financial or commercial figures.",
+    ),
+    "highlights": (
+        "Figures & status",
+        "Key figures",
+        _A,
+        'JSON list of {"value", "label"}. Shown with results.',
+    ),
+    "cover_url": ("Media", "Cover image", _P, "The project's public face on cards and the page hero."),
+    "gallery": (
+        "Media",
+        "Gallery",
+        _A,
+        "JSON list of image URLs. Needs 'Display gallery' AND media approval.",
+    ),
+    "video_url": (
+        "Media",
+        "Walkthrough video",
+        _A,
+        "Public video link only. Needs 'Display video' AND media approval.",
+    ),
+    "documents": (
+        "Media",
+        "Public documents",
+        _A,
+        'JSON list of {"title", "url"}. Only brochures or public assets — never contracts, '
+        "drawings, estimates or legal papers. Protected files are always refused.",
+    ),
+    "client_name": (
+        "Client & testimonial",
+        "Client name",
+        _A,
+        "Needs 'Display client name' AND client authorization = granted.",
+    ),
+    "quote": (
+        "Client & testimonial",
+        "Client testimonial",
+        _A,
+        'JSON {"text", "cite"}. Needs \'Display testimonial\' AND testimonial approval. '
+        "Use the client's own words only.",
+    ),
+    "show_client_name": (VISIBILITY_GROUP, "Display client name", _C, ""),
+    "show_exact_location": (VISIBILITY_GROUP, "Display exact location", _C, ""),
+    "show_testimonial": (VISIBILITY_GROUP, "Display client testimonial", _C, ""),
+    "show_results": (VISIBILITY_GROUP, "Display project results", _C, ""),
+    "show_duration": (VISIBILITY_GROUP, "Display project duration", _C, ""),
+    "show_area": (VISIBILITY_GROUP, "Display project area", _C, ""),
+    "show_documents": (VISIBILITY_GROUP, "Display project documents", _C, ""),
+    "show_status": (VISIBILITY_GROUP, "Display project status", _C, ""),
+    "show_video": (VISIBILITY_GROUP, "Display video", _C, ""),
+    "show_gallery": (VISIBILITY_GROUP, "Display project gallery", _C, ""),
+    "client_authorization": (
+        VISIBILITY_GROUP,
+        "Client authorization",
+        _C,
+        "Only 'granted' allows the client to be named.",
+    ),
+    "media_approved": (VISIBILITY_GROUP, "Media publication approved", _C, "Photographs and video."),
+    "testimonial_approved": (VISIBILITY_GROUP, "Testimonial approved", _C, ""),
+    "location_approved": (VISIBILITY_GROUP, "Location disclosure approved", _C, ""),
+    "approval_notes": (
+        VISIBILITY_GROUP,
+        "Approval record / notes",
+        _I,
+        "Who agreed, when and how (email, signed release). Never published.",
+    ),
+    "requirements": (
+        "Internal only",
+        "Client requirements (confidential)",
+        _I,
+        "The original brief. Never published — write the public version in 'Brief'.",
+    ),
+    "unpublish_at": ("Scheduling", "Unpublish at", _C, ""),
+}
+
+FIELD_META: dict[str, dict[str, tuple[str, str, str, str]]] = {"project": PROJECT_FIELDS}
+GROUP_ORDER: dict[str, list[str]] = {"project": PROJECT_GROUPS}
+
+# Select controls: (value, label).
+FIELD_OPTIONS: dict[str, dict[str, list[tuple[str, str]]]] = {
+    "project": {
+        "client_authorization": [
+            ("none", "Not requested"),
+            ("requested", "Requested — awaiting reply"),
+            ("granted", "Granted"),
+            ("declined", "Declined"),
+        ],
+        "status": [
+            ("completed", "Completed"),
+            ("ongoing", "Ongoing"),
+            ("proposed", "Proposed"),
+            ("conceptual", "Conceptual"),
+        ],
+    }
+}
+
+
 def describe(entity_type: str) -> dict[str, Any]:
     """Describe a content type's editable fields for the admin UI.
 
@@ -528,28 +746,53 @@ def describe(entity_type: str) -> dict[str, Any]:
         type_name = type(column.type).__name__
         control = _CONTROL_BY_NAME.get(column.name) or _CONTROL_BY_TYPE.get(type_name, "text")
 
-        fields.append(
-            {
-                "name": column.name,
-                "control": control,
-                "required": not column.nullable and column.default is None,
-                "maxLength": getattr(column.type, "length", None),
-                # A foreign key is shown as a reference, not a free-text id.
-                "reference": next(
-                    (fk.column.table.name for fk in column.foreign_keys), None
-                ),
-            }
-        )
+        options = FIELD_OPTIONS.get(entity_type, {}).get(column.name)
+        if options:
+            control = "select"
 
-    # Title first, then the rest alphabetically: an editor opening a form wants
-    # the field that names the thing at the top, not `area_sqft`.
-    lead = [f for f in fields if f["name"] in {"name", "title", "slug"}]
-    rest = sorted((f for f in fields if f not in lead), key=lambda f: f["name"])
+        entry: dict[str, Any] = {
+            "name": column.name,
+            "control": control,
+            "required": not column.nullable and column.default is None,
+            "maxLength": getattr(column.type, "length", None),
+            # A foreign key is shown as a reference, not a free-text id.
+            "reference": next((fk.column.table.name for fk in column.foreign_keys), None),
+        }
+        if options:
+            entry["options"] = [{"value": v, "label": label} for v, label in options]
+
+        meta = FIELD_META.get(entity_type, {}).get(column.name)
+        if meta:
+            group, label, audience, help_text = meta
+            entry.update(group=group, label=label, audience=audience, help=help_text or None)
+        fields.append(entry)
+
+    groups = GROUP_ORDER.get(entity_type)
+    if groups:
+        # Grouped types follow the editorial order declared above; a column
+        # nobody has described yet still appears, at the end, under "Other".
+        order = list(FIELD_META[entity_type])
+        for field in fields:
+            field.setdefault("group", "Other")
+
+        def rank(field: dict[str, Any]) -> tuple[int, int, str]:
+            group = field["group"]
+            g = groups.index(group) if group in groups else len(groups)
+            f = order.index(field["name"]) if field["name"] in order else len(order)
+            return (g, f, field["name"])
+
+        ordered = sorted(fields, key=rank)
+    else:
+        # Title first, then the rest alphabetically: an editor opening a form
+        # wants the field that names the thing at the top, not `area_sqft`.
+        lead = [f for f in fields if f["name"] in {"name", "title", "slug"}]
+        ordered = lead + sorted((f for f in fields if f not in lead), key=lambda f: f["name"])
 
     return {
         "entityType": entity_type,
         "label": PUBLISHABLE_TYPES[entity_type],
-        "fields": lead + rest,
+        "fields": ordered,
+        "groups": groups,
     }
 
 

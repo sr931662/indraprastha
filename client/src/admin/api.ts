@@ -127,13 +127,13 @@ function toAdminError(error: unknown): ApiError {
 
 /* -------------------------------------------------------------------------- */
 
-const get = async <T,>(url: string, config?: AxiosRequestConfig): Promise<T> =>
+const get = async <T>(url: string, config?: AxiosRequestConfig): Promise<T> =>
   (await adminHttp.get<T>(url, config)).data;
-const post = async <T,>(url: string, body?: unknown, config?: AxiosRequestConfig): Promise<T> =>
+const post = async <T>(url: string, body?: unknown, config?: AxiosRequestConfig): Promise<T> =>
   (await adminHttp.post<T>(url, body, config)).data;
-const patch = async <T,>(url: string, body?: unknown): Promise<T> =>
+const patch = async <T>(url: string, body?: unknown): Promise<T> =>
   (await adminHttp.patch<T>(url, body)).data;
-const put = async <T,>(url: string, body?: unknown): Promise<T> =>
+const put = async <T>(url: string, body?: unknown): Promise<T> =>
   (await adminHttp.put<T>(url, body)).data;
 const del = async (url: string): Promise<void> => {
   await adminHttp.delete(url);
@@ -155,16 +155,38 @@ export interface ContentField {
     | "json"
     | "blocks"
     | "image"
+    | "select"
     | "id";
   required: boolean;
   maxLength: number | null;
   reference: string | null;
+  /** Editorial metadata, where the server describes the type in detail. */
+  group?: string;
+  label?: string;
+  help?: string | null;
+  /** public | approval | internal | control — who can see this field. */
+  audience?: "public" | "approval" | "internal" | "control";
+  options?: { value: string; label: string }[];
 }
 
 export interface ContentType {
   entityType: string;
   label: string;
   fields: ContentField[];
+  /** Section order, for types whose form is grouped. */
+  groups?: string[] | null;
+}
+
+/** One sensitive part of a project, and whether the public site shows it. */
+export interface DisclosureRow {
+  key: string;
+  label: string;
+  switch: string;
+  switchOn: boolean;
+  approvalRequired: string | null;
+  approved: boolean;
+  public: boolean;
+  reason: string;
 }
 
 export interface ContentRecord {
@@ -178,6 +200,7 @@ export interface ContentRecord {
   scheduled_for: string | null;
   updated_at: string | null;
   data: Record<string, unknown>;
+  disclosure?: DisclosureRow[] | null;
 }
 
 export interface Revision {
@@ -223,8 +246,7 @@ export const adminApi = {
         email,
         password,
       }),
-    me: () =>
-      get<{ user: AdminMe; permissions: string[] }>("/admin/auth/me"),
+    me: () => get<{ user: AdminMe; permissions: string[] }>("/admin/auth/me"),
     logout: () => post<void>("/admin/auth/logout"),
   },
 

@@ -27,7 +27,13 @@ export function ProjectStatusTag({ status, year }: { status: ProjectStatus; year
 
 const facts = (...parts: (string | undefined)[]) => parts.filter(Boolean).join(", ");
 
+/**
+ * A portfolio card: image, name, and the facts every project may show — city,
+ * type, sector, year. Status and area appear only when the server sends them,
+ * which it does only once they are approved for display.
+ */
 export function ProjectTile({ project }: { project: CompletedProject }) {
+  const sector = project.sectors.find((s) => s !== project.type);
   return (
     <article className="tile">
       <Link to={`/work/${project.id}`}>
@@ -38,14 +44,12 @@ export function ProjectTile({ project }: { project: CompletedProject }) {
           {project.sample ? <SampleTag /> : null}
         </span>
         <span className="tile__caption">
-          <ProjectStatusTag status={project.status} year={project.year} />
+          {project.status ? <ProjectStatusTag status={project.status} year={project.year} /> : null}
           <span className="tile__name">{project.name}</span>
-          <span className="tile__meta">{facts(project.type, project.city, project.area)}</span>
-          {project.scope ? (
-            <span className="tile__scope">Our scope: {project.scope}</span>
-          ) : (
-            <span className="tile__scope">{project.servicesUsed.join(", ")}</span>
-          )}
+          <span className="tile__meta">{facts(project.type, sector)}</span>
+          <span className="tile__scope">
+            {facts(project.city, project.year ? String(project.year) : undefined, project.area)}
+          </span>
         </span>
       </Link>
     </article>

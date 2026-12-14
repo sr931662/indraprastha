@@ -8,6 +8,10 @@ import type { ContentField } from "./api";
  * alternative — a hand-written form per content type — fails silently: the
  * field simply never shows up, and nobody notices until an editor asks why they
  * cannot set it.
+ *
+ * Where the server describes a field in detail (projects do), its label, help
+ * text and audience are shown: an editor should never have to guess whether
+ * what they are typing will appear on the public website.
  */
 
 interface FieldProps {
@@ -38,10 +42,31 @@ function asJson(value: unknown): string {
   }
 }
 
+const AUDIENCE_LABEL: Record<string, string> = {
+  public: "Public",
+  approval: "Needs approval",
+  internal: "Internal only",
+};
+
+/** Who can see this field once the record is published. */
+function Audience({ audience }: { audience?: ContentField["audience"] }) {
+  if (!audience || !AUDIENCE_LABEL[audience]) return null;
+  return (
+    <span className="adm-aud" data-aud={audience}>
+      {AUDIENCE_LABEL[audience]}
+    </span>
+  );
+}
+
+function Help({ field }: { field: ContentField }) {
+  return field.help ? <span className="adm-field__help">{field.help}</span> : null;
+}
+
 export function Field({ field, value, onChange, error }: FieldProps) {
   const id = `field-${field.name}`;
-  const label = labelFor(field.name);
+  const label = field.label ?? labelFor(field.name);
   const set = (next: unknown) => onChange(field.name, next);
+  const errorText = error ? <span className="adm-field__error">{error}</span> : null;
 
   // Identifiers and foreign keys are shown read-only. Letting an editor type a
   // raw UUID invites a broken reference the form cannot validate; wiring real
@@ -69,7 +94,35 @@ export function Field({ field, value, onChange, error }: FieldProps) {
         />
         <label className="adm-field__label" htmlFor={id}>
           {label}
+          <Audience audience={field.audience} />
+          {field.help ? (
+            <span className="adm-field__help adm-field__help--inline">{field.help}</span>
+          ) : null}
         </label>
+      </div>
+    );
+  }
+
+  if (field.control === "select") {
+    const current = asText(value);
+    const known = field.options?.some((option) => option.value === current);
+    return (
+      <div className="adm-field">
+        <label className="adm-field__label" htmlFor={id}>
+          {label}
+          <Audience audience={field.audience} />
+        </label>
+        <select id={id} value={current} onChange={(event) => set(event.target.value)}>
+          {/* A stored value the options do not list is shown, not silently replaced. */}
+          {!known ? <option value={current}>{current || "—"}</option> : null}
+          {field.options?.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+        <Help field={field} />
+        {errorText}
       </div>
     );
   }
@@ -79,6 +132,7 @@ export function Field({ field, value, onChange, error }: FieldProps) {
       <div className="adm-field">
         <label className="adm-field__label" htmlFor={id}>
           {label}
+          <Audience audience={field.audience} />
           {field.required ? <span className="adm-field__req">required</span> : null}
         </label>
         <input
@@ -92,7 +146,8 @@ export function Field({ field, value, onChange, error }: FieldProps) {
             set(event.target.value === "" ? null : Number(event.target.value))
           }
         />
-        {error ? <span className="adm-field__error">{error}</span> : null}
+        <Help field={field} />
+        {errorText}
       </div>
     );
   }
@@ -104,6 +159,7 @@ export function Field({ field, value, onChange, error }: FieldProps) {
       <div className="adm-field">
         <label className="adm-field__label" htmlFor={id}>
           {label}
+          <Audience audience={field.audience} />
         </label>
         <input
           id={id}
@@ -111,7 +167,8 @@ export function Field({ field, value, onChange, error }: FieldProps) {
           value={raw ? raw.slice(0, type === "date" ? 10 : 16) : ""}
           onChange={(event) => set(event.target.value || null)}
         />
-        {error ? <span className="adm-field__error">{error}</span> : null}
+        <Help field={field} />
+        {errorText}
       </div>
     );
   }
@@ -121,9 +178,12 @@ export function Field({ field, value, onChange, error }: FieldProps) {
       <div className="adm-field adm-field--wide">
         <label className="adm-field__label" htmlFor={id}>
           {label}
-          <span className="adm-field__hint">
-            {field.control === "blocks" ? " — array of {type, text}" : " — JSON"}
-          </span>
+          <Audience audience={field.audience} />
+          {field.help ? null : (
+            <span className="adm-field__hint">
+              {field.control === "blocks" ? " — array of {type, text}" : " — JSON"}
+            </span>
+          )}
         </label>
         <textarea
           id={id}
@@ -143,7 +203,8 @@ export function Field({ field, value, onChange, error }: FieldProps) {
             }
           }}
         />
-        {error ? <span className="adm-field__error">{error}</span> : null}
+        <Help field={field} />
+        {errorText}
       </div>
     );
   }
@@ -153,6 +214,7 @@ export function Field({ field, value, onChange, error }: FieldProps) {
       <div className="adm-field adm-field--wide">
         <label className="adm-field__label" htmlFor={id}>
           {label}
+          <Audience audience={field.audience} />
           {field.required ? <span className="adm-field__req">required</span> : null}
         </label>
         <textarea
@@ -163,7 +225,8 @@ export function Field({ field, value, onChange, error }: FieldProps) {
           maxLength={field.maxLength ?? undefined}
           onChange={(event) => set(event.target.value)}
         />
-        {error ? <span className="adm-field__error">{error}</span> : null}
+        <Help field={field} />
+        {errorText}
       </div>
     );
   }
@@ -174,13 +237,13 @@ export function Field({ field, value, onChange, error }: FieldProps) {
       <div className="adm-field adm-field--wide">
         <label className="adm-field__label" htmlFor={id}>
           {label}
+          <Audience audience={field.audience} />
           <span className="adm-field__hint"> — paste a URL, or copy one from Media</span>
         </label>
         <input id={id} type="url" value={url} onChange={(event) => set(event.target.value)} />
-        {url ? (
-          <img className="adm-field__preview" src={url} alt="" loading="lazy" />
-        ) : null}
-        {error ? <span className="adm-field__error">{error}</span> : null}
+        <Help field={field} />
+        {url ? <img className="adm-field__preview" src={url} alt="" loading="lazy" /> : null}
+        {errorText}
       </div>
     );
   }
@@ -190,6 +253,7 @@ export function Field({ field, value, onChange, error }: FieldProps) {
     <div className="adm-field">
       <label className="adm-field__label" htmlFor={id}>
         {label}
+        <Audience audience={field.audience} />
         {field.required ? <span className="adm-field__req">required</span> : null}
         {field.control === "slug" ? (
           <span className="adm-field__hint"> — leave blank to generate from the title</span>
@@ -203,7 +267,8 @@ export function Field({ field, value, onChange, error }: FieldProps) {
         maxLength={field.maxLength ?? undefined}
         onChange={(event) => set(event.target.value)}
       />
-      {error ? <span className="adm-field__error">{error}</span> : null}
+      <Help field={field} />
+      {errorText}
     </div>
   );
 }

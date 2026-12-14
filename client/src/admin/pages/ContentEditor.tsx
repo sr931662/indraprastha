@@ -4,7 +4,13 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { ApiError } from "@/lib/http";
 import { Field } from "../Field";
-import { adminApi, type ContentRecord, type Revision } from "../api";
+import {
+  adminApi,
+  type ContentField,
+  type ContentRecord,
+  type DisclosureRow,
+  type Revision,
+} from "../api";
 import { useCan } from "../auth";
 
 /**
@@ -19,11 +25,66 @@ import { useCan } from "../auth";
  * PATCH quietly bypass that.
  */
 
+const VISIBILITY_GROUP = "Public Visibility & Client Approval";
+
+/** Fields in the server's section order; anything undescribed goes last. */
+function groupFields(fields: ContentField[], groups: string[]): [string, ContentField[]][] {
+  const sections = new Map<string, ContentField[]>(groups.map((g) => [g, []]));
+  for (const field of fields) {
+    const key = field.group ?? "Other";
+    if (!sections.has(key)) sections.set(key, []);
+    sections.get(key)!.push(field);
+  }
+  return [...sections].filter(([, items]) => items.length > 0);
+}
+
+/**
+ * What the public site shows of this project right now, and why not.
+ *
+ * Computed by the server from the saved record — the same rules the public API
+ * applies — so the console cannot disagree with the website.
+ */
+function DisclosureSummary({ rows, dirty }: { rows: DisclosureRow[]; dirty: boolean }) {
+  const shown = rows.filter((row) => row.public).length;
+  return (
+    <section className="adm-disclosure" aria-labelledby="disclosure-title">
+      <h2 id="disclosure-title" className="adm-revisions__title">
+        On the public site
+      </h2>
+      <p className="adm-disclosure__count">
+        <strong>{shown}</strong> of {rows.length} sensitive parts disclosed
+      </p>
+      <ul className="adm-disclosure__list">
+        {rows.map((row) => (
+          <li key={row.key} data-public={row.public}>
+            <span className="adm-disclosure__mark" aria-hidden="true" />
+            <span>
+              <span className="adm-disclosure__label">{row.label}</span>
+              <span className="adm-disclosure__reason">
+                {row.public ? "Shown publicly" : row.reason}
+              </span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p className="adm-disclosure__note">
+        {dirty
+          ? "Reflects the last save. Save to update."
+          : "Publishing never discloses these on its own — each needs its switch, and some need approval."}
+      </p>
+    </section>
+  );
+}
+
 function stateLabel(state: string): string {
   return (
-    { draft: "Draft", in_review: "In review", scheduled: "Scheduled", published: "Published", archived: "Archived" }[
-      state
-    ] ?? state
+    {
+      draft: "Draft",
+      in_review: "In review",
+      scheduled: "Scheduled",
+      published: "Published",
+      archived: "Archived",
+    }[state] ?? state
   );
 }
 
@@ -79,6 +140,8 @@ export default function ContentEditor() {
   }, [id, record.data?.version]);
 
   const fields = type.data?.fields ?? [];
+  const sections = type.data?.groups ? groupFields(fields, type.data.groups) : null;
+  const disclosure = record.data?.disclosure ?? null;
 
   /** A field named `__error__x` is the JSON control reporting a parse failure. */
   function handleChange(name: string, value: unknown) {
@@ -238,16 +301,47 @@ export default function ContentEditor() {
       */}
       {fields.length > 0 && (isNew || record.data) ? (
         <div className="adm-editor">
-          <form className="adm-form" onSubmit={(event) => event.preventDefault()}>
-            {fields.map((field) => (
-              <Field
-                key={field.name}
-                field={field}
-                value={draft[field.name]}
-                onChange={handleChange}
-                error={errors[field.name]}
-              />
-            ))}
+          <form
+            className={`adm-form${sections ? " adm-form--grouped" : ""}`}
+            onSubmit={(event) => event.preventDefault()}
+          >
+            {sections
+              ? sections.map(([group, items]) => (
+                  <fieldset
+                    key={group}
+                    className={`adm-group${group === VISIBILITY_GROUP ? " adm-group--visibility" : ""}`}
+                  >
+                    <legend className="adm-group__title">{group}</legend>
+                    {group === VISIBILITY_GROUP ? (
+                      <p className="adm-group__intro">
+                        Publishing a project does not disclose everything in it. Each sensitive part
+                        stays hidden until its display switch is on — and the client&rsquo;s name,
+                        exact location, testimonial, photographs and video also need the
+                        client&rsquo;s approval recorded here. Featured and Publish approve nothing.
+                      </p>
+                    ) : null}
+                    <div className="adm-group__grid">
+                      {items.map((field) => (
+                        <Field
+                          key={field.name}
+                          field={field}
+                          value={draft[field.name]}
+                          onChange={handleChange}
+                          error={errors[field.name]}
+                        />
+                      ))}
+                    </div>
+                  </fieldset>
+                ))
+              : fields.map((field) => (
+                  <Field
+                    key={field.name}
+                    field={field}
+                    value={draft[field.name]}
+                    onChange={handleChange}
+                    error={errors[field.name]}
+                  />
+                ))}
 
             {!isNew ? (
               <div className="adm-field adm-field--wide">
@@ -268,6 +362,7 @@ export default function ContentEditor() {
 
           {!isNew ? (
             <aside className="adm-revisions">
+              {disclosure ? <DisclosureSummary rows={disclosure} dirty={dirty} /> : null}
               <h2 className="adm-revisions__title">History</h2>
               {revisions.data?.length ? (
                 <ol className="adm-revisions__list">
@@ -275,7 +370,9 @@ export default function ContentEditor() {
                     <li key={revision.id} className="adm-revision">
                       <div className="adm-revision__row">
                         <span className="adm-mono">v{revision.version}</span>
-                        {revision.is_current ? <span className="adm-revision__now">current</span> : null}
+                        {revision.is_current ? (
+                          <span className="adm-revision__now">current</span>
+                        ) : null}
                       </div>
                       <p className="adm-revision__summary">
                         {revision.change_summary ?? "No summary"}

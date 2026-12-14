@@ -6,6 +6,8 @@
     python -m app.cli seed --demo      also load the demo catalogue
     python -m app.cli createsuperuser  add an administrator interactively
     python -m app.cli check            validate configuration and connectivity
+    python -m app.cli strip-media-metadata [--apply]
+                                       remove GPS/camera data from stored images
     python -m app.cli routes           list every registered endpoint
 
 Real deployments run migrations with Alembic; `init-db` exists so a test or a
@@ -163,6 +165,37 @@ async def cmd_check(_: argparse.Namespace) -> int:
     return 0 if ok else 1
 
 
+async def cmd_strip_media(args: argparse.Namespace) -> int:
+    """Remove GPS/camera metadata from images uploaded before uploads did it.
+
+    Dry run by default: it reports what it would change. Pass --apply to
+    rewrite the files. Pixels are never re-encoded. The stored checksum is left
+    alone — it only de-duplicates uploads, and a stale one means at worst that
+    re-uploading the original stores a second, clean copy.
+    """
+    from app.services.media_privacy import strip_metadata
+
+    types = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}
+    changed = scanned = 0
+    for path in sorted(settings.media_root.rglob("*")):
+        mime = types.get(path.suffix.lower())
+        if not mime or not path.is_file():
+            continue
+        scanned += 1
+        original = path.read_bytes()
+        cleaned = strip_metadata(original, mime)
+        if cleaned != original:
+            changed += 1
+            print(f"{'cleaned' if args.apply else 'would clean'}  {path.relative_to(settings.media_root)}")
+            if args.apply:
+                path.write_bytes(cleaned)
+
+    print(f"\n{scanned} images scanned, {changed} {'cleaned' if args.apply else 'carry metadata'}.")
+    if changed and not args.apply:
+        print("Run again with --apply to rewrite them.")
+    return 0
+
+
 async def cmd_routes(_: argparse.Namespace) -> int:
     from app.main import app
 
@@ -184,6 +217,7 @@ COMMANDS = {
     "seed": cmd_seed,
     "createsuperuser": cmd_create_superuser,
     "check": cmd_check,
+    "strip-media-metadata": cmd_strip_media,
     "routes": cmd_routes,
 }
 
@@ -206,6 +240,10 @@ def main() -> int:
     superuser.add_argument("--password")
 
     subparsers.add_parser("check", help="Validate configuration and connectivity")
+    strip = subparsers.add_parser(
+        "strip-media-metadata", help="Remove GPS/camera metadata from stored images"
+    )
+    strip.add_argument("--apply", action="store_true", help="Rewrite files (default: dry run)")
     subparsers.add_parser("routes", help="List every endpoint")
 
     args = parser.parse_args()
