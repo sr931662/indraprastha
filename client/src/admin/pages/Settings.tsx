@@ -71,9 +71,7 @@ export default function AdminSettings() {
             {rows.map((setting) => {
               const current =
                 edited[setting.key] ??
-                (typeof setting.value === "string"
-                  ? setting.value
-                  : JSON.stringify(setting.value));
+                (typeof setting.value === "string" ? setting.value : JSON.stringify(setting.value));
 
               return (
                 <div key={setting.key} className="adm-field adm-field--wide">

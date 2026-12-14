@@ -482,7 +482,16 @@ def serialise(entity: Any, entity_type: str) -> dict[str, Any]:
         "updated_at": getattr(entity, "updated_at", None),
         "data": snapshot_of(entity),
         "disclosure": _disclosure_for(entity, entity_type),
+        "completeness": _completeness_for(entity, entity_type),
     }
+
+
+def _completeness_for(entity: Any, entity_type: str) -> dict[str, Any] | None:
+    if entity_type != "project":
+        return None
+    from app.services.project_quality import completeness
+
+    return completeness(entity)
 
 
 def _disclosure_for(entity: Any, entity_type: str) -> list[dict[str, Any]] | None:
@@ -537,15 +546,16 @@ _CONTROL_BY_NAME = {
 VISIBILITY_GROUP = "Public Visibility & Client Approval"
 
 PROJECT_GROUPS = [
-    "Identity",
-    "Public story",
-    "Place",
-    "Figures & status",
-    "Media",
-    "Client & testimonial",
+    "Project identity",
+    "Design & architecture",
+    "Project specifications",
+    "Client & location",
+    "Project story",
+    "Scope & execution",
+    "Gallery & media",
+    "Results & testimonials",
     VISIBILITY_GROUP,
-    "Internal only",
-    "Scheduling",
+    "Publication",
 ]
 
 _P = "public"
@@ -555,119 +565,119 @@ _C = "control"
 
 PROJECT_FIELDS: dict[str, tuple[str, str, str, str]] = {
     # name: (group, label, audience, help)
-    "name": ("Identity", "Project name", _P, ""),
-    "slug": ("Identity", "URL slug", _P, "Used in the page address only; never shown as text."),
-    "type": ("Identity", "Property / project type", _P, "e.g. Residential, Commercial."),
-    "sectors": ("Identity", "Sectors", _P, 'JSON list, e.g. ["Healthcare", "Corporate"].'),
-    "year": ("Identity", "Completion year", _P, ""),
+    "name": ("Project identity", "Project name", _P, ""),
+    "slug": ("Project identity", "URL slug", _P, "Used in the page address only; never shown as text."),
+    "type": ("Project identity", "Property / project type", _P, "e.g. Residential, Commercial."),
+    "sectors": ("Project identity", "Sectors", _P, "Client segments beyond the type, e.g. Healthcare, Corporate."),
+    "year": ("Project identity", "Completion year", _P, ""),
     "featured": (
-        "Identity",
+        "Project identity",
         "Featured placement",
         _C,
         "Only moves the project up in featured lists. It approves no disclosure.",
     ),
     "is_sample": (
-        "Identity",
+        "Project identity",
         "Sample / concept record",
         _C,
         "Demonstration content. Labelled as a sample and never shown in production.",
     ),
-    "excerpt": ("Public story", "Short description", _P, "One or two sentences for cards and the page intro."),
-    "overview": ("Public story", "Project overview", _P, ""),
+    "excerpt": ("Project identity", "Short description", _P, "One or two sentences for cards and the page intro."),
+    "overview": ("Project story", "Project overview", _P, ""),
     "public_brief": (
-        "Public story",
+        "Project story",
         "Brief (public summary)",
         _P,
         "A public summary of what was asked for. Never paste the client's own requirements here.",
     ),
     "challenge": (
-        "Public story",
+        "Design & architecture",
         "Design challenge",
         _P,
         "Describe the design or site challenge at a high level — no private business details.",
     ),
-    "architecture": ("Public story", "Architecture & design philosophy", _P, ""),
-    "approach": ("Public story", "Project approach", _P, ""),
-    "engineering": ("Public story", "Engineering", _P, ""),
-    "execution": ("Public story", "Execution", _P, ""),
-    "scope": ("Public story", "Scope of work", _P, "What this practice was responsible for, in plain words."),
+    "architecture": ("Design & architecture", "Architecture & design philosophy", _P, ""),
+    "approach": ("Design & architecture", "Project approach", _P, ""),
+    "engineering": ("Scope & execution", "Engineering", _P, ""),
+    "execution": ("Scope & execution", "Execution", _P, ""),
+    "scope": ("Scope & execution", "Scope of work", _P, "What this practice was responsible for, in plain words."),
     "public_highlights": (
-        "Public story",
+        "Project story",
         "Project highlights",
         _P,
-        'JSON list of short phrases, e.g. ["Naturally ventilated courtyard"].',
+        "Short phrases a visitor should remember, e.g. Naturally ventilated courtyard.",
     ),
-    "city": ("Place", "City", _P, "Always shown."),
+    "city": ("Client & location", "City", _P, "Always shown."),
     "public_location": (
-        "Place",
+        "Client & location",
         "Neighbourhood / area (public)",
         _P,
         "A district or locality — never a street address.",
     ),
     "location": (
-        "Place",
+        "Client & location",
         "Exact location",
         _A,
         "Shown only with 'Display exact location' AND location approval.",
     ),
     "public_map_url": (
-        "Place",
+        "Client & location",
         "Approved public map link",
         _A,
         "Shown only with location approval. Use a link the client agreed to.",
     ),
-    "area": ("Figures & status", "Project area", _A, "e.g. '12,000 sq ft'. Needs 'Display project area'."),
-    "area_sqft": ("Figures & status", "Area (sq ft, number)", _A, "Used for totals; needs 'Display project area'."),
-    "duration": ("Figures & status", "Project duration", _A, "Needs 'Display project duration'."),
+    "area": ("Project specifications", "Project area", _A, "e.g. '12,000 sq ft'. Needs 'Display project area'."),
+    "area_sqft": ("Project specifications", "Area (sq ft, number)", _A, "Used for totals; needs 'Display project area'."),
+    "duration": ("Project specifications", "Project duration", _A, "Needs 'Display project duration'."),
     "status": (
-        "Figures & status",
+        "Project specifications",
         "Project status",
         _A,
         "completed | ongoing | proposed | conceptual. Separate from publishing. Needs 'Display project status'.",
     ),
     "results": (
-        "Figures & status",
+        "Results & testimonials",
         "Results & achievements",
         _A,
         "Needs 'Display project results'. No confidential financial or commercial figures.",
     ),
     "highlights": (
-        "Figures & status",
+        "Results & testimonials",
         "Key figures",
         _A,
-        'JSON list of {"value", "label"}. Shown with results.',
+        "A figure and what it measures, e.g. 30% / less cooling load. Shown with results.",
     ),
-    "cover_url": ("Media", "Cover image", _P, "The project's public face on cards and the page hero."),
+    "cover_url": ("Gallery & media", "Cover image", _P, "The project's public face on cards and the page hero."),
     "gallery": (
-        "Media",
+        "Gallery & media",
         "Gallery",
         _A,
-        "JSON list of image URLs. Needs 'Display gallery' AND media approval.",
+        "Drag to reorder. Needs 'Display gallery' AND media approval.",
     ),
     "video_url": (
-        "Media",
+        "Gallery & media",
         "Walkthrough video",
         _A,
         "Public video link only. Needs 'Display video' AND media approval.",
     ),
     "documents": (
-        "Media",
+        "Gallery & media",
         "Public documents",
         _A,
-        'JSON list of {"title", "url"}. Only brochures or public assets — never contracts, '
+        'Only brochures or public assets — never contracts, '
         "drawings, estimates or legal papers. Protected files are always refused.",
     ),
     "client_name": (
-        "Client & testimonial",
+        "Client & location",
         "Client name",
         _A,
         "Needs 'Display client name' AND client authorization = granted.",
     ),
     "quote": (
-        "Client & testimonial",
+        "Results & testimonials",
         "Client testimonial",
         _A,
-        'JSON {"text", "cite"}. Needs \'Display testimonial\' AND testimonial approval. '
+        'Needs \'Display testimonial\' AND testimonial approval. '
         "Use the client's own words only.",
     ),
     "show_client_name": (VISIBILITY_GROUP, "Display client name", _C, ""),
@@ -696,12 +706,12 @@ PROJECT_FIELDS: dict[str, tuple[str, str, str, str]] = {
         "Who agreed, when and how (email, signed release). Never published.",
     ),
     "requirements": (
-        "Internal only",
+        "Client & location",
         "Client requirements (confidential)",
         _I,
         "The original brief. Never published — write the public version in 'Brief'.",
     ),
-    "unpublish_at": ("Scheduling", "Unpublish at", _C, ""),
+    "unpublish_at": ("Publication", "Unpublish at", _C, ""),
 }
 
 FIELD_META: dict[str, dict[str, tuple[str, str, str, str]]] = {"project": PROJECT_FIELDS}

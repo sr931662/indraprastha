@@ -3,6 +3,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { Icon } from "./Icon";
 import { ButtonLink } from "./Button";
 import { Eyebrow } from "./Chips";
+import { mediaSrc } from "@/lib/media";
 import { CountUp, Reveal, Stagger, StaggerItem } from "@/motion";
 import type { ProcessStep, Stat } from "@/types";
 
@@ -125,7 +126,11 @@ export interface Crumb {
 
 export function Breadcrumbs({ items, center }: { items: Crumb[]; center?: boolean }) {
   return (
-    <nav className="breadcrumbs" aria-label="Breadcrumb" style={center ? { justifyContent: "center" } : undefined}>
+    <nav
+      className="breadcrumbs"
+      aria-label="Breadcrumb"
+      style={center ? { justifyContent: "center" } : undefined}
+    >
       <Link to="/">Home</Link>
       {items.map((item, index) => (
         <span key={item.label} style={{ display: "contents" }}>
@@ -331,7 +336,7 @@ export function SafeImage({
 }) {
   return (
     <img
-      src={src}
+      src={mediaSrc(src)}
       alt={alt}
       loading={loading}
       decoding="async"

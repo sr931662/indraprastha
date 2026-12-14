@@ -1,12 +1,16 @@
-import { useEffect } from "react";
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
 import { adminApi } from "./api";
 import { hasPermission, useAuth } from "./auth";
+import { NAV_GROUPS, QUICK_CREATE, navFor } from "./nav";
+import { AIcon, AdminToaster } from "./ui";
+import "./admin-views.css";
 
 /**
- * The console shell.
+ * The console shell: a collapsible drafting rail, a quiet top bar, and the page.
  *
  * Menu items are filtered by permission so an editor does not see an ERP link
  * that would 403 — a menu that offers what the API refuses reads as a bug, not
@@ -14,34 +18,28 @@ import { hasPermission, useAuth } from "./auth";
  * lying to the user.
  */
 
-interface NavEntry {
-  to: string;
-  label: string;
-  index: string;
-  permission: string;
-}
+const COLLAPSE_KEY = "ind.admin.sidebar";
 
-const NAV: NavEntry[] = [
-  { to: "/admin", label: "Overview", index: "00", permission: "dashboard.read" },
-  { to: "/admin/enquiries", label: "Enquiries", index: "01", permission: "crm.lead.read" },
-  { to: "/admin/content/project", label: "Projects", index: "02", permission: "cms.read" },
-  { to: "/admin/content/turnkey", label: "Developments", index: "03", permission: "cms.read" },
-  { to: "/admin/content/service", label: "Services", index: "04", permission: "cms.read" },
-  { to: "/admin/content/team", label: "Team", index: "05", permission: "cms.read" },
-  { to: "/admin/content/credential", label: "Credentials", index: "06", permission: "cms.read" },
-  { to: "/admin/content/testimonial", label: "Testimonials", index: "07", permission: "cms.read" },
-  { to: "/admin/content/milestone", label: "Timeline", index: "08", permission: "cms.read" },
-  { to: "/admin/content/post", label: "Insights", index: "09", permission: "cms.read" },
-  { to: "/admin/content/page", label: "Pages", index: "10", permission: "cms.read" },
-  { to: "/admin/content/job", label: "Careers", index: "11", permission: "cms.read" },
-  { to: "/admin/content/plan", label: "Floor plans", index: "12", permission: "cms.read" },
-  { to: "/admin/media", label: "Media", index: "13", permission: "cms.read" },
-  { to: "/admin/settings", label: "Settings", index: "14", permission: "cms.read" },
-];
+function initials(name: string | undefined): string {
+  if (!name) return "·";
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]!.toUpperCase())
+    .join("");
+}
 
 export function AdminLayout() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const reduced = useReducedMotion();
   const { user, permissions, setIdentity, signOut } = useAuth();
+
+  const [collapsed, setCollapsed] = useState(() => localStorage.getItem(COLLAPSE_KEY) === "1");
+  const [drawer, setDrawer] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const createRef = useRef<HTMLDivElement>(null);
 
   // Identity is re-fetched on mount rather than trusted from storage: roles
   // change, accounts get deactivated, and the cached copy would still draw a
@@ -57,7 +55,37 @@ export function AdminLayout() {
     if (me.data) setIdentity(me.data.user, me.data.permissions);
   }, [me.data, setIdentity]);
 
-  const visible = NAV.filter((item) => hasPermission(permissions, item.permission));
+  useEffect(() => {
+    localStorage.setItem(COLLAPSE_KEY, collapsed ? "1" : "0");
+  }, [collapsed]);
+
+  // Close the create menu on outside click or Escape.
+  useEffect(() => {
+    if (!creating) return;
+    const onDown = (event: MouseEvent) => {
+      if (!createRef.current?.contains(event.target as Node)) setCreating(false);
+    };
+    const onKey = (event: KeyboardEvent) => event.key === "Escape" && setCreating(false);
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [creating]);
+
+  const groups = NAV_GROUPS.map((group) => ({
+    ...group,
+    items: group.items.filter((item) => hasPermission(permissions, item.permission)),
+  })).filter((group) => group.items.length > 0);
+  const quick = QUICK_CREATE.filter((item) => hasPermission(permissions, item.permission));
+  const current = navFor(location.pathname);
+  const name = user?.full_name ?? me.data?.user.full_name;
+  const today = new Date().toLocaleDateString(undefined, {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  });
 
   async function handleSignOut() {
     try {
@@ -70,42 +98,174 @@ export function AdminLayout() {
   }
 
   return (
-    <div className="adm">
-      <aside className="adm__side">
-        <div className="adm__brand">
-          <span className="adm__brandname">Indraprastha</span>
-          <span className="adm__brandsub">Content Console</span>
-        </div>
+    <div className="adm" data-collapsed={collapsed}>
+      <aside className="adm-side" data-open={drawer} aria-label="Console navigation">
+        <Link to="/admin" className="adm-side__brand" aria-label="Indraprastha console home">
+          <span className="adm-side__mark">
+            <img src={`${import.meta.env.BASE_URL}brand/logo-mark-reversed.png`} alt="" />
+          </span>
+          <span className="adm-side__wordmark">
+            <span className="adm-side__name">Indraprastha</span>
+            <span className="adm-side__sub">Studio Console</span>
+          </span>
+        </Link>
 
-        <nav className="adm__nav" aria-label="Console">
-          <ul>
-            {visible.map((item) => (
-              <li key={item.to}>
-                <NavLink
-                  to={item.to}
-                  end={item.to === "/admin"}
-                  className={({ isActive }) => `adm__link${isActive ? " is-active" : ""}`}
-                >
-                  <span className="adm__linknum">{item.index}</span>
-                  <span>{item.label}</span>
-                </NavLink>
-              </li>
-            ))}
-          </ul>
+        <nav className="adm-side__nav" aria-label="Console">
+          {groups.map((group) => (
+            <div key={group.label} className="adm-side__group">
+              <span className="adm-side__grouplabel">{group.label}</span>
+              <ul>
+                {group.items.map((item) => {
+                  const active = current?.to === item.to;
+                  return (
+                    <li key={item.to}>
+                      <NavLink
+                        to={item.to}
+                        end={item.to === "/admin"}
+                        className={`adm-nav-link${active ? " is-active" : ""}`}
+                        aria-current={active ? "page" : undefined}
+                        title={collapsed ? item.label : undefined}
+                        onClick={() => setDrawer(false)}
+                      >
+                        {active ? (
+                          <motion.span
+                            layoutId="adm-nav-indicator"
+                            className="adm-nav-indicator"
+                            transition={
+                              reduced
+                                ? { duration: 0 }
+                                : { type: "spring", stiffness: 480, damping: 38 }
+                            }
+                          />
+                        ) : null}
+                        <AIcon name={item.icon} className="adm-nav-link__icon" />
+                        <span className="adm-nav-link__label">{item.label}</span>
+                      </NavLink>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
         </nav>
 
-        <div className="adm__user">
-          <span className="adm__username">{user?.full_name ?? me.data?.user.full_name ?? "—"}</span>
-          <span className="adm__useremail">{user?.email ?? ""}</span>
-          <button type="button" className="adm__signout" onClick={handleSignOut}>
-            Sign out
+        <div className="adm-side__foot">
+          <button
+            type="button"
+            className="adm-side__collapse"
+            onClick={() => setCollapsed((value) => !value)}
+            aria-pressed={collapsed}
+            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          >
+            <AIcon name="chevron-left" />
+            <span>Collapse</span>
           </button>
+          <div className="adm-side__user">
+            <span className="adm-avatar" aria-hidden="true">
+              {initials(name)}
+            </span>
+            <span className="adm-side__userinfo">
+              <span className="adm-side__username">{name ?? "—"}</span>
+              <span className="adm-side__role">
+                {user?.is_superuser ? "Superadmin" : "Team member"}
+              </span>
+            </span>
+            <button
+              type="button"
+              className="adm-side__iconbtn"
+              onClick={handleSignOut}
+              title="Sign out"
+              aria-label="Sign out"
+            >
+              <AIcon name="logout" />
+            </button>
+          </div>
         </div>
       </aside>
 
-      <main className="adm__main">
-        <Outlet />
-      </main>
+      <AnimatePresence>
+        {drawer ? (
+          <motion.div
+            className="adm-scrim"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setDrawer(false)}
+          />
+        ) : null}
+      </AnimatePresence>
+
+      <div className="adm-body">
+        <header className="adm-top">
+          <button
+            type="button"
+            className="adm-btn adm-btn--ghost adm-btn--icon adm-top__menu"
+            onClick={() => setDrawer(true)}
+            aria-label="Open navigation"
+          >
+            <AIcon name="menu" />
+          </button>
+          <div className="adm-top__crumbs">
+            <span>Console</span>
+            <AIcon name="chevron-right" />
+            <strong>{current?.label ?? "Overview"}</strong>
+          </div>
+          <span className="adm-top__date">{today}</span>
+          <div className="adm-top__actions">
+            {quick.length ? (
+              <div className="adm-menuwrap" ref={createRef}>
+                <button
+                  type="button"
+                  className="adm-btn adm-btn--primary adm-btn--sm"
+                  aria-haspopup="menu"
+                  aria-expanded={creating}
+                  onClick={() => setCreating((open) => !open)}
+                >
+                  <AIcon name="plus" />
+                  Create
+                </button>
+                <AnimatePresence>
+                  {creating ? (
+                    <motion.div
+                      className="adm-menu"
+                      role="menu"
+                      initial={reduced ? false : { opacity: 0, scale: 0.96, y: -4 }}
+                      animate={{ opacity: 1, scale: 1, y: 0 }}
+                      exit={{ opacity: 0, scale: 0.97 }}
+                      transition={{ duration: 0.16 }}
+                    >
+                      <span className="adm-menu__label">Quick create</span>
+                      {quick.map((item) => (
+                        <Link
+                          key={item.label}
+                          to={item.to}
+                          role="menuitem"
+                          onClick={() => setCreating(false)}
+                        >
+                          <AIcon name={item.icon} />
+                          {item.label}
+                        </Link>
+                      ))}
+                    </motion.div>
+                  ) : null}
+                </AnimatePresence>
+              </div>
+            ) : null}
+          </div>
+        </header>
+
+        <motion.main
+          key={location.pathname}
+          className="adm-main"
+          initial={reduced ? false : { opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+        >
+          <Outlet />
+        </motion.main>
+      </div>
+
+      <AdminToaster />
     </div>
   );
 }

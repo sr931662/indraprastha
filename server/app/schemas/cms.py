@@ -49,6 +49,8 @@ class ContentOut(BaseModel):
     data: dict[str, Any]
     # Projects only: each sensitive part, whether the public site shows it, and why not.
     disclosure: list[dict[str, Any]] | None = None
+    # Projects only: {score: 0-100, missing: [labels]}.
+    completeness: dict[str, Any] | None = None
 
 
 class ScheduleRequest(BaseModel):

@@ -121,9 +121,7 @@ async def test_switches_alone_do_not_override_missing_approval(client, auth):
     assert body["quote"] is None
     assert body["gallery"] == [] and body["video"] is None
 
-    admin = (
-        await client.get(f"/api/admin/content/project/{record['id']}", headers=auth)
-    ).json()
+    admin = (await client.get(f"/api/admin/content/project/{record['id']}", headers=auth)).json()
     report = {row["key"]: row for row in admin["disclosure"]}
     assert report["client_name"]["public"] is False
     assert report["client_name"]["reason"].startswith("Waiting for")
@@ -230,7 +228,9 @@ def _jpeg_with_exif(orientation: int) -> bytes:
     app1 = b"Exif\x00\x00" + tiff
     xmp = b"http://ns.adobe.com/xap/1.0/\x00<x:xmpmeta>Lucknow</x:xmpmeta>"
     jfif = b"JFIF\x00\x01\x01\x00\x00\x01\x00\x01\x00\x00"
-    segment = lambda marker, payload: b"\xff" + bytes([marker]) + struct.pack(">H", len(payload) + 2) + payload  # noqa: E731
+    def segment(marker: int, payload: bytes) -> bytes:
+        return b"\xff" + bytes([marker]) + struct.pack(">H", len(payload) + 2) + payload
+
     return (
         b"\xff\xd8"
         + segment(0xE0, jfif)
@@ -284,8 +284,10 @@ def test_webp_exif_chunk_is_removed():
     def chunk(kind: bytes, data: bytes) -> bytes:
         return kind + struct.pack("<I", len(data)) + data + (b"\x00" if len(data) % 2 else b"")
 
-    body = chunk(b"VP8X", bytes([0x0C]) + b"\x00" * 9) + chunk(b"VP8 ", b"frame!") + chunk(
-        b"EXIF", b"GPS here"
+    body = (
+        chunk(b"VP8X", bytes([0x0C]) + b"\x00" * 9)
+        + chunk(b"VP8 ", b"frame!")
+        + chunk(b"EXIF", b"GPS here")
     )
     webp = b"RIFF" + struct.pack("<I", len(body) + 4) + b"WEBP" + body
     cleaned = strip_metadata(webp, "image/webp")
@@ -298,3 +300,25 @@ def test_unparseable_files_are_returned_unchanged():
     junk = b"\xff\xd8not really a jpeg"
     assert strip_metadata(junk, "image/jpeg") == junk
     assert strip_metadata(b"<svg/>", "image/svg+xml") == b"<svg/>"
+
+
+async def test_uploaded_public_image_is_served(client, auth):
+    """The URL the upload returns must actually serve the file."""
+    png = (
+        b"\x89PNG\r\n\x1a\n"
+        + struct.pack(">I", 13)
+        + b"IHDR"
+        + b"\x00" * 13
+        + b"\x00\x00\x00\x00"
+        + struct.pack(">I", 0)
+        + b"IEND"
+        + b"\xaeB`\x82"
+    )
+    uploaded = await client.post(
+        "/api/admin/media", files={"file": ("served.png", png, "image/png")}, headers=auth
+    )
+    assert uploaded.status_code == 201, uploaded.text
+    url = uploaded.json()["public_url"]
+    served = await client.get(url)
+    assert served.status_code == 200
+    assert served.content.startswith(b"\x89PNG")

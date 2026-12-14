@@ -195,6 +195,12 @@ def create_app() -> FastAPI:
     # are reachable exclusively through a download grant.
     public_media = settings.media_root / "public"
     public_media.mkdir(parents=True, exist_ok=True)
+    # Uploads are addressed as `{media_url}/public/<file>` (see the upload
+    # endpoint), so that is the path this tree must answer on. The bare
+    # `{media_url}` mount is kept for any link written in the older form.
+    app.mount(
+        f"{settings.media_url}/public", StaticFiles(directory=public_media), name="media-public"
+    )
     app.mount(settings.media_url, StaticFiles(directory=public_media), name="media")
 
     @app.get("/", include_in_schema=False)

@@ -1,4 +1,5 @@
 import type { ContentField } from "./api";
+import { GalleryManager, ImageInput, PairList, QuoteInput, StringList } from "./controls";
 
 /**
  * Renders one editor control from the server's field description.
@@ -19,7 +20,41 @@ interface FieldProps {
   value: unknown;
   onChange: (name: string, value: unknown) => void;
   error?: string;
+  /** The record's cover, so a gallery can mark it and promote an image to it. */
+  cover?: string;
 }
+
+/**
+ * Structured JSON fields with a purpose-built editor. Keyed by column name;
+ * the stored shape is unchanged, so the API sees exactly what it saw before.
+ */
+const STRUCTURED: Record<
+  string,
+  {
+    kind: "gallery" | "strings" | "chips" | "pairs" | "quote";
+    keys?: [string, string];
+    labels?: [string, string];
+    placeholder?: string;
+  }
+> = {
+  gallery: { kind: "gallery" },
+  public_highlights: {
+    kind: "strings",
+    placeholder: "A highlight, e.g. Naturally ventilated courtyard",
+  },
+  sectors: { kind: "chips", placeholder: "A sector, e.g. Healthcare" },
+  highlights: {
+    kind: "pairs",
+    keys: ["value", "label"],
+    labels: ["Figure, e.g. 30%", "What it measures"],
+  },
+  documents: {
+    kind: "pairs",
+    keys: ["title", "url"],
+    labels: ["Title, e.g. Brochure", "Public URL"],
+  },
+  quote: { kind: "quote" },
+};
 
 /** Turn `author_role` into `Author role`. */
 function labelFor(name: string): string {
@@ -62,7 +97,7 @@ function Help({ field }: { field: ContentField }) {
   return field.help ? <span className="adm-field__help">{field.help}</span> : null;
 }
 
-export function Field({ field, value, onChange, error }: FieldProps) {
+export function Field({ field, value, onChange, error, cover }: FieldProps) {
   const id = `field-${field.name}`;
   const label = field.label ?? labelFor(field.name);
   const set = (next: unknown) => onChange(field.name, next);
@@ -107,7 +142,7 @@ export function Field({ field, value, onChange, error }: FieldProps) {
     const current = asText(value);
     const known = field.options?.some((option) => option.value === current);
     return (
-      <div className="adm-field">
+      <div className={`adm-field${error ? " adm-field--invalid" : ""}`}>
         <label className="adm-field__label" htmlFor={id}>
           {label}
           <Audience audience={field.audience} />
@@ -129,7 +164,7 @@ export function Field({ field, value, onChange, error }: FieldProps) {
 
   if (field.control === "number") {
     return (
-      <div className="adm-field">
+      <div className={`adm-field${error ? " adm-field--invalid" : ""}`}>
         <label className="adm-field__label" htmlFor={id}>
           {label}
           <Audience audience={field.audience} />
@@ -156,7 +191,7 @@ export function Field({ field, value, onChange, error }: FieldProps) {
     const type = field.control === "date" ? "date" : "datetime-local";
     const raw = asText(value);
     return (
-      <div className="adm-field">
+      <div className={`adm-field${error ? " adm-field--invalid" : ""}`}>
         <label className="adm-field__label" htmlFor={id}>
           {label}
           <Audience audience={field.audience} />
@@ -173,9 +208,50 @@ export function Field({ field, value, onChange, error }: FieldProps) {
     );
   }
 
+  const structured = field.control === "json" ? STRUCTURED[field.name] : undefined;
+  if (structured) {
+    return (
+      <div className={`adm-field adm-field--wide${error ? " adm-field--invalid" : ""}`}>
+        <label className="adm-field__label" htmlFor={id}>
+          {label}
+          <Audience audience={field.audience} />
+        </label>
+        {structured.kind === "gallery" ? (
+          <GalleryManager
+            id={id}
+            value={value}
+            onChange={set}
+            cover={cover}
+            onCover={(url) => onChange("cover_url", url)}
+          />
+        ) : structured.kind === "strings" || structured.kind === "chips" ? (
+          <StringList
+            id={id}
+            value={value}
+            onChange={set}
+            placeholder={structured.placeholder ?? "Add an item"}
+            chips={structured.kind === "chips"}
+          />
+        ) : structured.kind === "pairs" ? (
+          <PairList
+            id={id}
+            value={value}
+            onChange={set}
+            keys={structured.keys!}
+            labels={structured.labels!}
+          />
+        ) : (
+          <QuoteInput id={id} value={value} onChange={set} />
+        )}
+        <Help field={field} />
+        {errorText}
+      </div>
+    );
+  }
+
   if (field.control === "json" || field.control === "blocks") {
     return (
-      <div className="adm-field adm-field--wide">
+      <div className={`adm-field adm-field--wide${error ? " adm-field--invalid" : ""}`}>
         <label className="adm-field__label" htmlFor={id}>
           {label}
           <Audience audience={field.audience} />
@@ -211,7 +287,7 @@ export function Field({ field, value, onChange, error }: FieldProps) {
 
   if (field.control === "textarea" || field.control === "richtext") {
     return (
-      <div className="adm-field adm-field--wide">
+      <div className={`adm-field adm-field--wide${error ? " adm-field--invalid" : ""}`}>
         <label className="adm-field__label" htmlFor={id}>
           {label}
           <Audience audience={field.audience} />
@@ -232,17 +308,14 @@ export function Field({ field, value, onChange, error }: FieldProps) {
   }
 
   if (field.control === "image") {
-    const url = asText(value);
     return (
-      <div className="adm-field adm-field--wide">
+      <div className={`adm-field adm-field--wide${error ? " adm-field--invalid" : ""}`}>
         <label className="adm-field__label" htmlFor={id}>
           {label}
           <Audience audience={field.audience} />
-          <span className="adm-field__hint"> — paste a URL, or copy one from Media</span>
         </label>
-        <input id={id} type="url" value={url} onChange={(event) => set(event.target.value)} />
+        <ImageInput id={id} value={asText(value)} onChange={set} />
         <Help field={field} />
-        {url ? <img className="adm-field__preview" src={url} alt="" loading="lazy" /> : null}
         {errorText}
       </div>
     );
@@ -250,7 +323,7 @@ export function Field({ field, value, onChange, error }: FieldProps) {
 
   // text and slug
   return (
-    <div className="adm-field">
+    <div className={`adm-field${error ? " adm-field--invalid" : ""}`}>
       <label className="adm-field__label" htmlFor={id}>
         {label}
         <Audience audience={field.audience} />

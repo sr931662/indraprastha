@@ -41,46 +41,56 @@ export default function AdminLogin() {
 
   return (
     <div className="adm-login">
-      <form className="adm-login__card" onSubmit={handleSubmit}>
-        <div className="adm-login__head">
-          <span className="adm-login__eyebrow">Content Console</span>
-          <h1 className="adm-login__title">Sign in</h1>
-        </div>
+      {/* A Cycles render of the studio's own model: static, so it costs no GPU. */}
+      <div className="adm-login__art" aria-hidden="true">
+        <img src={`${import.meta.env.BASE_URL}maquette/hero.webp`} alt="" />
+        <p className="adm-login__caption">
+          <strong>The studio, in one place.</strong>
+          <span>Indraprastha · Studio Console</span>
+        </p>
+      </div>
+      <div className="adm-login__panel">
+        <form className="adm-login__card" onSubmit={handleSubmit}>
+          <div className="adm-login__head">
+            <span className="adm-login__eyebrow">Studio Console</span>
+            <h1 className="adm-login__title">Sign in</h1>
+          </div>
 
-        <label className="adm-field">
-          <span className="adm-field__label">Email</span>
-          <input
-            type="email"
-            name="email"
-            autoComplete="username"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
-        </label>
+          <label className="adm-field">
+            <span className="adm-field__label">Email</span>
+            <input
+              type="email"
+              name="email"
+              autoComplete="username"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          </label>
 
-        <label className="adm-field">
-          <span className="adm-field__label">Password</span>
-          <input
-            type="password"
-            name="password"
-            autoComplete="current-password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-        </label>
+          <label className="adm-field">
+            <span className="adm-field__label">Password</span>
+            <input
+              type="password"
+              name="password"
+              autoComplete="current-password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          </label>
 
-        {error ? (
-          <p className="adm-login__error" role="alert">
-            {error}
-          </p>
-        ) : null}
+          {error ? (
+            <p className="adm-login__error" role="alert">
+              {error}
+            </p>
+          ) : null}
 
-        <button type="submit" className="adm-btn adm-btn--primary" disabled={busy}>
-          {busy ? "Signing in…" : "Sign in"}
-        </button>
-      </form>
+          <button type="submit" className="adm-btn adm-btn--primary" disabled={busy}>
+            {busy ? "Signing in…" : "Sign in"}
+          </button>
+        </form>
+      </div>
     </div>
   );
 }

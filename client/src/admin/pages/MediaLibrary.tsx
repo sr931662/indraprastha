@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiError } from "@/lib/http";
 import { adminApi, type MediaAsset } from "../api";
 import { useCan } from "../auth";
+import { mediaSrc } from "@/lib/media";
 
 function size(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -79,7 +80,7 @@ export default function MediaLibrary() {
         {assets.data?.map((asset: MediaAsset) => (
           <figure key={asset.id} className="adm-media__item">
             {asset.public_url && asset.kind === "image" ? (
-              <img src={asset.public_url} alt={asset.alt_text ?? ""} loading="lazy" />
+              <img src={mediaSrc(asset.public_url)} alt={asset.alt_text ?? ""} loading="lazy" />
             ) : (
               <div className="adm-media__file">
                 {/* A protected asset has no URL at all — it is reachable only

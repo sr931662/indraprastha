@@ -201,6 +201,8 @@ export interface ContentRecord {
   updated_at: string | null;
   data: Record<string, unknown>;
   disclosure?: DisclosureRow[] | null;
+  /** Projects only: how complete the case study is, and what is missing. */
+  completeness?: { score: number; missing: string[] } | null;
 }
 
 export interface Revision {
@@ -256,8 +258,10 @@ export const adminApi = {
   },
 
   content: {
-    list: (entityType: string, params: { state?: string; q?: string; page?: number } = {}) =>
-      get<ContentRecord[]>(`/admin/content/${entityType}`, { params }),
+    list: (
+      entityType: string,
+      params: { state?: string; q?: string; page?: number; pageSize?: number } = {},
+    ) => get<ContentRecord[]>(`/admin/content/${entityType}`, { params }),
     one: (entityType: string, id: string) =>
       get<ContentRecord>(`/admin/content/${entityType}/${id}`),
     create: (entityType: string, data: Record<string, unknown>, publish = false) =>
@@ -323,7 +327,77 @@ export const adminApi = {
   },
 
   dashboard: () => get<AdminDashboard>("/admin/dashboard"),
+  overview: () => get<Overview>("/admin/overview"),
 };
+
+/* ----------------------------------------------------------- overview */
+export interface WeekCount {
+  week: string;
+  count: number;
+}
+
+export interface PendingItem {
+  id: string;
+  title: string;
+  state: string;
+  updatedAt: string | null;
+  cover: string | null;
+  score?: number;
+  missing?: string[];
+}
+
+export interface ActivityItem {
+  id: string;
+  actor: string;
+  action: string;
+  entityType: string;
+  entityId: string;
+  summary: string | null;
+  at: string | null;
+}
+
+/** The command centre. Sections are present only if the user may see them. */
+export interface Overview {
+  generatedAt: string;
+  content?: {
+    projects: {
+      total: number;
+      published: number;
+      ongoing: number;
+      draft: number;
+      inReview: number;
+      scheduled: number;
+      awaitingClient: number;
+    };
+    activeDevelopments: number;
+    publishedTestimonials: number;
+    publicationsByWeek: WeekCount[];
+    categories: { label: string; count: number }[];
+    averageCompleteness: number | null;
+  };
+  pending?: {
+    inReview: PendingItem[];
+    incomplete: PendingItem[];
+    mediaAwaitingApproval: PendingItem[];
+    drafts: PendingItem[];
+  };
+  achievements?: {
+    myPublishedProjects: number;
+    studioPublishedProjects: number;
+    approvedGalleries: number;
+    studioStreakWeeks: number;
+    myStreakWeeks: number;
+    averageCompleteness: number | null;
+    publishedProjectsScored: number;
+  };
+  enquiries?: {
+    total: number;
+    pending: number;
+    byStatus: Record<string, number>;
+    byWeek: WeekCount[];
+  };
+  activity?: ActivityItem[];
+}
 
 export type LeadStatus = "new" | "contacted" | "qualified" | "unqualified" | "converted";
 
