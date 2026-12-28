@@ -228,6 +228,7 @@ def _jpeg_with_exif(orientation: int) -> bytes:
     app1 = b"Exif\x00\x00" + tiff
     xmp = b"http://ns.adobe.com/xap/1.0/\x00<x:xmpmeta>Lucknow</x:xmpmeta>"
     jfif = b"JFIF\x00\x01\x01\x00\x00\x01\x00\x01\x00\x00"
+
     def segment(marker: int, payload: bytes) -> bytes:
         return b"\xff" + bytes([marker]) + struct.pack(">H", len(payload) + 2) + payload
 
@@ -322,3 +323,99 @@ async def test_uploaded_public_image_is_served(client, auth):
     served = await client.get(url)
     assert served.status_code == 200
     assert served.content.startswith(b"\x89PNG")
+
+
+# ---------------------------------------------------------------- 3D models
+def _glb(doc: dict, binary: bytes = b"\x00\x01\x02\x03") -> bytes:
+    import json
+
+    body = json.dumps(doc).encode()
+    body += b" " * (-len(body) % 4)
+    bin_chunk = struct.pack("<II", len(binary), 0x004E4942) + binary
+    total = 12 + 8 + len(body) + len(bin_chunk)
+    return (
+        b"glTF"
+        + struct.pack("<II", 2, total)
+        + struct.pack("<II", len(body), 0x4E4F534A)
+        + body
+        + bin_chunk
+    )
+
+
+def test_glb_names_and_authorship_are_removed():
+    import json
+
+    original = _glb(
+        {
+            "asset": {
+                "version": "2.0",
+                "generator": "Blender 4.2 (C:/Users/sharma)",
+                "copyright": "Sharma family",
+            },
+            "nodes": [
+                {"name": "Sharma_master_bedroom", "mesh": 0, "extras": {"owner": "Mr Sharma"}}
+            ],
+            "meshes": [{"name": "Sharma house", "primitives": []}],
+            "materials": [
+                {"name": "wall", "pbrMetallicRoughness": {"baseColorFactor": [1, 1, 1, 1]}}
+            ],
+        }
+    )
+    cleaned = strip_metadata(original, "model/gltf-binary")
+    assert b"Sharma" not in cleaned and b"sharma" not in cleaned
+    length, _ = struct.unpack("<II", cleaned[12:20])
+    doc = json.loads(cleaned[20 : 20 + length])
+    assert doc["asset"] == {"version": "2.0"}
+    assert doc["nodes"] == [{"mesh": 0}]
+    assert doc["materials"][0]["pbrMetallicRoughness"]["baseColorFactor"] == [1, 1, 1, 1]
+    assert struct.unpack("<I", cleaned[8:12])[0] == len(cleaned)
+    assert cleaned.endswith(b"\x00\x01\x02\x03")  # geometry untouched
+
+
+async def test_model_needs_its_own_approval(client, auth):
+    record = await _create(
+        client,
+        auth,
+        name="Model Approval House",
+        model_url="/media/public/house.glb",
+        model_poster_url="/media/public/house.webp",
+        show_gallery=True,
+        media_approved=True,
+        show_model=True,
+    )
+    body = (await client.get(f"/api/projects/{record['slug']}")).json()
+    # Photo approval is not model approval.
+    assert body["model"] is None and body["hasModel"] is False
+
+    await _patch(client, auth, record, model_approved=True)
+    body = (await client.get(f"/api/projects/{record['slug']}")).json()
+    assert body["model"] == "/media/public/house.glb"
+    assert body["modelPoster"] == "/media/public/house.webp"
+    card = next(p for p in (await client.get("/api/projects")).json() if p["id"] == record["slug"])
+    assert card["hasModel"] is True
+
+
+async def test_glb_upload_is_checked_and_cleaned(client, auth):
+    model = _glb(
+        {
+            "asset": {"version": "2.0", "generator": "Exporter for client X"},
+            "nodes": [{"name": "Client X lobby"}],
+        }
+    )
+    uploaded = await client.post(
+        "/api/admin/media",
+        files={"file": ("house.glb", model, "application/octet-stream")},
+        headers=auth,
+    )
+    assert uploaded.status_code == 201, uploaded.text
+    assert uploaded.json()["kind"] == "model"
+    served = await client.get(uploaded.json()["public_url"])
+    assert served.status_code == 200
+    assert b"Client X" not in served.content
+
+    fake = await client.post(
+        "/api/admin/media",
+        files={"file": ("evil.glb", b"MZ not a model", "application/octet-stream")},
+        headers=auth,
+    )
+    assert fake.status_code in (400, 409, 422)

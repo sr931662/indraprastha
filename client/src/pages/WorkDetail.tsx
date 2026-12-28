@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Seo } from "@/components/layout/Seo";
 import { Enquire } from "@/components/site/Enquire";
+import { ModelViewer } from "@/components/site/ModelViewer";
 import { Missing } from "@/components/site/Missing";
 import { ProjectStatusTag, ProjectTile, SampleTag } from "@/components/site/Tiles";
 import { Breadcrumbs, SafeImage } from "@/components/ui/Blocks";
@@ -117,6 +118,11 @@ export default function WorkDetail() {
                 {project.sample ? <SampleTag /> : null}
               </div>
             ) : null}
+            {project.model ? (
+              <a className="pj-hero__explore" href="#pj-model">
+                Explore in 3D <span aria-hidden="true">↓</span>
+              </a>
+            ) : null}
           </div>
         </header>
 
@@ -186,6 +192,25 @@ export default function WorkDetail() {
                 </Reveal>
               ))}
             </div>
+          </section>
+        ) : null}
+
+        {/* Interactive model — only when the client approved showing it. */}
+        {project.model ? (
+          <section className="pj-band pj-model-band" id="pj-model" aria-labelledby="pj-model-title">
+            <div className="pj-model__head">
+              <h2 id="pj-model-title" className="pj-title">
+                Explore the model
+              </h2>
+              <p className="pj-model__note">
+                A presentation model of the exterior. Turn it to see the building from every side.
+              </p>
+            </div>
+            <ModelViewer
+              src={project.model}
+              poster={project.modelPoster ?? project.cover}
+              title={project.name}
+            />
           </section>
         ) : null}
 

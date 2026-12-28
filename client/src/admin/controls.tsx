@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 
 import { mediaSrc } from "@/lib/media";
 import { ApiError } from "@/lib/http";
+import { ModelViewer } from "@/components/site/ModelViewer";
 import { adminApi } from "./api";
 import { useCan } from "./auth";
 import { AIcon, notify } from "./ui";
@@ -494,6 +495,113 @@ export function QuoteInput({
         aria-label="Attribution"
         onChange={(e) => onChange({ ...quote, cite: e.target.value })}
       />
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------- 3D model */
+const MODEL_WARN_MB = 30;
+
+/**
+ * Upload a GLB and preview it in the same viewer visitors will use, so the
+ * editor sees exactly what will be published before switching it on.
+ */
+export function ModelInput({
+  id,
+  value,
+  onChange,
+}: {
+  id: string;
+  value: string;
+  onChange: (next: string) => void;
+}) {
+  const canUpload = useCan("cms.media.write");
+  const [busy, setBusy] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+
+  const put = async (file: File | undefined) => {
+    if (!file || !canUpload) return;
+    if (!file.name.toLowerCase().endsWith(".glb")) {
+      notify.error(
+        "Not a GLB file",
+        "Export from Blender as glTF 2.0 → Format: glTF Binary (.glb).",
+      );
+      return;
+    }
+    if (file.size > MODEL_WARN_MB * 1024 * 1024) {
+      notify.error(
+        `${Math.round(file.size / 1024 / 1024)} MB is heavy for phones`,
+        "Try decimating the mesh or shrinking textures to 2K. Uploading anyway.",
+      );
+    }
+    setBusy(true);
+    try {
+      const asset = await adminApi.media.upload(file, { folder: "models" });
+      if (asset.public_url) {
+        onChange(asset.public_url);
+        notify.success("Model uploaded", "Names and author details inside the file were removed.");
+      }
+    } catch (error) {
+      notify.error(
+        "Could not upload the model",
+        error instanceof ApiError ? error.message : undefined,
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="adm-modelinput">
+      {value ? (
+        <ModelViewer src={value} title="Model preview" compact />
+      ) : (
+        <span className="adm-modelinput__empty">
+          <AIcon name="layers" />
+          No model yet — export a .glb from Blender and upload it here
+        </span>
+      )}
+      <span className="adm-modelinput__controls">
+        <input
+          id={id}
+          type="text"
+          value={value}
+          placeholder="/media/public/….glb"
+          onChange={(e) => onChange(e.target.value)}
+        />
+        {canUpload ? (
+          <>
+            <button
+              type="button"
+              className="adm-btn adm-btn--sm"
+              disabled={busy}
+              onClick={() => input.current?.click()}
+            >
+              <AIcon name="upload" />
+              {busy ? "Uploading…" : value ? "Replace" : "Upload .glb"}
+            </button>
+            <input
+              ref={input}
+              type="file"
+              accept=".glb,model/gltf-binary"
+              hidden
+              onChange={(event) => {
+                void put(event.target.files?.[0]);
+                event.target.value = "";
+              }}
+            />
+          </>
+        ) : null}
+        {value ? (
+          <button
+            type="button"
+            className="adm-btn adm-btn--sm adm-btn--ghost"
+            onClick={() => onChange("")}
+          >
+            Remove
+          </button>
+        ) : null}
+      </span>
     </div>
   );
 }

@@ -58,7 +58,8 @@ ALLOWED_UPLOADS: dict[str, set[str]] = {
     "application/acad": {".dwg"},
     "image/vnd.dwg": {".dwg"},
     "application/dxf": {".dxf"},
-    "application/octet-stream": {".dwg", ".dxf", ".rvt"},
+    "application/octet-stream": {".dwg", ".dxf", ".rvt", ".glb"},
+    "model/gltf-binary": {".glb"},
 }
 
 MIME_TO_KIND = {
@@ -68,6 +69,7 @@ MIME_TO_KIND = {
     "image/avif": MediaKind.IMAGE,
     "image/svg+xml": MediaKind.IMAGE,
     "application/pdf": MediaKind.DOCUMENT,
+    "model/gltf-binary": MediaKind.MODEL,
 }
 
 
@@ -375,7 +377,15 @@ async def upload_media(
     mime = (file.content_type or "application/octet-stream").lower()
     suffix = Path(file.filename or "").suffix.lower()
     if mime not in ALLOWED_UPLOADS or suffix not in ALLOWED_UPLOADS[mime]:
-        raise BusinessRuleError(f"'{suffix or file.filename}' ({mime}) is not an accepted file type.")
+        raise BusinessRuleError(
+            f"'{suffix or file.filename}' ({mime}) is not an accepted file type."
+        )
+
+    # Browsers label a .glb inconsistently; trust the bytes, not the label.
+    if suffix == ".glb":
+        if raw[:4] != b"glTF":
+            raise BusinessRuleError("That file is not a binary glTF (.glb) model.")
+        mime = "model/gltf-binary"
 
     # GPS coordinates and camera details come off before anything is stored:
     # a photo of a private home must not carry its address in its metadata.
@@ -383,9 +393,7 @@ async def upload_media(
 
     checksum = hashlib.sha256(raw).hexdigest()
     existing = await session.execute(
-        select(MediaAsset).where(
-            MediaAsset.checksum == checksum, MediaAsset.deleted_at.is_(None)
-        )
+        select(MediaAsset).where(MediaAsset.checksum == checksum, MediaAsset.deleted_at.is_(None))
     )
     duplicate = existing.scalars().first()
     if duplicate is not None:
@@ -421,9 +429,7 @@ async def upload_media(
 @router.patch(
     "/media/{media_id}", response_model=MediaOut, dependencies=[require("cms.media.write")]
 )
-async def update_media(
-    session: DbSession, media_id: uuid.UUID, payload: MediaUpdate
-) -> MediaOut:
+async def update_media(session: DbSession, media_id: uuid.UUID, payload: MediaUpdate) -> MediaOut:
     asset = await session.get(MediaAsset, media_id)
     if asset is None or asset.deleted_at is not None:
         raise NotFoundError("Media asset", media_id)

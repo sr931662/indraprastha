@@ -78,6 +78,13 @@ RULES: tuple[Rule, ...] = (
         lambda p: bool(p.media_approved),
         "Media publication approval",
     ),
+    Rule(
+        "model",
+        "3D model",
+        "show_model",
+        lambda p: bool(p.model_approved),
+        "3D model publication approval",
+    ),
     Rule("results", "Results & figures", "show_results"),
     Rule("area", "Project area", "show_area"),
     Rule("duration", "Project duration", "show_duration"),
@@ -221,6 +228,7 @@ def public_card(project: Project) -> dict[str, Any]:
         "scope": project.scope or "",
         "sectors": _strings(project.sectors),
         "sample": project.is_sample,
+        "hasModel": bool(can_show(project, "model") and safe_public_url(project.model_url)),
     }
 
 
@@ -245,6 +253,10 @@ def public_detail(project: Project) -> dict[str, Any]:
         "highlights": _highlights(project.highlights) if results_on else [],
         "gallery": [u for u in _safe_list(project.gallery) if u != cover] if media_gallery else [],
         "video": safe_public_url(project.video_url) if can_show(project, "video") else None,
+        "model": safe_public_url(project.model_url) if can_show(project, "model") else None,
+        "modelPoster": (
+            safe_public_url(project.model_poster_url) if can_show(project, "model") else None
+        ),
         "mapUrl": (
             safe_public_url(project.public_map_url)
             if can_show(project, "exact_location")

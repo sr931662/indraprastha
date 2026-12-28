@@ -32,6 +32,7 @@ class MediaKind(StrEnum):
     DOCUMENT = "document"
     DRAWING = "drawing"
     VIDEO = "video"
+    MODEL = "model"
 
 
 # ------------------------------------------------------------------ catalog

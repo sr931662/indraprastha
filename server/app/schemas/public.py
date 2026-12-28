@@ -187,6 +187,7 @@ class ProjectCard(CamelModel):
     scope: str
     sectors: list[str]
     sample: bool
+    has_model: bool = False
 
     @classmethod
     def from_model(cls, project: Project) -> ProjectCard:
@@ -207,6 +208,8 @@ class ProjectPublic(ProjectCard):
     gallery: list[str]
     quote: ProjectQuote | None = None
     video: str | None = None
+    model: str | None = None
+    model_poster: str | None = None
     map_url: str | None = None
     documents: list[DocumentLink]
 

@@ -594,3 +594,240 @@
     transform: none;
   }
 }
+
+/* --------------------------------------------------------------- 3D model */
+.pj-model-band {
+  padding-bottom: clamp(48px, 6vw, 96px);
+}
+.pj-model__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 40px;
+  margin-bottom: clamp(24px, 3vw, 44px);
+}
+.pj-model__head .pj-title {
+  margin: 0;
+}
+.pj-model__note {
+  max-width: 44ch;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+}
+.pj-hero__explore {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 24px;
+  padding: 11px 18px;
+  border: 1px solid rgb(255 255 255 / 0.4);
+  color: #fff;
+  font-weight: 500;
+  text-decoration: none;
+  backdrop-filter: blur(6px);
+  background: rgb(255 255 255 / 0.08);
+  transition:
+    background-color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease);
+}
+.pj-hero__explore:hover {
+  background: rgb(255 255 255 / 0.18);
+  border-color: var(--gold-light);
+}
+.pj-hero--plain .pj-hero__explore {
+  border-color: var(--border-strong);
+  color: var(--ink);
+  background: transparent;
+}
+
+/* The viewer itself — also used inside the console as a preview. */
+.mv {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  min-height: 360px;
+  /* Never taller than the screen: the whole model should fit in one look. */
+  max-height: min(76svh, 760px);
+  width: 100%;
+  overflow: hidden;
+  background: radial-gradient(80% 70% at 50% 35%, #ffffff 0%, #f3f0ea 55%, #e6e0d4 100%);
+  isolation: isolate;
+}
+@media (max-width: 700px) {
+  .mv {
+    aspect-ratio: 4 / 5;
+    min-height: 0;
+  }
+}
+.mv--compact {
+  aspect-ratio: 16 / 10;
+  min-height: 220px;
+}
+.mv[data-fullscreen="true"] {
+  aspect-ratio: auto;
+}
+.mv__poster,
+.mv__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.mv__poster {
+  object-fit: cover;
+  transition: opacity 0.8s ease;
+}
+.mv[data-mode="live"] .mv__poster {
+  opacity: 0;
+  pointer-events: none;
+}
+.mv__canvas {
+  outline: none;
+  cursor: grab;
+  touch-action: none;
+}
+.mv__canvas:active {
+  cursor: grabbing;
+}
+.mv__canvas:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
+.mv__canvas canvas {
+  display: block;
+}
+.mv__status {
+  position: absolute;
+  left: 50%;
+  bottom: 22px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  transform: translateX(-50%);
+  background: rgb(14 31 56 / 0.82);
+  color: #fff;
+  font-size: 0.875rem;
+  white-space: nowrap;
+  backdrop-filter: blur(6px);
+}
+.mv__status--soft {
+  background: rgb(255 255 255 / 0.85);
+  color: var(--text-2);
+}
+.mv__spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgb(255 255 255 / 0.3);
+  border-top-color: var(--gold-light);
+  border-radius: 50%;
+  animation: mv-spin 0.8s linear infinite;
+}
+@keyframes mv-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.mv__load {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.mv__hint {
+  position: absolute;
+  left: 50%;
+  bottom: 22px;
+  margin: 0;
+  padding: 8px 14px;
+  transform: translateX(-50%);
+  background: rgb(255 255 255 / 0.85);
+  color: var(--text-2);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: mv-fade 0.6s ease 0.4s both;
+}
+@keyframes mv-fade {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 6px);
+  }
+}
+@media (max-width: 520px) {
+  .mv__hint {
+    font-size: 0.625rem;
+  }
+}
+.mv__tools {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  gap: 6px;
+}
+.mv__tools button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--border);
+  background: rgb(255 255 255 / 0.9);
+  color: var(--ink);
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition:
+    background-color var(--dur) var(--ease),
+    color var(--dur) var(--ease);
+}
+.mv__tools button:hover {
+  background: var(--ink);
+  color: #fff;
+}
+.mv__tools button[aria-pressed="true"] {
+  border-color: var(--gold);
+  color: var(--gold-dark);
+}
+.mv__tools button[aria-pressed="true"]:hover {
+  color: #fff;
+}
+.mv__tools svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mv--compact .mv__tools button {
+  width: 32px;
+  height: 32px;
+}
+
+/* Card badge on portfolio tiles. */
+.tile__badge3d {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  padding: 5px 10px;
+  background: rgb(14 31 56 / 0.82);
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  backdrop-filter: blur(6px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mv__spinner,
+  .mv__hint {
+    animation: none;
+  }
+}

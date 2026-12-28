@@ -1,5 +1,12 @@
 import type { ContentField } from "./api";
-import { GalleryManager, ImageInput, PairList, QuoteInput, StringList } from "./controls";
+import {
+  GalleryManager,
+  ImageInput,
+  ModelInput,
+  PairList,
+  QuoteInput,
+  StringList,
+} from "./controls";
 
 /**
  * Renders one editor control from the server's field description.
@@ -301,6 +308,20 @@ export function Field({ field, value, onChange, error, cover }: FieldProps) {
           maxLength={field.maxLength ?? undefined}
           onChange={(event) => set(event.target.value)}
         />
+        <Help field={field} />
+        {errorText}
+      </div>
+    );
+  }
+
+  if (field.name === "model_url") {
+    return (
+      <div className={`adm-field adm-field--wide${error ? " adm-field--invalid" : ""}`}>
+        <label className="adm-field__label" htmlFor={id}>
+          {label}
+          <Audience audience={field.audience} />
+        </label>
+        <ModelInput id={id} value={asText(value)} onChange={set} />
         <Help field={field} />
         {errorText}
       </div>

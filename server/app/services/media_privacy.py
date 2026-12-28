@@ -35,9 +35,84 @@ def strip_metadata(data: bytes, mime: str) -> bytes:
             return _strip_png(data)
         if mime == "image/webp":
             return _strip_webp(data)
-    except (IndexError, ValueError, struct.error):
+        if mime == "model/gltf-binary":
+            return _strip_glb(data)
+    except (IndexError, ValueError, KeyError, struct.error):
         return data
     return data
+
+
+# -------------------------------------------------------------------- GLB
+GLB_MAGIC = b"glTF"
+CHUNK_JSON = 0x4E4F534A
+NAMED = (
+    "accessors",
+    "animations",
+    "buffers",
+    "bufferViews",
+    "cameras",
+    "images",
+    "materials",
+    "meshes",
+    "nodes",
+    "samplers",
+    "scenes",
+    "skins",
+    "textures",
+)
+
+
+def _scrub(value):
+    """Remove `extras` at every depth: exporters put custom properties there."""
+    if isinstance(value, dict):
+        return {k: _scrub(v) for k, v in value.items() if k != "extras"}
+    if isinstance(value, list):
+        return [_scrub(v) for v in value]
+    return value
+
+
+def _strip_glb(data: bytes) -> bytes:
+    """Remove what a 3D model says about who made it and what it depicts.
+
+    A model exported from a client's project carries the exporter and author
+    (`asset.generator`, `asset.copyright`), custom properties (`extras`), and a
+    name on every object — often the client's name, or a room's ("Sharma
+    master bedroom"). The geometry and materials are kept exactly; only those
+    labels go. The binary chunk is copied unchanged.
+    """
+    import json
+
+    if data[:4] != GLB_MAGIC:
+        return data
+    version, _total = struct.unpack("<II", data[4:12])
+    if version != 2:
+        return data
+    json_len, json_type = struct.unpack("<II", data[12:20])
+    if json_type != CHUNK_JSON:
+        return data
+    doc = json.loads(data[20 : 20 + json_len].decode("utf-8"))
+    rest = data[20 + json_len :]  # the BIN chunk, header included
+
+    doc = _scrub(doc)
+    asset = doc.get("asset", {})
+    doc["asset"] = {k: asset[k] for k in ("version", "minVersion") if k in asset} or {
+        "version": "2.0"
+    }
+    for key in NAMED:
+        for item in doc.get(key, []):
+            if isinstance(item, dict):
+                item.pop("name", None)
+
+    body = json.dumps(doc, separators=(",", ":")).encode("utf-8")
+    body += b" " * (-len(body) % 4)  # JSON chunks are space-padded to 4 bytes
+    out = (
+        GLB_MAGIC
+        + struct.pack("<II", 2, 12 + 8 + len(body) + len(rest))
+        + struct.pack("<II", len(body), CHUNK_JSON)
+        + body
+        + rest
+    )
+    return out
 
 
 # ------------------------------------------------------------------- JPEG

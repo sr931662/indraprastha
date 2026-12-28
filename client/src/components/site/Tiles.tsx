@@ -42,6 +42,11 @@ export function ProjectTile({ project }: { project: CompletedProject }) {
             <SafeImage src={project.cover} alt={`${project.name}, ${project.city}`} />
           ) : null}
           {project.sample ? <SampleTag /> : null}
+          {project.hasModel ? (
+            <span className="tile__badge3d" title="Has an interactive 3D model">
+              3D
+            </span>
+          ) : null}
         </span>
         <span className="tile__caption">
           {project.status ? <ProjectStatusTag status={project.status} year={project.year} /> : null}

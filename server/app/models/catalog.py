@@ -154,6 +154,9 @@ class Project(UUIDMixin, TimestampMixin, SoftDeleteMixin, PublishableMixin, Base
     highlights: Mapped[list] = mapped_column(JSONType, default=list)   # [{value, label}]
     gallery: Mapped[list] = mapped_column(JSONType, default=list)      # list[str]
     quote: Mapped[dict] = mapped_column(JSONType, default=dict)        # {text, cite}
+    # An interactive 3D model (GLB) and the render shown while it loads.
+    model_url: Mapped[str | None] = mapped_column(String(600), default=None)
+    model_poster_url: Mapped[str | None] = mapped_column(String(600), default=None)
 
     # ---- Written for the website. Shown whenever filled in: an editor typing
     # into a field labelled "public" is the decision to publish it.
@@ -206,6 +209,9 @@ class Project(UUIDMixin, TimestampMixin, SoftDeleteMixin, PublishableMixin, Base
     show_gallery: Mapped[bool] = mapped_column(
         Boolean, default=False, server_default=false(), nullable=False
     )
+    show_model: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default=false(), nullable=False
+    )
 
     # ---- Approval record: what the client actually agreed to.
     # none | requested | granted | declined
@@ -222,6 +228,11 @@ class Project(UUIDMixin, TimestampMixin, SoftDeleteMixin, PublishableMixin, Base
         Boolean, default=False, server_default=false(), nullable=False
     )
     location_approved: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default=false(), nullable=False
+    )
+    # A 3D model shows the building's form more completely than any photograph,
+    # so it has its own approval: agreeing to photos is not agreeing to this.
+    model_approved: Mapped[bool] = mapped_column(
         Boolean, default=False, server_default=false(), nullable=False
     )
     # Who agreed, when, and how (email, signed release…). Internal only.

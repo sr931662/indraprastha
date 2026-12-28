@@ -100,6 +100,11 @@ export interface CompletedProject {
   sectors: string[];
   /** Demonstration content: labelled wherever it appears. */
   sample: boolean;
+  /** An approved interactive 3D model exists (listing payloads carry only this). */
+  hasModel?: boolean;
+  /** Approved 3D model (GLB) and its poster render; null unless approved. */
+  model?: string | null;
+  modelPoster?: string | null;
   video?: string | null;
   documents: DocumentLink[];
   overview: string;

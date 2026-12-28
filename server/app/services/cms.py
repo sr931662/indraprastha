@@ -531,6 +531,7 @@ _CONTROL_BY_NAME = {
     "description": "textarea",
     "overview": "richtext",
     "cover_url": "image",
+    "model_poster_url": "image",
     "hero_url": "image",
     "photo_url": "image",
 }
@@ -660,6 +661,19 @@ PROJECT_FIELDS: dict[str, tuple[str, str, str, str]] = {
         _A,
         "Public video link only. Needs 'Display video' AND media approval.",
     ),
+    "model_url": (
+        "Gallery & media",
+        "3D model (GLB)",
+        _A,
+        "An exterior massing model only — no interiors of homes, no real site context. "
+        "Needs 'Display 3D model' AND 3D model approval.",
+    ),
+    "model_poster_url": (
+        "Gallery & media",
+        "3D model poster",
+        _A,
+        "A render of the model, shown while it loads and on devices that cannot run 3D.",
+    ),
     "documents": (
         "Gallery & media",
         "Public documents",
@@ -690,6 +704,7 @@ PROJECT_FIELDS: dict[str, tuple[str, str, str, str]] = {
     "show_status": (VISIBILITY_GROUP, "Display project status", _C, ""),
     "show_video": (VISIBILITY_GROUP, "Display video", _C, ""),
     "show_gallery": (VISIBILITY_GROUP, "Display project gallery", _C, ""),
+    "show_model": (VISIBILITY_GROUP, "Display 3D model", _C, ""),
     "client_authorization": (
         VISIBILITY_GROUP,
         "Client authorization",
@@ -699,6 +714,12 @@ PROJECT_FIELDS: dict[str, tuple[str, str, str, str]] = {
     "media_approved": (VISIBILITY_GROUP, "Media publication approved", _C, "Photographs and video."),
     "testimonial_approved": (VISIBILITY_GROUP, "Testimonial approved", _C, ""),
     "location_approved": (VISIBILITY_GROUP, "Location disclosure approved", _C, ""),
+    "model_approved": (
+        VISIBILITY_GROUP,
+        "3D model publication approved",
+        _C,
+        "Separate from photos: the client agreed to their building being shown in 3D.",
+    ),
     "approval_notes": (
         VISIBILITY_GROUP,
         "Approval record / notes",

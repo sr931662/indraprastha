@@ -2103,3 +2103,46 @@ a.adm-ccard:hover .adm-ccard__media img {
     background: #f6f3ec;
   }
 }
+
+/* 3D model upload with live preview. */
+.adm-modelinput {
+  display: grid;
+  gap: 12px;
+  padding: 12px;
+  border-radius: var(--r-lg);
+  background: var(--c-ivory);
+  box-shadow: var(--recess);
+}
+.adm-modelinput .mv {
+  border-radius: var(--r);
+  box-shadow:
+    0 0 0 1px var(--c-line),
+    0 8px 16px -10px rgb(16 27 43 / 0.5);
+}
+.adm-modelinput__empty {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 8px;
+  min-height: 160px;
+  padding: 16px;
+  border: 1.5px dashed rgb(16 27 43 / 0.2);
+  border-radius: var(--r);
+  color: var(--c-text-3);
+  font-size: 0.84rem;
+  text-align: center;
+}
+.adm-modelinput__empty svg {
+  width: 26px;
+  height: 26px;
+  color: var(--c-gold-ink);
+}
+.adm-modelinput__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.adm-modelinput__controls input[type="text"] {
+  flex: 1 1 220px;
+  min-width: 0;
+}
